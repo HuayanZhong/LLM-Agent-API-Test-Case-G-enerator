@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 仓库现状
 
-设计优先的本科毕设项目：基于大模型智能体的接口测试用例辅助生成系统。当前仓库已有 `apps/frontend` 的 Next.js 16 静态导出前端（含 `/login/` 邮箱登录、`/register/` 验证码注册的 UI 演示、根路径跳转与中英双语切换）、`apps/desktop` 的 Electron 桌面壳、`packages/ui` 的共享组件包、`packages/i18n` 的共享界面文案与语言配置、`packages/types` 的跨应用类型契约、`packages/config` 的环境变量校验、`packages/request` 的 ky 请求基础设施，以及 `apps/backend`、`apps/bff` 两个 NestJS 12 骨架；业务模块尚未实现，测试与 lint / format 已接入。
+设计优先的本科毕设项目：基于大模型智能体的接口测试用例辅助生成系统。当前仓库已有 `apps/frontend` 的 Next.js 16 静态导出前端（含 `/login/` 邮箱登录、`/register/` 验证码注册的 UI 演示、根路径跳转与中英双语切换）、`apps/desktop` 的 Electron 桌面壳、`packages/ui` 的共享组件包、`packages/i18n` 的共享界面文案与语言配置、`packages/types` 的跨应用类型契约、`packages/config` 的环境变量校验、`packages/request` 的 ky 请求基础设施，以及 `apps/backend`、`apps/bff` 两个 NestJS 12 骨架（BFF 已有 Supabase Auth 客户端与内存会话骨架，未暴露认证端点）；业务模块尚未实现，测试与 lint / format 已接入。
 
 ## 常用命令
 
@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 pnpm install
 pnpm dev          # 加载 .env → .env.development 后 turbo run dev
+pnpm dev -- --filter=bff   # 只启动 BFF；环境变量仍由根脚本加载、Turbo 注入
 pnpm build        # 加载 .env → .env.production 后 turbo run build（四个 app，产物进缓存）
 pnpm check-types  # 根脚本：turbo run check-types
 pnpm test         # 加载 .env → .env.development 后 turbo run test（行覆盖率 < 95% 失败）
@@ -32,8 +33,8 @@ pnpm format:root:fix  # 写入根配置文件格式
 ```
 
 - 工作区命令：`pnpm --filter <workspace-name> <script>`。
-- `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`）、`test`（`outputs: ["coverage/**"]`）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
-- 依赖版本统一放 `pnpm-workspace.yaml` 的 `catalogs`：`tooling`（Turbo、TypeScript、OpenSpec、shadcn、Oxlint、Oxfmt）、`frontend`（Next、React、Tailwind 与 UI 依赖）、`desktop`（Electron、Forge、`@electron/fuses`、Node 24 类型）、`backend`（NestJS）、`shared`（ky 等跨端运行时依赖）。包内用 `catalog:<name>` 引用。
+- `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`，同样声明四个 BFF 认证变量）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`）、`test`（`outputs: ["coverage/**"]`，同样声明四个变量）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
+- 依赖版本统一放 `pnpm-workspace.yaml` 的 `catalogs`：`tooling`（Turbo、TypeScript、OpenSpec、shadcn、Oxlint、Oxfmt）、`frontend`（Next、React、Tailwind 与 UI 依赖）、`desktop`（Electron、Forge、`@electron/fuses`、Node 24 类型）、`backend`（NestJS 与 `@supabase/supabase-js`）、`shared`（ky 等跨端运行时依赖）。包内用 `catalog:<name>` 引用。
 - `pnpm-workspace.yaml` 的 `engineStrict: true` 会让 Node/pnpm 版本不符时直接失败，而不是只发警告；`nodeLinker: hoisted` 是 Electron Forge 8 的硬性要求，pnpm 12 只从该文件读取，不能写回 `.npmrc`。
 - 四个 app 都定义了 `dev`；根 `pnpm dev` 通过 Turbo 并行启动 frontend（3000）、bff（`BFF_PORT`，默认 4000）、backend（`BACKEND_PORT`，默认 5000）与 desktop（Electron 加载 3000）。`dev` / `test` / `test:watch` 先用 Node 依次加载 `.env` 与 `.env.development`，`build` 加载 `.env` 与 `.env.production`，再由 Turbo 按 strict 模式把声明的变量传给任务。
 - 前端组件安装：在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件写入 `packages/ui`，不要手动放到 `apps/frontend`。
@@ -57,7 +58,7 @@ pnpm format:root:fix  # 写入根配置文件格式
 - `changesets/action` 用 `## x.y.z` 精确匹配版本标题来抓 Version Packages PR 正文，不要给版本标题加日期或前缀；分节标题带图标不影响匹配（它只按 `major|minor|patch` 关键字判断级别）。
 - 该生成器在 `changeset version` 时调用 GitHub API，必须提供 `GITHUB_TOKEN`：CI 由 `release.yml` 注入；本地执行 `pnpm changeset:version` 前先导出，或写进已被忽略的 `.env`（生成器会读）。缺 token 时版本命令直接失败，不是退化成短哈希。不要关闭 changelog，否则 `changesets/action` 会因找不到文件而失败。
 
-**环境变量**：根目录 `.env.example` 是唯一声明入口，当前声明 `BACKEND_PORT`（默认 5000）、`BFF_PORT`（默认 4000）、`ELECTRON_RENDERER_URL`（默认 `http://localhost:3000`）与 `NEXT_PUBLIC_BFF_URL`。实际值放 `.env`、`.env.development`、`.env.production`（均被忽略），加载顺序为后者覆盖前者：`dev` / `test` / `test:watch` 用 `.env` + `.env.development`，`build` 用 `.env` + `.env.production`。前端 `NEXT_PUBLIC_*` 的实际值放 `apps/frontend/.env.development` / `.env.production`，由 Next 原生加载。新增变量必须同时写进 `turbo.json` 对应任务的 `env`，否则 strict 模式会把它过滤掉。
+**环境变量**：根目录 `.env.example` 是唯一声明入口，当前声明 `BACKEND_PORT`（默认 5000）、`BFF_PORT`（默认 4000）、`ELECTRON_RENDERER_URL`（默认 `http://localhost:3000`）、`NEXT_PUBLIC_BFF_URL`，以及 BFF 认证所需的 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`BFF_INTERNAL_TOKEN`（至少 32 字符）、`BACKEND_URL`（默认 `http://127.0.0.1:5000`）。实际值放 `.env`、`.env.development`、`.env.production`（均被忽略），加载顺序为后者覆盖前者：`dev` / `test` / `test:watch` 用 `.env` + `.env.development`，`build` 用 `.env` + `.env.production`。前端 `NEXT_PUBLIC_*` 的实际值放 `apps/frontend/.env.development` / `.env.production`，由 Next 原生加载。新增变量必须同时写进 `turbo.json` 对应任务的 `env`，否则 strict 模式会把它过滤掉。
 
 ## OpenSpec 工作流
 
@@ -97,7 +98,7 @@ pnpm format:root:fix  # 写入根配置文件格式
 ```text
 apps/frontend/   Next.js 16 + React 19 + Tailwind v4 静态导出前端（3000，src/）
 apps/desktop/    Electron Forge 8 桌面壳（开发态加载 3000；生产态 app:// 托管静态导出）
-apps/bff/        NestJS 12 BFF 骨架（4000，GET /health）
+apps/bff/        NestJS 12 BFF（4000，GET /health；config/、types/、modules/{health,auth}，含 Supabase Auth 与会话骨架）
 apps/backend/    NestJS 12 本地服务骨架（5000，GET /health）
 packages/ui/     共享 shadcn 组件、cn() 与 Tailwind 样式（@workspace/ui）
 packages/types/  跨应用只读类型契约（@workspace/types；纯类型、无运行时产物）
@@ -120,7 +121,7 @@ doc/             当前设计的事实来源
 
 - `apps/frontend/CLAUDE.md`：Next App Router、静态导出约束、shadcn 安装位置、字体与主题、`AGENTS.md` 托管块。
 - `apps/desktop/CLAUDE.md`：Electron 主进程/preload、`app://` 协议、安全边界、Forge 打包与 pnpm hoisted 约束。
-- `apps/bff/CLAUDE.md`：BFF 边界、ESM 导入后缀、`BFF_PORT`（默认 4000）。
+- `apps/bff/CLAUDE.md`：BFF 边界、ESM 导入后缀、`BFF_PORT`（默认 4000）、`config/` / `types/` / `modules/` 分层、不连库/不带 ORM、Supabase Auth 会话骨架。
 - `apps/backend/CLAUDE.md`：领域服务边界、ESM 导入后缀、`BACKEND_PORT`（默认 5000）。
 - `packages/ui/CLAUDE.md`：源码包、`exports`、`@source`、Storybook 与 MCP、组件只能从 app 目录添加。
 - `packages/types/CLAUDE.md`：共享类型准入边界、只允许 `import type`、controller 入参不进包。
@@ -133,7 +134,7 @@ doc/             当前设计的事实来源
 
 ## 技术栈与当前实现
 
-- 已实现：`apps/frontend` 的 Next.js 16 + React 19 + Tailwind v4 前端（3000，`output: "export"`；`/` 跳转 `/login/`，`/login/` 与 `/register/` 为邮箱 + 密码 + 验证码的 UI 演示，Toast 反馈，中英双语切换，不接 Supabase / 后端；根 layout 挂全局点击火花特效与全局窗口标题栏，标题栏提供语言/主题入口，颜色随主题令牌切换）；`apps/desktop` 的 Electron 45 + Forge 8 桌面壳（开发态加载 3000，生产态 `app://` 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，Windows x64 ZIP）；`packages/ui` 的 shadcn `radix-nova` 组件与样式；`packages/i18n` 的共享中英文案、语言配置与键集合校验；`packages/types` 的跨应用只读类型契约（含 `DesktopBridge` 与 `TitleBarTheme`）；`packages/config` 的环境变量解析与校验；`packages/request` 的 ky 2 请求基础设施（实例工厂 + 浏览器 preset）；`apps/backend` 与 `apps/bff` 的 NestJS 12 + ESM 骨架（5000 / 4000，只有 `GET /health`）；八个包的 Vitest 配置与 `health` / 页面 / 文案 / 桌面运行时冒烟测试，根 `pnpm test` 行覆盖率门槛 95%；根 Oxlint / Oxfmt 配置与十一个包的 lint / format 脚本。
+- 已实现：`apps/frontend` 的 Next.js 16 + React 19 + Tailwind v4 前端（3000，`output: "export"`；`/` 跳转 `/login/`，`/login/` 与 `/register/` 为邮箱 + 密码 + 验证码的 UI 演示，Toast 反馈，中英双语切换，不接 Supabase / 后端；根 layout 挂全局点击火花特效与全局窗口标题栏，标题栏提供语言/主题入口，颜色随主题令牌切换）；`apps/desktop` 的 Electron 45 + Forge 8 桌面壳（开发态加载 3000，生产态 `app://` 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，Windows x64 ZIP）；`packages/ui` 的 shadcn `radix-nova` 组件与样式；`packages/i18n` 的共享中英文案、语言配置与键集合校验；`packages/types` 的跨应用只读类型契约（含 `DesktopBridge`、`TitleBarTheme`、`AuthUser`、`AuthSession`）；`packages/config` 的环境变量解析与校验；`packages/request` 的 ky 2 请求基础设施（实例工厂 + 浏览器 preset）；`apps/backend` 与 `apps/bff` 的 NestJS 12 + ESM 骨架（5000 / 4000，只有 `GET /health`；BFF 另含 `@supabase/supabase-js` 认证客户端、内存会话与 `BFF_CONFIG` 注入）；八个包的 Vitest 配置与 `health` / 页面 / 文案 / 桌面运行时冒烟测试，根 `pnpm test` 行覆盖率门槛 95%；根 Oxlint / Oxfmt 配置与十一个包的 lint / format 脚本。
 - 桌面端：Electron 主进程负责窗口（Windows WCO 标题栏、系统按钮与主题同步）、`app://` 协议与安全边界；渲染进程只跑 Next 静态导出。BFF / backend / MCP 的进程托管仍是后续变更。
 - 后端：NestJS 本地运行；LangGraph.js 编排 Agent，LangChain.js 接模型，Zod 定义 Case IR 与结构化输出。
 - 执行：`ky` 发请求 + Vitest 断言；`chrome-devtools` MCP 只做页面采集，不承担批量接口执行。

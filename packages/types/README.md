@@ -34,6 +34,7 @@ packages/types/
 │   ├── index.ts        # 分层汇总，只 re-export，不放定义
 │   ├── api/            # 跨进程 HTTP / SSE 的只读形状
 │   │   ├── index.ts    # 层内收口
+│   │   ├── auth.ts     # AuthUser、AuthSession
 │   │   └── health.ts   # HealthResponse
 │   └── bridge/         # preload 与渲染进程之间的契约
 │       ├── index.ts    # 层内收口

@@ -1,0 +1,31 @@
+import { Test } from "@nestjs/testing"
+import { describe, expect, it } from "vitest"
+import { BFF_CONFIG, type BffEnv } from "../../config/config.js"
+import { AuthModule } from "./auth.module.js"
+import { AuthService } from "./auth.service.js"
+import { SessionStore } from "./session-store.js"
+import { SUPABASE_CLIENT } from "./supabase-client.js"
+
+const TEST_CONFIG: BffEnv = {
+  BFF_PORT: 4000,
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+  BFF_INTERNAL_TOKEN: "t".repeat(32),
+  BACKEND_URL: "http://127.0.0.1:5000",
+}
+
+describe("AuthModule", () => {
+  it("注册 Supabase 客户端、会话存储与认证服务", async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AuthModule],
+    })
+      .overrideProvider(BFF_CONFIG)
+      .useValue(TEST_CONFIG)
+      .compile()
+
+    expect(moduleRef.get(AuthService)).toBeInstanceOf(AuthService)
+    expect(moduleRef.get(SessionStore)).toBeInstanceOf(SessionStore)
+    expect(moduleRef.get(SessionStore).size).toBe(0)
+    expect(moduleRef.get(SUPABASE_CLIENT)).toBeDefined()
+  })
+})

@@ -23,7 +23,7 @@ context: |
   packages/i18n 提供中英双语文案目录、语言配置与键集合校验（@workspace/i18n；
   源码包、无构建；只放 JSON 与纯 TS，不依赖 React/Next；所有用户可见文案以 zh-CN 为事实来源）；
   packages/types 提供跨应用只读类型契约（@workspace/types；纯类型、无运行时产物，
-  消费方只用 import type；当前含 DesktopPlatform、TitleBarTheme 与 DesktopBridge；
+  消费方只用 import type；当前含 DesktopPlatform、TitleBarTheme、DesktopBridge、AuthUser 与 AuthSession；
   controller 入参 DTO 与主进程内部契约不上移）；
   packages/config 提供环境变量解析与校验（@workspace/config；运行时工具、无构建，
   各应用在自己的 src/config.ts 定义 schema 并调用 loadConfig，非法值启动即失败；
@@ -35,7 +35,8 @@ context: |
   根 pnpm check-types 经 Turbo 并行执行；packages/vitest-config 提供 base / react 两个 Vitest profile，
   覆盖率 reporter 为 text / lcov / json-summary，根 pnpm test 经 Turbo 并行执行并卡 95% 行覆盖率；
   apps/backend 与 apps/bff 是 NestJS 12 + ESM 骨架，分别监听 BACKEND_PORT（默认 5000）
-  与 BFF_PORT（默认 4000），只有 GET /health；业务模块尚未接入；
+  与 BFF_PORT（默认 4000）；对外只有 GET /health；BFF 按 config/、types/、modules/{health,auth}/
+  分层，auth 提供 Supabase Auth 客户端与内存会话，尚未暴露认证端点；业务模块尚未接入；
   根 pnpm build 经 Turbo 构建四个 app（desktop 先复制前端 out 到 renderer）；
   pnpm-workspace.yaml 设 nodeLinker: hoisted（Forge 8 要求）；
   lint / format 已接入 Oxlint / Oxfmt（根配置 + 十一个包脚本），根配置文件由 format:root 检查。
@@ -47,6 +48,8 @@ context: |
   dev / test / test:watch 按 .env → .env.development 顺序加载，build 按 .env → .env.production 加载，
   再由 Turbo 启动任务；前端 NEXT_PUBLIC_* 的实际值放 apps/frontend/.env.development / .env.production，
   由 Next 原生加载；ELECTRON_RENDERER_URL 控制桌面壳开发态加载地址（默认 http://localhost:3000）；
+  BFF 认证需要 SUPABASE_URL、SUPABASE_PUBLISHABLE_KEY、BFF_INTERNAL_TOKEN（至少 32 字符）
+  与 BACKEND_URL（默认 http://127.0.0.1:5000）；
   变量必须同时写进 turbo.json 对应任务的 env，
   否则 Turbo 默认 strict 模式不会传给任务；.env*、apps/frontend/.env* 与 .nvmrc 在 globalDependencies 中。
 

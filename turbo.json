@@ -7,11 +7,20 @@
       "description": "并行启动各工作区的开发服务；persistent 任务，不缓存",
       "cache": false,
       "persistent": true,
-      "env": ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL"]
+      "env": [
+        "BACKEND_PORT",
+        "BFF_PORT",
+        "ELECTRON_RENDERER_URL",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "BFF_INTERNAL_TOKEN",
+        "BACKEND_URL"
+      ]
     },
     "build": {
       "description": "各工作区并行构建；产物进 Turbo 缓存",
       "dependsOn": ["^build"],
+      "env": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**", "out/**"]
     },
     "desktop#build": {
@@ -26,6 +35,7 @@
     "test": {
       "description": "各工作区并行运行 Vitest 测试并产出覆盖率；行覆盖率低于 95% 即失败",
       "dependsOn": ["^test"],
+      "env": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"],
       "outputs": ["coverage/**"]
     },
     "test:watch": {
