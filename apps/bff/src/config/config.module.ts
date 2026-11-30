@@ -1,5 +1,5 @@
 import { Global, Module } from "@nestjs/common"
-import { BFF_CONFIG, loadConfig } from "./config.js"
+import { BFF_CONFIG, loadConfig } from "./config.ts"
 
 /**
  * 配置全局可用：业务模块直接注入 BFF_CONFIG，不必逐个 import 本模块。

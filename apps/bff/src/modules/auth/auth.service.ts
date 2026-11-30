@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common"
 import type { Session, SupabaseClient, User } from "@supabase/supabase-js"
-import { BFF_CONFIG, type BffEnv } from "../../config/config.js"
-import { SUPABASE_CLIENT } from "./supabase-client.js"
-import type { AuthTokens } from "../../types/auth.types.js"
+import { BFF_CONFIG, type BffEnv } from "../../config/config.ts"
+import { SUPABASE_CLIENT } from "./infrastructure/supabase-client.ts"
+import type { AuthTokens } from "../../types/auth.types.ts"
 
 type AuthPayload = {
   user: User | null

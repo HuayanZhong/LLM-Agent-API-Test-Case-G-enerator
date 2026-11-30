@@ -4,6 +4,9 @@
     "outDir": "./dist",
     "rootDir": ".",
     "types": ["node"],
-    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo"
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
+    // 源码写 .ts 扩展名，tsc 输出时统一改写为 .js；Node ESM 运行时只认改写后的产物。
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   }
 }

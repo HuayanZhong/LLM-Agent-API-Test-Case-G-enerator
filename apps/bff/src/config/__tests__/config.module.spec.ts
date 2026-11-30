@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { afterEach, describe, expect, it } from "vitest"
-import { BFF_CONFIG } from "./config.js"
-import { ConfigModule } from "./config.module.js"
+import { BFF_CONFIG } from "../config.ts"
+import { ConfigModule } from "../config.module.ts"
 
 const ENV_VALUES = {
   BFF_PORT: "4100",

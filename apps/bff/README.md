@@ -1,61 +1,96 @@
 # apps/bff
 
-独立 BFF 骨架：NestJS 12 + ESM，默认监听 4000（`BFF_PORT` 可覆盖）。
+独立 BFF：NestJS 12 + ESM，默认监听 `127.0.0.1:4000`（`BFF_PORT` 可覆盖，只绑回环）。
 
 ## 职责
 
-- 面向前端聚合后端接口，承担会话、SSE 进度与响应裁剪。
-- 认证侧持有 Supabase 会话：BFF 是唯一调用 Supabase Auth 的进程，Supabase token 留在进程内，渲染进程只拿不透明会话 id（HTTP 端点由后续变更实现）。
+- 面向前端聚合后端接口，承担会话与响应裁剪；SSE 进度为后续能力。
+- 认证侧持有 Supabase 会话：BFF 是唯一调用 Supabase Auth 的进程，Supabase token 留在进程内，渲染进程只拿不透明会话 id，并通过 `x-session-id` 请求头带回。
 - 不承载领域规则；接口契约、用例、比对等逻辑属于 `apps/backend`。
-- 当前对外只有 `GET /health`，返回 `{"status":"ok","service":"bff"}`。
+- 对外端点：
+  - `GET /health` → `{"status":"ok","service":"bff"}`
+  - `POST /auth/login`：JSON `{ email, password }` → `AuthSession`
+  - `GET /auth/session`：`x-session-id` → `AuthSession`，临近到期自动续期
+  - `POST /auth/logout`：`x-session-id` → 204（幂等）
+  - `GET /docs`：Swagger UI；`GET /docs-json`：OpenAPI 3.0 文档（schema 由同一套 Zod 生成）
 
 ## 运行
 
 在仓库根目录执行：
 
 ```bash
-pnpm dev -- --filter=bff    # 仓库根执行；加载 .env 后经 Turbo 只启动 BFF（4000）
+pnpm dev --filter=bff    # 仓库根执行；加载 .env 后经 Turbo 只启动 BFF（4000）
 pnpm --filter bff build      # nest build，输出 dist/
 pnpm --filter bff start      # nest start（环境变量需由调用方注入）
 pnpm --filter bff start:prod # node dist/main（环境变量需由调用方注入）
 pnpm --filter bff lint       # oxlint .，根配置
 pnpm --filter bff format     # oxfmt --check .，根配置
+pnpm --filter bff openapi:export  # 重新生成 apps/bff/openapi.json（供 Apifox 等从 Git 导入）
 ```
 
-端口由 `src/config/config.ts` 的 `loadConfig()` 解析 `BFF_PORT`，未设置时用 4000；启动时经 `BFF_CONFIG` 注入后监听。根 `pnpm dev` 会通过 Turbo 传入该变量。
+`openapi:export` 装配 `AppModule` 但不监听端口、不访问 Supabase，文档与运行时 `/docs-json` 同源；`info.version` 取自 `package.json`。改动端点或 schema 后需要重新执行并提交 `openapi.json`。
+
+端口由 `src/config/config.ts` 的 `loadConfig()` 解析 `BFF_PORT`，未设置时用 4000；启动时经 `BFF_CONFIG` 注入后**只监听 `127.0.0.1`**，局域网不可达。根 `pnpm dev` 会通过 Turbo 传入该变量。
+
+CORS 只放行 `http://localhost:3000`（开发态渲染进程）与 `app://bundle`（打包态渲染进程），配置在 `src/config/cors.ts`；认证请求走自定义头，不使用 cookie 与凭据模式。
 
 ## 目录
 
 ```text
 apps/bff/
 +-- src/
-|   +-- main.ts                  # NestFactory；从容器取 BFF_CONFIG 后监听
+|   +-- main.ts                  # NestFactory；全局 Zod pipe + CORS + Swagger；从容器取 BFF_CONFIG 后监听
 |   +-- app.module.ts            # 根装配：ConfigModule + HealthModule + AuthModule
 |   +-- config/                  # 基础设施层
 |   |   +-- config.ts            # schema、loadConfig、BFF_CONFIG token
 |   |   +-- config.module.ts     # @Global()，提供 BFF_CONFIG
+|   |   +-- cors.ts              # 允许的 Origin 与 CORS 选项
+|   |   +-- http.ts              # x-session-id 常量（guard / controller / CORS / OpenAPI 共用）
+|   |   +-- openapi.ts           # Swagger 文档配置与 session-id security scheme
+|   |   +-- __tests__/           # config 单测
 |   +-- types/                   # 跨模块共享的领域类型
-|   |   +-- auth.types.ts        # AuthTokens、StoredSession、CreateSessionInput
+|   |   +-- auth.types.ts        # AuthTokens、StoredSession、RequestSession
+|   +-- scripts/
+|   |   +-- export-openapi.ts    # 生成 openapi.json（openapi:export）
 |   +-- modules/                 # 功能模块
 |       +-- health/
 |       |   +-- health.controller.ts  # GET /health
 |       |   +-- health.module.ts
+|       |   +-- schemas/
+|       |   |   +-- health.schema.ts  # 健康响应 schema（与 HealthResponse 同形）
+|       |   +-- __tests__/            # 模块单测
 |       +-- auth/
-|           +-- auth.module.ts        # 注册 Supabase 客户端、会话存储、认证服务
+|           +-- auth.controller.ts    # /auth/login、/auth/session、/auth/logout
+|           +-- auth-error.mapper.ts  # Supabase 错误 → HTTP 状态码
+|           +-- auth.module.ts        # 注册控制器、Supabase 客户端、会话存储、认证服务
 |           +-- auth.service.ts       # 登录 / 刷新 / 登出的领域方法
-|           +-- session-store.ts      # 进程内会话表
-|           +-- supabase-client.ts    # 无状态 Supabase 客户端工厂
+|           +-- schemas/
+|           |   +-- credentials.schema.ts # 邮箱 + 密码基座（后续派生注册 / 验证码 schema）
+|           |   +-- login.schema.ts   # 登录请求体 = 凭据基座
+|           |   +-- auth-session.schema.ts # AuthSession 响应文档 schema
+|           |   +-- error-response.schema.ts # Nest 默认错误体 schema
+|           +-- guards/
+|           |   +-- session.guard.ts  # x-session-id 校验与 @Session() 注入
+|           +-- infrastructure/
+|           |   +-- session-store.ts  # 进程内会话表（含续期 update）
+|           |   +-- supabase-client.ts # 无状态 Supabase 客户端工厂
+|           +-- __tests__/            # 模块单测（spec 与源码分离）
 +-- nest-cli.json        # sourceRoot: src，deleteOutDir
 +-- tsconfig.json        # nodenext + types: ["node"]
++-- openapi.json         # 生成的 OpenAPI 3.0 文档（Apifox 从 Git 导入用）
 ```
+
+`openapi.json` 是生成物但提交进仓库：它是 Apifox 等工具的导入源，需要与代码一起版本化。
 
 ## 依赖与边界
 
 - 依赖走 `pnpm-workspace.yaml` 的 `backend` catalog；`typescript`、`@types/node` 走 `tooling`。
+- 入参校验用 `zod` 与 NestJS 12 内置的 `StandardSchemaValidationPipe`，不装 `class-validator` / `class-transformer`。
+- API 文档用 `@nestjs/swagger@12`：它原生支持 Standard Schema，`@Body({ schema })` 与 `@ApiOkResponse({ standardSchema })` 会自动生成请求 / 响应 schema，不需要额外 DTO 类；UI 资源由包内 `swagger-ui-dist` 提供，不装 `swagger-ui-express`。
 - `@supabase/supabase-js` 只用于 Supabase Auth；不装 `@supabase/ssr`、不装 ORM、不连 Postgres。
 - 全仓库只有 `apps/backend` 连数据库；BFF 不带 MikroORM / pg，也不读写业务表。
 - 与 backend 之间用 HTTP 调用，不直接 import backend 的源码。
-- 当前没有 HTTP 认证端点、CORS 与 SSE；认证服务与会话存储已就位，测试与 lint / format 已接入。
+- 当前没有 SSE；注册 / 验证码端点与前端接线留给后续变更。
 
 ## 相关文档
 

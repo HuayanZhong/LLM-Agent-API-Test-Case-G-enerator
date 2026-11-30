@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { EnvError } from "@workspace/config"
-import { loadConfig } from "./config.js"
+import { loadConfig } from "../config.ts"
 
 const VALID_ENV = {
   SUPABASE_URL: "https://example.supabase.co",

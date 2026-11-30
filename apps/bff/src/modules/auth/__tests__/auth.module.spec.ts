@@ -1,10 +1,10 @@
 import { Test } from "@nestjs/testing"
 import { describe, expect, it } from "vitest"
-import { BFF_CONFIG, type BffEnv } from "../../config/config.js"
-import { AuthModule } from "./auth.module.js"
-import { AuthService } from "./auth.service.js"
-import { SessionStore } from "./session-store.js"
-import { SUPABASE_CLIENT } from "./supabase-client.js"
+import { BFF_CONFIG, type BffEnv } from "../../../config/config.ts"
+import { AuthModule } from "../auth.module.ts"
+import { AuthService } from "../auth.service.ts"
+import { SessionStore } from "../infrastructure/session-store.ts"
+import { SUPABASE_CLIENT } from "../infrastructure/supabase-client.ts"
 
 const TEST_CONFIG: BffEnv = {
   BFF_PORT: 4000,

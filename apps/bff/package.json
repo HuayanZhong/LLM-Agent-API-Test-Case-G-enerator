@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "NestJS 12 BFF 骨架（4000）",
+  "description": "NestJS 12 BFF（127.0.0.1:4000，认证会话与 OpenAPI 文档）",
   "license": "MIT",
   "engines": {
     "node": ">=26.12.1"
@@ -19,16 +19,19 @@
     "format": "oxfmt --check .",
     "format:fix": "oxfmt .",
     "start": "nest start",
-    "start:prod": "node dist/main"
+    "start:prod": "node dist/main",
+    "openapi:export": "nest build && node dist/scripts/export-openapi.js"
   },
   "dependencies": {
     "@nestjs/common": "catalog:backend",
     "@nestjs/core": "catalog:backend",
     "@nestjs/platform-express": "catalog:backend",
+    "@nestjs/swagger": "catalog:backend",
     "@supabase/supabase-js": "catalog:backend",
     "@workspace/config": "workspace:*",
     "reflect-metadata": "catalog:backend",
-    "rxjs": "catalog:backend"
+    "rxjs": "catalog:backend",
+    "zod": "catalog:backend"
   },
   "devDependencies": {
     "@nestjs/cli": "catalog:backend",

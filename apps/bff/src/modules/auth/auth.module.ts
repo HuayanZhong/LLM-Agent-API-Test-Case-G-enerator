@@ -1,12 +1,15 @@
 import { Module } from "@nestjs/common"
-import { ConfigModule } from "../../config/config.module.js"
-import { BFF_CONFIG, type BffEnv } from "../../config/config.js"
-import { AuthService } from "./auth.service.js"
-import { SessionStore } from "./session-store.js"
-import { createSupabaseClient, SUPABASE_CLIENT } from "./supabase-client.js"
+import { ConfigModule } from "../../config/config.module.ts"
+import { BFF_CONFIG, type BffEnv } from "../../config/config.ts"
+import { AuthController } from "./auth.controller.ts"
+import { AuthService } from "./auth.service.ts"
+import { SessionGuard } from "./guards/session.guard.ts"
+import { SessionStore } from "./infrastructure/session-store.ts"
+import { createSupabaseClient, SUPABASE_CLIENT } from "./infrastructure/supabase-client.ts"
 
 @Module({
   imports: [ConfigModule],
+  controllers: [AuthController],
   providers: [
     {
       provide: SUPABASE_CLIENT,
@@ -14,6 +17,7 @@ import { createSupabaseClient, SUPABASE_CLIENT } from "./supabase-client.js"
       inject: [BFF_CONFIG],
     },
     SessionStore,
+    SessionGuard,
     AuthService,
   ],
   exports: [AuthService, SessionStore, SUPABASE_CLIENT],

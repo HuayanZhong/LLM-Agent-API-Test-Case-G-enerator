@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js"
-import type { BffEnv } from "../../config/config.js"
+import type { BffEnv } from "../../../config/config.ts"
 
 /** 注入 token；BFF 只有一个 Supabase 客户端，由模块单例提供。 */
 export const SUPABASE_CLIENT = Symbol("SUPABASE_CLIENT")

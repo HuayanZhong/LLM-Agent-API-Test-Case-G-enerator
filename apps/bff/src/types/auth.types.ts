@@ -18,3 +18,12 @@ export interface StoredSession extends AuthTokens {
 }
 
 export type CreateSessionInput = Omit<StoredSession, "createdAt" | "lastSeenAt">
+
+/**
+ * guard 解析后的请求上下文：会话 id 与 token 组一起挂到 request，
+ * controller 用 id 回填响应，用 token 组判断是否需要续期。
+ */
+export interface RequestSession {
+  sessionId: string
+  session: StoredSession
+}

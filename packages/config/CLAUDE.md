@@ -22,7 +22,7 @@
 ## 本包约束
 
 - 本包是运行时依赖，消费方必须放在 `dependencies`，不是 `devDependencies`。
-- 包内不写相对 import：Node 直接加载 `.ts` 源码时 `.js` 说明符不会映射到 `.ts`；写 `.ts` 会让 Nest 的 tsc 需要 `allowImportingTsExtensions`。一个配置域一个自包含文件。
+- 包内不写相对 import：Node 直接加载 `.ts` 源码时 `.js` 说明符不会映射到 `.ts`；写 `.ts` 则要求每个消费方都开 `allowImportingTsExtensions`（目前只有 BFF 配了改写），源码包无法保证一致。一个配置域一个自包含文件。
 - 只写 Node 类型剥离支持的语法；不要用 `enum`、`namespace` 或参数属性。
 - 不读 `process.env`、不加载 `.env`；`parseEnv` 的 env 参数由调用方传入，保证测试可注入。
 - 不放 app 专属 schema、controller DTO、Electron 主进程类型或业务配置。

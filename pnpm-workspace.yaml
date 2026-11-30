@@ -81,6 +81,7 @@ catalogs:
     "@nestjs/common": ^12.5.0
     "@nestjs/core": ^12.5.0
     "@nestjs/platform-express": ^12.5.0
+    "@nestjs/swagger": ^12.1.3
     "@nestjs/testing": ^12.5.0
     "@nestjs/cli": ^12.0.12
     "@nestjs/schematics": ^12.0.13
@@ -106,6 +107,8 @@ allowBuilds:
   electron: true
   "@parcel/watcher": false
   "@swc/core": false
+  # swagger-ui-dist 的间接依赖，只有使用统计脚本；显式禁止，避免安装期联网上报
+  "@scarf/scarf": false
 
 # pnpm 供应链策略：新版本发布后至少等待 1 天才可安装，降低投毒风险。
 # 显式写出官方默认值，避免不同 pnpm 版本默认值漂移。
