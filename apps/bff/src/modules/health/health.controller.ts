@@ -7,7 +7,11 @@ import { healthResponseSchema } from "./schemas/health.schema.ts"
 @Controller()
 export class HealthController {
   @Get("health")
-  @ApiOperation({ summary: "健康检查", description: "BFF 进程存活即返回 ok。" })
+  @ApiOperation({
+    operationId: "bffHealth",
+    summary: "健康检查",
+    description: "BFF 进程存活即返回 ok。",
+  })
   @ApiOkResponse({ description: "服务正常", standardSchema: healthResponseSchema })
   health(): HealthResponse {
     return { status: "ok", service: "bff" }

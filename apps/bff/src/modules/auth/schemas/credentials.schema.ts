@@ -5,6 +5,9 @@ import { z } from "zod"
  * 单独成文件，避免派生 schema 各自复制一遍字段规则。
  */
 export const credentialsSchema = z.object({
-  email: z.email(),
-  password: z.string().min(6),
+  email: z.email().meta({ description: "邮箱地址，作为登录账号", examples: ["user@example.com"] }),
+  password: z
+    .string()
+    .min(6)
+    .meta({ description: "密码，至少 6 位", examples: ["123456"] }),
 })

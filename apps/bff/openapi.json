@@ -4,7 +4,7 @@
     "/health": {
       "get": {
         "description": "BFF 进程存活即返回 ok。",
-        "operationId": "HealthController_health",
+        "operationId": "bffHealth",
         "parameters": [],
         "responses": {
           "200": {
@@ -16,14 +16,18 @@
                   "properties": {
                     "status": {
                       "type": "string",
-                      "enum": ["ok"]
+                      "enum": ["ok"],
+                      "description": "服务状态，正常时固定为 ok"
                     },
                     "service": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "服务名",
+                      "example": "bff"
                     }
                   },
                   "required": ["status", "service"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "健康检查响应体"
                 }
               }
             }
@@ -36,7 +40,7 @@
     "/auth/login": {
       "post": {
         "description": "成功后返回不透明会话 id 与用户公开信息；Supabase token 不会出现在响应里。",
-        "operationId": "AuthController_login",
+        "operationId": "bffLogin",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -48,11 +52,15 @@
                   "email": {
                     "type": "string",
                     "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "description": "邮箱地址，作为登录账号",
+                    "example": "user@example.com"
                   },
                   "password": {
                     "type": "string",
-                    "minLength": 6
+                    "minLength": 6,
+                    "description": "密码，至少 6 位",
+                    "example": "123456"
                   }
                 },
                 "required": ["email", "password"]
@@ -69,26 +77,34 @@
                   "type": "object",
                   "properties": {
                     "sessionId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "BFF 会话 id，不透明随机串；不是 Supabase access token",
+                      "example": "dA3pNR0aGEq5Kd_zmnn1KjRou25xj8YQO1SMLY56ydc"
                     },
                     "user": {
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "用户 id（Supabase auth.users.id）",
+                          "example": "9c25fd4f-f464-4864-8f04-f8d07e9bbfa7"
                         },
                         "email": {
                           "type": "string",
                           "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "description": "用户邮箱",
+                          "example": "user@example.com"
                         }
                       },
                       "required": ["id", "email"],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "description": "当前登录用户"
                     }
                   },
                   "required": ["sessionId", "user"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "登录与会话查询的响应体"
                 }
               }
             }
@@ -101,7 +117,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -114,14 +132,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -134,7 +157,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -147,14 +172,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -167,7 +197,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -180,14 +212,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -200,7 +237,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -213,14 +252,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -233,7 +277,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -246,14 +292,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -266,7 +317,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -279,14 +332,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -299,7 +357,7 @@
     "/auth/session": {
       "get": {
         "description": "剩余有效期不足 60 秒时先刷新 Supabase 会话；刷新失败即删除会话并返回 401。",
-        "operationId": "AuthController_currentSession",
+        "operationId": "bffGetSession",
         "parameters": [],
         "responses": {
           "200": {
@@ -310,26 +368,34 @@
                   "type": "object",
                   "properties": {
                     "sessionId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "BFF 会话 id，不透明随机串；不是 Supabase access token",
+                      "example": "dA3pNR0aGEq5Kd_zmnn1KjRou25xj8YQO1SMLY56ydc"
                     },
                     "user": {
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "用户 id（Supabase auth.users.id）",
+                          "example": "9c25fd4f-f464-4864-8f04-f8d07e9bbfa7"
                         },
                         "email": {
                           "type": "string",
                           "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "description": "用户邮箱",
+                          "example": "user@example.com"
                         }
                       },
                       "required": ["id", "email"],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "description": "当前登录用户"
                     }
                   },
                   "required": ["sessionId", "user"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "登录与会话查询的响应体"
                 }
               }
             }
@@ -342,7 +408,9 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
                     },
                     "message": {
                       "anyOf": [
@@ -355,14 +423,19 @@
                             "type": "string"
                           }
                         }
-                      ]
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
                     },
                     "error": {
-                      "type": "string"
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
                     }
                   },
                   "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
                 }
               }
             }
@@ -380,7 +453,7 @@
     "/auth/logout": {
       "post": {
         "description": "先删除本地会话，再尽力吊销 Supabase 会话；未知 id、重复登出与缺头都返回 204。",
-        "operationId": "AuthController_logout",
+        "operationId": "bffLogout",
         "parameters": [
           {
             "name": "x-session-id",

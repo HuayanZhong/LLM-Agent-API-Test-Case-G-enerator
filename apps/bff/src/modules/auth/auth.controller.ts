@@ -50,6 +50,7 @@ export class AuthController {
   @Post("login")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
+    operationId: "bffLogin",
     summary: "邮箱密码登录",
     description: "成功后返回不透明会话 id 与用户公开信息；Supabase token 不会出现在响应里。",
   })
@@ -93,6 +94,7 @@ export class AuthController {
   @Get("session")
   @UseGuards(SessionGuard)
   @ApiOperation({
+    operationId: "bffGetSession",
     summary: "查询当前会话",
     description: "剩余有效期不足 60 秒时先刷新 Supabase 会话；刷新失败即删除会话并返回 401。",
   })
@@ -127,6 +129,7 @@ export class AuthController {
   @Post("logout")
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
+    operationId: "bffLogout",
     summary: "登出当前会话",
     description: "先删除本地会话，再尽力吊销 Supabase 会话；未知 id、重复登出与缺头都返回 204。",
   })
