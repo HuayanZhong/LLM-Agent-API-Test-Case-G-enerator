@@ -9,7 +9,7 @@
 - 共享文案包：[../../packages/i18n/AGENTS.md](../../packages/i18n/AGENTS.md)
 - Lint / 格式化：`pnpm --filter frontend lint` / `format`；根配置 `.oxlintrc.json` / `.oxfmtrc.json`
 - 根规则：[../../AGENTS.md](../../AGENTS.md)、[../../CLAUDE.md](../../CLAUDE.md)
-- 项目工作流：`openspec/`（OpenSpec 2.0）
+- 项目工作流：[OpenSpec 索引](../../openspec/README.md)
 
 下方 `nextjs-agent-rules` 块由 `next dev` 维护，不要编辑。
 

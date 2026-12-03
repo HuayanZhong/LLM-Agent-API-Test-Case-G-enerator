@@ -51,13 +51,13 @@ pnpm --filter desktop format
 - 开发态等待 `ELECTRON_RENDERER_URL` 最多 30 秒；失败必须落到诊断页（含地址与重试），不能留空白窗口。
 - 权限请求默认拒绝；新增摄像头、通知等能力前先改这里并评估安全边界。
 - 协议读取只允许 `app.getAppPath()/renderer` 内路径；拒绝 `..`、编码穿越与空字节，未知路径回 404 页面。
-- 主进程代码运行在 Electron 45 的 Node 24.22.2 下；`@types/node` 固定 24.x，不要使用 Node 26 独有 API。
+- 主进程按 Electron 45 内置的 Node 24.x 编写，`@types/node` 使用 24.x。仓库的 Node 26 用于开发工具链。
 - 网络无法直连 GitHub Releases 时，安装/打包用 `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。
 - 不要把 Next/React 依赖加进本包；需要页面能力时改 `apps/frontend`。
 
 ## 改动前读什么
 
-- 变更设计与任务：[../../openspec/changes/desktop-shell-integration/design.md](../../openspec/changes/desktop-shell-integration/design.md)
+- 桌面壳设计历史：[已归档的桌面壳设计](../../openspec/changes/archive/2026-11-15-desktop-shell-integration/design.md)
 - 前端静态导出约束：[../frontend/CLAUDE.md](../frontend/CLAUDE.md)
 - 文档同步规则：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
 - 注释规则：[../../.claude/rules/code-comments.md](../../.claude/rules/code-comments.md)

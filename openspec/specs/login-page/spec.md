@@ -2,6 +2,8 @@
 
 ## Purpose
 
+已归档的演示基线。当前真实登录行为见[登录活跃变更](../../changes/connect-frontend-auth/specs/login-page/spec.md)。
+
 为静态导出与 Electron 桌面端提供无需服务端会话的邮箱登录入口，明确表单校验、邮箱记忆、Toast 反馈、响应式布局与可访问性行为。
 
 ## Requirements

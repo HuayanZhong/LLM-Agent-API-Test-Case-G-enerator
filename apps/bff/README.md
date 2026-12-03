@@ -31,11 +31,20 @@ pnpm --filter bff format     # oxfmt --check .，根配置
 pnpm --filter bff openapi:export  # 重新生成 apps/bff/openapi.json（供 Apifox 等从 Git 导入）
 ```
 
-`openapi:export` 装配 `AppModule` 但不监听端口、不访问 Supabase，文档与运行时 `/docs-json` 同源；`info.version` 取自 `package.json`，并用 Oxfmt 格式化快照。改动端点或 schema 后需要重新执行并提交 `openapi.json`。
+`openapi:export` 装配 `AppModule` 生成快照。它与运行时 `/docs-json` 共用 Swagger 配置及本包 `package.json` 的版本，快照经 Oxfmt 格式化。改动端点或 schema 后重新导出并提交 `openapi.json`。发布流程升级版本时也会导出。
+
+运行 `dist/` 时保留包根的 `package.json`。BFF 在启动时从这里读取 Swagger 版本。
 
 端口由 `src/config/config.ts` 的 `loadConfig()` 解析 `BFF_PORT`，未设置时用 4000；启动时经 `BFF_CONFIG` 注入后**只监听 `127.0.0.1`**，局域网不可达。根 `pnpm dev` 会通过 Turbo 传入该变量。
 
 CORS 只放行 `http://localhost:3000`（开发态渲染进程）与 `app://bundle`（打包态渲染进程），配置在 `src/config/cors.ts`；认证请求走自定义头，不使用 cookie 与凭据模式。
+
+### 认证联调
+
+- `/health` 连不上时，先检查终端的环境校验错误。BFF 启动需要 Supabase URL、publishable key 与内部 token，变量名见 [根环境示例](../../.env.example)。
+- 浏览器从 `http://localhost:3000` 发起请求。用其他主机名或端口访问前端时，先核对 BFF 的来源白名单。
+- 注册发码返回 `204` 表示接口已受理。排查实际收件时，检查 Supabase Auth 的确认注册邮件模板、八位验证码设置、SMTP 和发送日志。已经收到验证码的用户可直接提交邮箱和验证码。
+- `GET /auth/session` 返回 `401` 时，当前会话 ID 已不可用。重新登录后用新 ID 调试。
 
 ## 目录
 

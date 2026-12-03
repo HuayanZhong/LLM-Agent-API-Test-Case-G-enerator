@@ -6,7 +6,7 @@
 - [x] 1.2 创建 `packages/vitest-config/package.json`（`@workspace/vitest-config`、`private`、`type: module`、`exports: { ".": "./src/index.ts" }`、`check-types` 脚本、`vitest` / `typescript` / `@workspace/typescript-config` 三个 devDependencies）与 `tsconfig.json`（`extends "@workspace/typescript-config/base.json"`、`include: ["src"]`）。验证：两个文件为合法 JSON，`tsconfig.json` 的 extends 路径存在。
 - [x] 1.3 按 design D2 / D3 / D10 写 `src/index.ts`：`base` 与 `react` 两个命名导出；`base.test.coverage` 配 `provider: "v8"`、`reporter: ["text", "html"]`、`thresholds: { lines: 95 }`（其余三项只报告）；包内不写相对 import、不引入运行时依赖。验证：`pnpm --filter @workspace/vitest-config check-types` 退出码 0。
 - [x] 1.4 跑 `pnpm install`，确认四个消费包都出现 `node_modules/@workspace/vitest-config` 符号链接、`@vitest/coverage-v8` 解析到 5.1.x、`node_modules/.pnpm` 中只有一份 `vite@8.3.8`。验证：`ls -la apps/backend/node_modules/@workspace`、`pnpm why vite`、`pnpm why @vitest/coverage-v8`。
-- [x] 1.5 补包级 `README.md` / `CLAUDE.md` / `AGENTS.md`，按 [.claude/rules/doc-sync.md](../../../.claude/rules/doc-sync.md) 的固定章节；README 写 profile 对照表、「只发源码、无 build」与 95% 行覆盖率门槛，CLAUDE 写路径边界与 Node 26 的类型剥离前提。验证：相对链接可达，profile 表与 `src/index.ts` 一致。
+- [x] 1.5 补包级 `README.md` / `CLAUDE.md` / `AGENTS.md`，按 [.claude/rules/doc-sync.md](../../../../.claude/rules/doc-sync.md) 的固定章节；README 写 profile 对照表、「只发源码、无 build」与 95% 行覆盖率门槛，CLAUDE 写路径边界与 Node 26 的类型剥离前提。验证：相对链接可达，profile 表与 `src/index.ts` 一致。
 
 ## 2. backend 接入（Nest 官方口径）
 

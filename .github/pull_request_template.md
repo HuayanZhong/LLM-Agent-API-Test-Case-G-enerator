@@ -11,12 +11,7 @@
 
 ## 验证
 
-- [ ] `pnpm lint`
-- [ ] `pnpm format`
-- [ ] `pnpm format:root`
-- [ ] `pnpm check-types`
-- [ ] `pnpm test`
-- [ ] `pnpm build`
+<!-- 记录实际执行的命令和结果。文档改动检查链接、命令和事实来源；行为改动写明回归场景；依赖改动记录安全审计。仍待验证的项目单独注明。 -->
 
 ## OpenSpec
 

@@ -21,7 +21,7 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 
 ## 目录与入口
 
-- 页面：`src/app/layout.tsx`、`src/app/page.tsx`（客户端跳转 `/login/`）、`src/app/(auth)/login/page.tsx`、`src/app/(auth)/register/page.tsx`。
+- 页面：`src/app/layout.tsx`、`src/app/page.tsx`（客户端跳转 `/login/`）、`src/app/(auth)/login/page.tsx`、`src/app/(auth)/register/page.tsx`、`src/app/workspace/page.tsx`。
 - 认证布局：`src/app/(auth)/layout.tsx`（品牌栏和移动端标识）；路由组目录带括号，不进入 URL。语言与主题入口由全局标题栏提供。根布局的 Toaster 让认证反馈跨路由保留。
 - 认证私有代码：`src/app/(auth)/_components/{brand,forms,fields}`（品牌栏与标识、登录/注册表单、输入字段）、`_hooks/`、`_lib/auth-constants.ts` 与 `validate-auth.ts`；下划线前缀目录不参与路由。
 - 全局 app 级组件：`src/components/layout/`（`theme-provider.tsx`、`locale-provider.tsx`、`click-spark-provider.tsx`、`app-titlebar.tsx`）与 `src/components/controls/`（`theme-toggle.tsx`、`locale-toggle.tsx`）；全局纯逻辑 `src/lib/spark-color.ts`；`@/*` 指向 `./src/*`。
@@ -85,4 +85,4 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 - `pnpm --filter frontend test` 用例通过，行覆盖率 ≥ 95%；新增语言用例需覆盖切换、持久化、`<html lang>` 与标题同步。
 - 语言切换后在浏览器中确认：中英文文案同时变化，表单已填值、记住邮箱与验证码冷却不被重置，URL 不变。
 - 桌面壳中确认标题栏：窗口顶部无标题文字与图标，左栏与右栏背景都透出且无接缝；语言/主题钮可点击、不被系统按钮遮挡；切换深浅色后系统按钮符号色同步；拖拽区可移动窗口，双击可最大化。
-- `pnpm --filter frontend check-types` 与 `pnpm --filter frontend build` 退出码 0，且 `apps/frontend/out/index.html`、`out/login/index.html`、`out/register/index.html`、`out/404.html` 与 `out/_next` 存在。
+- `pnpm --filter frontend check-types` 与 `pnpm --filter frontend build` 退出码 0。检查本包 `out/` 中的根页、登录页、注册页、工作台、`404.html` 与 `_next/`。

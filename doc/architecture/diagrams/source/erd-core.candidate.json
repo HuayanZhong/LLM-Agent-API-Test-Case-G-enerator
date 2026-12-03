@@ -3,7 +3,7 @@
   "diagram_type": "erd",
   "meta": {
     "title": "数据模型 · 主链（接口、用例、执行、基线与报告）",
-    "output": "doc/erd-core.html",
+    "output": "doc/architecture/diagrams/viewer/erd-core.html",
     "locale": "zh-CN",
     "quality_profile": "standard",
     "views": [

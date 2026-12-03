@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "bc385f36-7472-42bc-a510-88d146c2e665",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\source\\a2a-lifecycle.candidate.json",
+  "output": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\viewer\\a2a-lifecycle.html",
+  "specification": {
+    "sha256": "cd1f9cfa6d3dc1924a2303758e04d7125779272e5b13f06a9c38f4e9ea459239",
+    "bytes": 5775
+  },
+  "artifact": {
+    "sha256": "bb5a6a0c20cb3c5a488ee4098c88bc6768fd29f0263174fd23ef1b4ce1ea9162",
+    "bytes": 830036
+  }
+}

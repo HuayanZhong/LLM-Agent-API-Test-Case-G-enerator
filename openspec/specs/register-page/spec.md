@@ -2,6 +2,8 @@
 
 ## Purpose
 
+已归档的演示基线。当前八位邮箱验证码注册行为见[注册活跃变更](../../changes/connect-frontend-registration/specs/register-page/spec.md)。
+
 为静态导出与 Electron 桌面端提供无需服务端会话的注册入口，明确邮箱、密码、验证码的校验、演示发送与提交反馈，并复用登录页的品牌栏与主题能力。
 
 ## Requirements

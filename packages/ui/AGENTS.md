@@ -8,6 +8,6 @@
 - Lint / 格式化：`pnpm --filter @workspace/ui lint` / `format`；根配置 `.oxlintrc.json` / `.oxfmtrc.json`
 - 前端应用：[../../apps/frontend/AGENTS.md](../../apps/frontend/AGENTS.md)
 - 根规则：[../../AGENTS.md](../../AGENTS.md)、[../../CLAUDE.md](../../CLAUDE.md)
-- 项目工作流：`openspec/`（OpenSpec 2.0）
+- 项目工作流：[OpenSpec 索引](../../openspec/README.md)
 
 组件只通过 `shadcn add`（在 `apps/frontend` 下执行）写入，不要手工复制。ReactBits 自定义 registry 的条目先落到 `apps/frontend/src/components/`，共享组件再移到本包 `src/components/`。story 放 `stories/`，不要放回 `src/`。

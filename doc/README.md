@@ -1,24 +1,13 @@
-# 接口测试用例辅助生成系统 · 文档索引
+# 文档索引
 
-按论文阅读顺序：
-
-| # | 图 | 内容 |
-|---|---|---|
-| 1 | [业务架构](business-architecture.html) | 四行骨架 + 核心能力层 |
-| 2 | [技术架构](technical-architecture.html) | 桌面端技术栈与组件 |
-| 3 | [RAG 数据流](rag-dataflow.html) | 索引、检索与回流 |
-| 4 | [A2A 生命周期](a2a-lifecycle.html) | 派发、回执与复验 |
-| 5 | [数据模型 · 主链](erd-core.html) | 接口、用例、执行、基线与报告 |
-| 6 | [数据模型 · 知识与协同](erd-knowledge.html) | GraphRAG、OKF、A2A 与治理 |
-
-所有 HTML 都是单文件，可直接打开；右上角可切换深浅色与视图。
-
-## 目录约定
-
-- `source/`：可编辑的 Archify candidate JSON。改图从这里改，再执行 finalize 重新生成对应 HTML。
-- `_evidence/`：校验回执、截图与历史迭代，属于生成物，不影响文档阅读，可整体删除。
-- [ui-design.md](ui-design.md)：认证界面的字体、色彩、布局、品牌区、组件与可访问性规范。
-
-## 阅读顺序
-
-先看业务架构确定范围与分层，再看技术架构落技术选型；RAG 与 A2A 是两条关键链路，最后用两张 ERD 落到数据表。界面实现前先读 [ui-design.md](ui-design.md)，样式与文案的取舍以它和包级 `CLAUDE.md` 为准。
+| 你要做什么 | 从哪里开始 |
+| --- | --- |
+| 本地启动、联调认证、定位问题或打包 | [开发与联调](development.md) |
+| 查正在运行的组件、认证链路和故障行为 | [系统现状](architecture/current.md) |
+| 查论文目标、规划中的业务链路、数据模型及图件 | [目标架构](architecture/target.md) |
+| 编辑或重新生成架构图 | [架构图维护](architecture/diagrams/README.md) |
+| 查为什么拆出 BFF，以及这项决策的代价 | [ADR 0001 保留独立 BFF](architecture/decisions/0001-keep-independent-bff.md) |
+| 查 HTTP 请求、响应与错误码 | [BFF OpenAPI](../apps/bff/openapi.json) |
+| 查功能的规格基线、活跃变更和验收记录 | [OpenSpec 索引](../openspec/README.md) |
+| 改认证页面的布局、主题或文案 | [界面设计](ui-design.md) |
+| 新写开发指南、架构页、ADR 或代理说明 | [文档写法与示例](writing.md) |

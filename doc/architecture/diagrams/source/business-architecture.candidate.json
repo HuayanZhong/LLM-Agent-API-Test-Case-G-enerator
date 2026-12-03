@@ -3,7 +3,7 @@
   "diagram_type": "architecture",
   "meta": {
     "title": "接口测试用例辅助生成系统 · 业务架构",
-    "output": "doc/business-architecture.html",
+    "output": "doc/architecture/diagrams/viewer/business-architecture.html",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "views": [

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "aa74f8f8-6cc6-45a3-a77a-6e2159815637",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\source\\business-architecture.candidate.json",
+  "output": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\viewer\\business-architecture.html",
+  "specification": {
+    "sha256": "7d6db7953d18461f5e8bcfb7c043b84dd7a4c3996f730c2ac23c874116b8055b",
+    "bytes": 13504
+  },
+  "artifact": {
+    "sha256": "da6fb9bd4d2adda1754c057e370181dca8766eea054fe23c81be7fe2be400768",
+    "bytes": 854376
+  }
+}

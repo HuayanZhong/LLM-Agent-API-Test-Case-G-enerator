@@ -52,7 +52,7 @@ packages/types/
 - 准入：跨进程、被另一个应用消费的只读数据形状（响应体、SSE 事件、preload 桥接对象）。
 - 不收：controller 入参 DTO 与校验规则、Electron 主进程内部契约、React/Next/Nest 框架类型、任何常量或函数。
 - 按层存放：`api/` 放跨进程响应与事件，`bridge/` 放 preload 契约；后续的 Case IR / 报告放独立层。层内用 `index.ts` 收口，层与层之间不互相 import，顶层 `index.ts` 只做汇总。
-- 层内相对 import 只用于 `export type *` 汇总（NodeNext 下写 `.js` 后缀）；不要在这里放运行时值。一旦出现运行时值，Nest 的 `dist` 会在 Node 下加载 node_modules 内的 `.ts` 并失败；需要运行时 schema 时另开变更评估构建方案。
+- 层内相对引用只用于 `export type *` 汇总，NodeNext 下写 `.js` 后缀。消费侧的类型导入会在构建时擦除，Nest 产物无需加载本包源码。共享运行时 schema 需另行评估发布和构建方案。
 
 ## 相关文档
 

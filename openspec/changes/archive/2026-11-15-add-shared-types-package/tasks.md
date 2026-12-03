@@ -5,7 +5,7 @@
 - [x] 1.1 创建 `packages/types/package.json`（`private`、`type: module`、`engines`、`exports: { ".": "./src/index.ts" }`、`check-types` / `lint` / `lint:fix` / `format` / `format:fix` 脚本、devDependencies 仅 `typescript` 与 `@workspace/typescript-config`）与 `tsconfig.json`（继承 `base.json`、`noEmit: true`、`include: ["src"]`）；执行 `pnpm install`，验证 `pnpm --filter @workspace/types exec tsc --version` 能解析到本包
 - [x] 1.2 创建 `src/index.ts`，导出 `DesktopPlatform` 字符串联合、`DesktopBridge` 与 `HealthResponse`，不写任何运行时值与第三方依赖；验证 `pnpm --filter @workspace/types check-types` 退出码 0
 - [x] 1.3 验证 `pnpm --filter @workspace/types lint`、`lint:fix`、`format`、`format:fix` 退出码 0，且包内只有一个源文件、没有相对 import
-- [x] 1.4 编写 `packages/types/README.md`、`CLAUDE.md`、`AGENTS.md`，按 [.claude/rules/doc-sync.md](../../../.claude/rules/doc-sync.md) 的包级模板写明命令、目录、准入规则（只收跨进程只读形状；controller 入参、主进程内部契约、运行时值不进包）；验证三份文件存在、互相链接可达、命令可执行
+- [x] 1.4 编写 `packages/types/README.md`、`CLAUDE.md`、`AGENTS.md`，按 [.claude/rules/doc-sync.md](../../../../.claude/rules/doc-sync.md) 的包级模板写明命令、目录、准入规则（只收跨进程只读形状；controller 入参、主进程内部契约、运行时值不进包）；验证三份文件存在、互相链接可达、命令可执行
 
 ## 2. 桌面壳接入共享类型
 

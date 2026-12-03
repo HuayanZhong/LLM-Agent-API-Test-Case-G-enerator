@@ -48,7 +48,7 @@
 ## 改动前读什么
 
 - shadcn 安装与 alias：[../../apps/frontend/CLAUDE.md](../../apps/frontend/CLAUDE.md)
-- 样式与组件规则：[../../.claude/skills/shadcn/rules/](../../.claude/skills/shadcn/rules/)（styling、composition、forms、icons）
+- 样式与组件规则：[包内 shadcn 规则](.claude/skills/shadcn/rules/)（styling、composition、forms、icons）
 - 文档同步：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
 - 注释规则：[../../.claude/rules/code-comments.md](../../.claude/rules/code-comments.md)
 

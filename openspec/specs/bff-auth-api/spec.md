@@ -2,6 +2,8 @@
 
 ## Purpose
 
+当前续期与退出的调整见[会话差量规格](../../changes/connect-frontend-auth/specs/bff-auth-api/spec.md)，注册端点见[注册差量规格](../../changes/connect-frontend-registration/specs/bff-signup-api/spec.md)。
+
 定义 BFF 对渲染进程暴露的认证 HTTP 契约：登录、会话查询与登出，确定不透明会话凭证的传递方式、有效期与刷新语义，并约束错误状态码、输入校验与跨源范围。
 
 ## Requirements

@@ -3,7 +3,7 @@
   "diagram_type": "lifecycle",
   "meta": {
     "title": "A2A 任务生命周期 · 派发、回执与复验",
-    "output": "doc/a2a-lifecycle.html",
+    "output": "doc/architecture/diagrams/viewer/a2a-lifecycle.html",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "views": [

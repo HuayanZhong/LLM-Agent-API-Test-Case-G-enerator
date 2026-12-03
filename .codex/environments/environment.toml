@@ -1,0 +1,25 @@
+version = 1
+name = "接口测试用例辅助生成系统"
+
+[setup]
+script = "pnpm install --frozen-lockfile"
+
+[[actions]]
+name = "启动开发环境"
+icon = "run"
+command = "pnpm dev"
+
+[[actions]]
+name = "启动前端和 BFF"
+icon = "run"
+command = "pnpm dev --filter=frontend --filter=bff"
+
+[[actions]]
+name = "运行测试"
+icon = "test"
+command = "pnpm test"
+
+[[actions]]
+name = "检查类型"
+icon = "tool"
+command = "pnpm check-types"

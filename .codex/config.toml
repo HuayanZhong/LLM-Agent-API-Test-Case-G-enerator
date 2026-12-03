@@ -1,0 +1,2 @@
+# 有 AGENTS.md 的目录仍以 AGENTS.md 为入口；只有缺少入口时才回退到 CLAUDE.md。
+project_doc_fallback_filenames = ["CLAUDE.md"]

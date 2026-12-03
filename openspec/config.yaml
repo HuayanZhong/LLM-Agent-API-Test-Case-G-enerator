@@ -46,7 +46,8 @@ context: |
   lint / format 已接入 Oxlint / Oxfmt（根配置 + 十一个包脚本），根配置文件由 format:root 检查。
   前端全局组件按职责分 components/layout（Provider 与窗口 chrome）与 components/controls（切换控件）；
   认证私有组件分 _components/brand / forms / fields；packages/ui 组件保持 shadcn CLI 的平铺结构。
-  设计文档在 doc/，OpenSpec 规格在 openspec/specs。
+  项目文档入口在 doc/README.md。运行现状和目标架构分别在 doc/architecture/current.md 与 target.md。
+  OpenSpec 主规格和活跃差量的阅读顺序见 openspec/README.md。
 
   环境变量：根 .env.example 是唯一声明入口，实际值放 .env / .env.development / .env.production；
   dev / test / test:watch 按 .env → .env.development 顺序加载，build 按 .env → .env.production 加载，
@@ -67,7 +68,7 @@ context: |
   commit-msg 用 commitlint 校验 conventional 提交信息；全量检查仍由 CI 负责，跳过用 git commit --no-verify。
   质量检查新增 sherif（依赖版本 / 依赖类型 / workspace 一致性）与 knip（死依赖、死引用、死文件、死导出，
   配置在根 knip.jsonc），两者都进 quality workflow；knip:fix / sherif:fix 只在本地人工确认后使用。
-  版本管理：Changesets 固定组统一十个 workspace 包版本，配置在 .changeset/config.json；
+  版本管理：Changesets 固定组统一十一个 workspace 包版本，配置在 .changeset/config.json；
   功能 PR 带 changeset，合并 main 后 release workflow 用 changesets/action 开/更新 Version Packages PR；
   不发布 npm、不打 tag；根 package.json 由 scripts/sync-version.mjs 同步。
 

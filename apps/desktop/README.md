@@ -75,14 +75,16 @@ apps/desktop/
 
 - 包名 / 应用目录：`ApiTestAgent`；Windows 可执行文件：`api-test-agent.exe`；窗口标题保留 `接口测试用例辅助生成系统` 供任务栏与 Alt-Tab 使用，窗口头部不显示标题文字。
 - 图标：当前未提供自定义图标，使用 Electron 默认图标；后续在 `packagerConfig.icon` 指定 `.ico` 并重新打包。
-- ZIP：`apps/desktop/out/make/zip/win32/x64/ApiTestAgent-win32-x64-0.0.0.zip`。
+- ZIP：位于 `apps/desktop/out/make/zip/win32/x64/`，文件名为 `ApiTestAgent-win32-x64-<version>.zip`，版本号取自本包的 `package.json`。
 
-## 打包验证记录
+## 打包验证
+
+完成 `pnpm build` 和 `pnpm --filter desktop make` 后，从仓库根执行以下命令。检查桌面壳是否单独启动服务时，先关闭本机其他开发服务。
 
 ```bash
 # 1. asar 只含运行所需文件
-cd apps/desktop && pnpm exec asar list out/ApiTestAgent-win32-x64/resources/app.asar
-# 输出仅 .vite/build/main.cjs、preload.cjs、package.json、renderer/**；无 node_modules
+pnpm --filter desktop exec asar list out/ApiTestAgent-win32-x64/resources/app.asar
+# 检查主进程与 preload 入口、package.json 和 renderer 静态资源
 
 # 2. 运行未打包目录或 ZIP 解压后的 exe，检查端口
 powershell -NoProfile -Command 'foreach ($port in 3000,4000,5000) { (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Measure-Object).Count }'
@@ -97,13 +99,13 @@ node --input-type=module -e "import { getCurrentFuseWire, FuseV1Options } from '
 - `EmbeddedAsarIntegrityValidation` 暂不启用：需要额外的 ASAR 完整性元数据与签名链路，当前 ZIP 未做代码签名；留到安全加固变更。
 - 开发态通过 `F12` / `Ctrl+Shift+I` 切换 DevTools；生产态不注册快捷键，也不调用 `openDevTools`。
 - 渲染隔离实测（打包 exe + `--remote-debugging-port=9222`，CDP `Runtime.evaluate`）：`location.origin = app://bundle`；`window.desktop` 只有 `platform` / `versions` / `setTitleBarTheme`；`typeof require = undefined`、`typeof process = undefined`。
-- ZIP 已解压到独立目录并在无 dev server 时启动，首页、404 与静态资源正常。
+- 静态烟雾验证包含 ZIP 解压、启动、访问首页及 404。打包版的真实账号登录、刷新与退出记在[认证验收清单](../../openspec/changes/connect-frontend-auth/tasks.md)。
 
 ## 依赖与边界
 
 - 本包没有运行时 `dependencies`；Electron、Forge、Vite 全在 `devDependencies`，打包时被 prune。
 - `DesktopBridge` 来自 `@workspace/types`（`devDependencies`，只做 `import type`）；窗口、协议与测试注入等主进程内部契约仍留在 `src/types/index.ts`，不上移到共享包。
-- 版本走 `pnpm-workspace.yaml` 的 `desktop` catalog；`@types/node` 固定 24.x，对齐 Electron 45 内置的 Node 24.22.2。
+- Electron 和 Forge 版本见 `pnpm-workspace.yaml` 的 `desktop` catalog。`@types/node` 使用 24.x，对齐 Electron 45 的内置 Node 主版本。
 - Next、React、`@workspace/ui` 只属于 `apps/frontend` 的构建期依赖，不进入桌面包。
 - Vite 插件默认 `ignore` 只保留 `.vite`；`forge.config.ts` 必须显式保留 `renderer` 与 `package.json`。
 

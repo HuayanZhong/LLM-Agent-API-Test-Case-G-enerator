@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5b4a598c-3eb3-4975-94a4-e3474e62e18f",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\source\\erd-knowledge.candidate.json",
+  "output": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\viewer\\erd-knowledge.html",
+  "specification": {
+    "sha256": "1d57f98e23642f3a9db17e8b001bcb803a0ff27230edfdea9f2e4c4c00ec33cd",
+    "bytes": 10854
+  },
+  "artifact": {
+    "sha256": "c029c05ae3d5e3cd3724ba14fcd6a3e53921940a982074fa06c4faeb70a73418",
+    "bytes": 860514
+  }
+}

@@ -3,7 +3,7 @@
   "diagram_type": "dataflow",
   "meta": {
     "title": "RAG 数据流 · 索引、检索与回流",
-    "output": "doc/rag-dataflow.html",
+    "output": "doc/architecture/diagrams/viewer/rag-dataflow.html",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "views": [

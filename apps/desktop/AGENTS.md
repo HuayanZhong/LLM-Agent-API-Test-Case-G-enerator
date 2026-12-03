@@ -6,6 +6,6 @@ Electron 桌面壳：开发态加载 Next dev server，生产态通过 `app://` 
 - 包级 AI 规则与坑：[CLAUDE.md](CLAUDE.md)
 - 项目全局规则：[../../CLAUDE.md](../../CLAUDE.md)
 - 跨工具入口：[../../AGENTS.md](../../AGENTS.md)
-- 当前变更：[../../openspec/changes/add-window-chrome-and-component-layout/](../../openspec/changes/add-window-chrome-and-component-layout/)
+- 窗口布局历史：[已归档的窗口布局变更](../../openspec/changes/archive/2026-11-27-add-window-chrome-and-component-layout/design.md)
 - 前端静态导出：[../frontend/CLAUDE.md](../frontend/CLAUDE.md)
 - Forge 官方文档：[https://www.electronforge.io/](https://www.electronforge.io/)

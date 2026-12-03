@@ -4,7 +4,7 @@
 
 - [x] 1.1 创建 `packages/typescript-config/package.json`（`@workspace/typescript-config`、`private`、`version: 0.0.0`），跑 `pnpm install` 后确认包已被 workspace 识别。
 - [x] 1.2 按 design D2 写 `base.json`、`nextjs.json`、`react-library.json`、`nestjs.json`；验证四个文件均为合法 JSON，且 `base.json` 显式声明了 `target` / `module` / `moduleResolution` / `moduleDetection`。
-- [x] 1.3 补包级 `README.md` / `CLAUDE.md` / `AGENTS.md`，按 [.claude/rules/doc-sync.md](../../../.claude/rules/doc-sync.md) 的固定章节；验证相对链接可达、README 的 profile 对照表与四个 json 一致。
+- [x] 1.3 补包级 `README.md` / `CLAUDE.md` / `AGENTS.md`，按 [.claude/rules/doc-sync.md](../../../../.claude/rules/doc-sync.md) 的固定章节；验证相对链接可达、README 的 profile 对照表与四个 json 一致。
 
 ## 2. Nest 两个包
 

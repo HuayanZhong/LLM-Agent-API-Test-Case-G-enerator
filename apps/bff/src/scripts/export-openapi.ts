@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises"
+import { writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { NestFactory } from "@nestjs/core"
 import { SwaggerModule } from "@nestjs/swagger"
@@ -18,12 +18,6 @@ const app = await NestFactory.create(AppModule, { logger: false })
 
 try {
   const document = SwaggerModule.createDocument(app, openApiConfig)
-  // 版本号以 package.json 为准，避免文档里的手写版本漂移。
-  const pkg = JSON.parse(await readFile(resolve(packageRoot, "package.json"), "utf8")) as {
-    version: string
-  }
-  document.info.version = pkg.version
-
   const output = resolve(packageRoot, "openapi.json")
   await writeFile(output, `${JSON.stringify(document, null, 2)}\n`, "utf8")
   console.log(`OpenAPI 已写入 ${output}`)

@@ -103,7 +103,7 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 
 ## 6. 背景与动效
 
-- 登录和注册的标题轻微上移，工作台的用户卡片在会话确认后同样滑入。动效时长为 200ms，内容保持正常透明度。启用「减少动态效果」时跳过位移和提交图标旋转。登录成功提示由根布局显示，可随导航保留。
+- 登录和注册的标题轻微上移，工作台的用户卡片在会话确认后同样滑入。动效时长为 200ms，内容保持正常透明度。启用「减少动态效果」时跳过位移和提交图标旋转。登录和注册成功提示由根布局显示，可随导航保留。
 
 ### 6.1 扫描线背景
 
@@ -184,9 +184,9 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 | 文件 | 职责 |
 |---|---|
 | `packages/ui/src/styles/globals.css` | 字体栈、色彩 token、圆角、全局字号缩放 |
-| `apps/frontend/src/app/layout.tsx` | 根布局、Provider、全局标题栏、点击火花 |
+| `apps/frontend/src/app/layout.tsx` | 根布局、Provider、全局标题栏、点击火花与 Toaster |
 | `apps/frontend/src/app/(auth)/layout.tsx` | 认证双栏 |
-| `apps/frontend/src/app/layout.tsx` | 全局 Toaster（含标题栏偏移） |
+| `apps/frontend/src/app/workspace/page.tsx` | 确认会话、展示用户、退出与失败重试 |
 | `apps/frontend/src/app/(auth)/_components/brand/login-brand-panel.tsx` | 品牌栏、台账轨道、引语与页脚 |
 | `apps/frontend/src/app/(auth)/_components/brand/product-mark.tsx` | 产品几何标记 |
 | `apps/frontend/src/app/(auth)/_components/brand/product-masthead.tsx` | 产品名与副标题锁定 |
@@ -205,6 +205,7 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 - 桌面壳中：标题栏透明、双栏背景无接缝，无标题文字与图标；拖拽与双击最大化可用；切换深浅色后系统按钮符号色同步。
 - 浅色与深色：文字、边框、焦点、禁用态均可读；错误色只出现在错误位置。
 - 中文与英文：题头、字段、按钮、Toast、倒计时、标题与描述全部随语言切换；表单已填值不丢失。
+- 注册验证：验证码为两组四位数字。发码等待时禁用按钮，接口受理后开始 60 秒重发冷却。验证时只填对应邮箱和验证码即可继续，成功后直接进入工作台。
 - 语言切换后刷新：偏好保留；清空偏好后回落中文。
 - 键盘：Tab 可到达所有控件；语言菜单可用方向键选择并回焦。
 - `pnpm --filter frontend test`、`check-types`、`lint`、`format`、`build` 全部通过。

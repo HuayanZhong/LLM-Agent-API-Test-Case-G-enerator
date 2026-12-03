@@ -7,6 +7,6 @@
 - BFF：[../bff/AGENTS.md](../bff/AGENTS.md)
 - Lint / 格式化：`pnpm --filter backend lint` / `format`；根配置 `.oxlintrc.json` / `.oxfmtrc.json`
 - 根规则：[../../AGENTS.md](../../AGENTS.md)、[../../CLAUDE.md](../../CLAUDE.md)
-- 项目工作流：`openspec/`（OpenSpec 2.0）
+- 项目工作流：[OpenSpec 索引](../../openspec/README.md)
 
 边界：只诊断与复验，不改被测代码；报告是唯一交付物。

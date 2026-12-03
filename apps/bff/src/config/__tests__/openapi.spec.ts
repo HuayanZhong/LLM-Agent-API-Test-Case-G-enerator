@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { Test } from "@nestjs/testing"
 import { SwaggerModule } from "@nestjs/swagger"
 import { describe, expect, it } from "vitest"
@@ -29,6 +30,7 @@ interface OperationLike {
 }
 
 interface DocumentLike {
+  info: { version: string }
   paths: Record<string, Record<string, OperationLike>>
   components?: { securitySchemes?: Record<string, unknown> }
 }
@@ -44,6 +46,18 @@ describe("OpenAPI document", () => {
     await app.init()
     const document = SwaggerModule.createDocument(app, openApiConfig) as unknown as DocumentLike
     await app.close()
+
+    const pkg = JSON.parse(
+      readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
+    ) as {
+      version: string
+    }
+    expect(document.info.version).toBe(pkg.version)
+    const snapshot = JSON.parse(
+      readFileSync(new URL("../../../openapi.json", import.meta.url), "utf8"),
+    )
+    // 对比出口实际序列化出的文档，避免接口注解修改后漏更新已提交的快照。
+    expect(JSON.parse(JSON.stringify(document))).toEqual(snapshot)
 
     expect(Object.keys(document.paths).sort()).toEqual([
       "/auth/login",

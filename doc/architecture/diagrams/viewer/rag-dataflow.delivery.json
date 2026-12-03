@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d5bdd144-a552-4eee-a385-763598f93e0c",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\source\\rag-dataflow.candidate.json",
+  "output": "C:\\Users\\Administrator\\Desktop\\基于大模型智能体的接口测试用例辅助生成系统的设计与实现\\doc\\architecture\\diagrams\\viewer\\rag-dataflow.html",
+  "specification": {
+    "sha256": "160f48ceee186854d52b509b431393d985b68a4bec11eb3f5971aad2a8d3daab",
+    "bytes": 5902
+  },
+  "artifact": {
+    "sha256": "230e3c111d44bd3a67d5ec3dd0fef880d36c28f64a6269bd9b5a6e2e5bfec6b0",
+    "bytes": 832140
+  }
+}

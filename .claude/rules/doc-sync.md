@@ -6,6 +6,7 @@ paths:
   - "openspec/**"
   - "doc/**"
   - ".github/**"
+  - ".codex/**"
   - ".claude/rules/**"
 ---
 
@@ -35,6 +36,8 @@ paths:
 | Claude 的命令、架构约束、约定、路径 | `CLAUDE.md` |
 | 跨工具入口、规则位置 | `AGENTS.md` |
 | 图或文档新增、重命名、阅读顺序 | `doc/README.md` |
+| 开发与联调流程 | `doc/development.md` |
+| 当前运行结构、目标设计、架构取舍 | `doc/architecture/current.md`、`target.md` 或对应 ADR |
 | 规则本身 | `.claude/rules/*.md` |
 | 包职责、命令、端口、目录边界 | 对应包的 `README.md` |
 | 包级 AI 规则、坑、验证命令 | 对应包的 `CLAUDE.md` |
@@ -48,6 +51,7 @@ paths:
 - 先改事实来源（代码 / 配置），再同步文档；命令要实际跑过。
 - 文档只写当前有效状态；过期内容删除或标明废弃，不堆历史。
 - 同一事实只保留一个权威位置，其他文档用链接，不复制。
+- 文档布局、措辞和原始开源文件示例见 [文档写法与示例](../../doc/writing.md)。
 - 提交前检查：README 的命令能跑、CLAUDE 的路径存在、AGENTS 的入口有效、`doc/README.md` 的链接可达。
 - 如果判断不需要更新，在提交说明或回复里写一句“文档无需更新，因为……”，不要沉默。
 
