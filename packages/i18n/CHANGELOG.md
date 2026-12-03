@@ -1,5 +1,12 @@
 # @workspace/i18n
 
+## 0.4.0
+
+### ✨ Minor Changes
+
+- 通过 BFF 接入邮箱登录、工作台会话恢复和退出，并提供中英双语的认证失败提示。 ([`ba908d7`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/ba908d7d85722344026702f2286bca5631ef3010))
+- 接入 Supabase 邮箱验证码注册，支持申请、重发、校验和验证后登录。 ([`ba908d7`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/ba908d7d85722344026702f2286bca5631ef3010))
+
 ## 0.3.0
 
 No changes in this release.
