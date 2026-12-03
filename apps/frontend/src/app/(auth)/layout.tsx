@@ -1,12 +1,10 @@
 import type { ReactNode } from "react"
 
-import { Toaster } from "@workspace/ui/components/sonner"
-
 import { LoginBrandPanel } from "./_components/brand/login-brand-panel"
 import { ProductMasthead } from "./_components/brand/product-masthead"
 
 /**
- * 认证路由组布局：/login 与 /register 共用品牌栏、移动端标识与 Toast 容器。
+ * 认证路由组布局：/login 与 /register 共用品牌栏和移动端标识。
  * 语言与主题入口由全局窗口标题栏提供，认证布局不再重复绘制。
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -24,12 +22,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
       </section>
-
-      {/* 标题栏固定在窗口顶部；Toast 向下偏移，避免被拖拽区盖住。 */}
-      <Toaster
-        position="top-center"
-        offset={{ top: "calc(var(--app-titlebar-height) + 0.5rem)" }}
-      />
     </main>
   )
 }

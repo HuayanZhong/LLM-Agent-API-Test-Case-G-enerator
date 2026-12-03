@@ -15,6 +15,7 @@ vi.mock("sonner", () => ({
 }))
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn<() => void>() }),
   usePathname: () => "/login/",
 }))
 

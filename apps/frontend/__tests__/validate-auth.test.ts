@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { validateEmail, validateLogin, validateRegister } from "@/app/(auth)/_lib/validate-auth"
+import {
+  validateEmail,
+  validateLogin,
+  validateSignupVerification,
+} from "@/app/(auth)/_lib/validate-auth"
 
-// 校验契约：邮箱格式、密码至少 6 位、验证码 6 位数字；不判断邮箱是否已注册。
+// 校验契约：邮箱格式、密码至少 6 位、验证码 8 位数字；不判断邮箱是否已注册。
 // 返回值是错误键，文案由展示层按当前语言解析。
 describe("validateEmail", () => {
   it("空邮箱与只有空白的邮箱都报必填", () => {
@@ -39,31 +43,26 @@ describe("validateLogin", () => {
   })
 })
 
-describe("validateRegister", () => {
-  it("邮箱、密码与验证码为空时分别报错", () => {
-    expect(validateRegister({ email: "", password: "", code: "" })).toEqual({
+describe("validateSignupVerification", () => {
+  it("邮箱与验证码为空时分别报错", () => {
+    expect(validateSignupVerification({ email: "", code: "" })).toEqual({
       email: "emailRequired",
-      password: "passwordRequired",
       code: "codeRequired",
     })
   })
 
-  it("验证码必须是 6 位数字", () => {
-    expect(
-      validateRegister({ email: "tester@example.com", password: "123456", code: "12345" }),
-    ).toEqual({
+  it("验证码必须是 8 位数字", () => {
+    expect(validateSignupVerification({ email: "tester@example.com", code: "123456" })).toEqual({
       code: "codeFormat",
     })
-    expect(
-      validateRegister({ email: "tester@example.com", password: "123456", code: "12345a" }),
-    ).toEqual({
+    expect(validateSignupVerification({ email: "tester@example.com", code: "1234567a" })).toEqual({
       code: "codeFormat",
     })
   })
 
-  it("合法注册输入不返回错误", () => {
-    expect(
-      validateRegister({ email: "tester@example.com", password: "123456", code: "123456" }),
-    ).toEqual({})
+  it("合法邮箱和验证码即可提交验证", () => {
+    expect(validateSignupVerification({ email: "tester@example.com", code: "01234567" })).toEqual(
+      {},
+    )
   })
 })

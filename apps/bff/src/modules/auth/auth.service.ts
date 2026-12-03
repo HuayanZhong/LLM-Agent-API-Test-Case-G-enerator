@@ -1,7 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common"
-import type { Session, SupabaseClient, User } from "@supabase/supabase-js"
+import type { Session, User } from "@supabase/supabase-js"
 import { BFF_CONFIG, type BffEnv } from "../../config/config.ts"
-import { SUPABASE_CLIENT } from "./infrastructure/supabase-client.ts"
+import {
+  SUPABASE_CLIENT_FACTORY,
+  type SupabaseClientFactory,
+} from "./infrastructure/supabase-client.ts"
 import type { AuthTokens } from "../../types/auth.types.ts"
 
 type AuthPayload = {
@@ -11,14 +14,14 @@ type AuthPayload = {
 
 /**
  * Supabase 的 signOut 只能登出客户端内存里的当前会话，多会话时无法按 token 定位；
- * 这里直接调 Auth REST 端点，access token 是唯一输入。
+ * 直接向 Auth REST 端点传入当前 token，并显式限制为当前会话，避免退出其他设备。
  */
 async function revokeSupabaseSession(
   config: Pick<BffEnv, "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY">,
   accessToken: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> {
-  const response = await fetchImpl(`${config.SUPABASE_URL}/auth/v1/logout`, {
+  const response = await fetchImpl(`${config.SUPABASE_URL}/auth/v1/logout?scope=local`, {
     method: "POST",
     headers: {
       apikey: config.SUPABASE_PUBLISHABLE_KEY,
@@ -51,20 +54,44 @@ function toTokens(payload: AuthPayload, fallbackEmail = ""): AuthTokens {
 @Injectable()
 export class AuthService {
   constructor(
-    @Inject(SUPABASE_CLIENT) private readonly client: SupabaseClient,
+    @Inject(SUPABASE_CLIENT_FACTORY) private readonly createClient: SupabaseClientFactory,
     @Inject(BFF_CONFIG) private readonly config: BffEnv,
   ) {}
 
   async signIn(email: string, password: string): Promise<AuthTokens> {
-    const { data, error } = await this.client.auth.signInWithPassword({ email, password })
+    const { data, error } = await this.createClient().auth.signInWithPassword({ email, password })
     if (error) {
       throw error
     }
     return toTokens(data, email)
   }
 
+  /** 发起邮箱密码注册。上游返回的用户或凭证不进入 BFF 会话。 */
+  async register(email: string, password: string): Promise<void> {
+    const { error } = await this.createClient().auth.signUp({ email, password })
+    if (error) throw error
+  }
+
+  /** 只重发待确认的注册邮件，避免重复提交密码。 */
+  async resendSignupCode(email: string): Promise<void> {
+    const { error } = await this.createClient().auth.resend({ type: "signup", email })
+    if (error) throw error
+  }
+
+  /** 验证注册验证码，并转换 Supabase 返回的会话供 BFF 建立本地会话。 */
+  async verifySignupCode(email: string, code: string): Promise<AuthTokens> {
+    const { data, error } = await this.createClient().auth.verifyOtp({
+      type: "signup",
+      email,
+      token: code,
+    })
+    if (error) throw error
+    return toTokens(data, email)
+  }
+
+  /** 用当前会话的 refresh token 换取新凭证，上游失败时交由会话调用方处理。 */
   async refresh(refreshToken: string): Promise<AuthTokens> {
-    const { data, error } = await this.client.auth.refreshSession({
+    const { data, error } = await this.createClient().auth.refreshSession({
       refresh_token: refreshToken,
     })
     if (error) {

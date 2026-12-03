@@ -10,7 +10,7 @@
 
 系统红线：只诊断与复验，不改代码；报告是唯一交付物；AI 干活、人拍板。
 
-> 当前仓库已有四个可运行的应用骨架：`apps/frontend`（Next.js 静态导出前端，中英双语界面）、`apps/desktop`（Electron 桌面壳）、`apps/bff` 与 `apps/backend`（NestJS；BFF 已暴露 Supabase Auth 登录 / 会话 / 登出三个端点）；共享 UI、tsconfig、Vitest、类型契约、环境变量校验、请求基础设施与界面文案在 `packages/`；业务模块尚未实现。
+> 当前仓库已有四个可运行的应用骨架：`apps/frontend`（Next.js 静态导出前端，中英双语界面）、`apps/desktop`（Electron 桌面壳）、`apps/bff` 与 `apps/backend`（NestJS；BFF 通过 Supabase Auth 提供登录、会话、退出与邮箱验证码注册）；共享 UI、tsconfig、Vitest、类型契约、环境变量校验、请求基础设施与界面文案在 `packages/`；业务模块尚未实现。
 
 ## 目录结构
 
@@ -100,7 +100,7 @@ hook 只做本地提前检查，全量 `lint` / `format` / `check-types` / `test
 | 桌面壳 | `apps/desktop` | 无独立端口 | 开发态加载 3000；生产态 `app://bundle/` |
 | Storybook | `packages/ui` | 6006 | `pnpm --filter @workspace/ui storybook` |
 
-两个 Nest 服务都是 NestJS 12 + ESM，依赖统一通过 `catalog:backend` 引用。`apps/backend` 对外只有 `GET /health`；BFF 另外暴露登录、会话查询与登出三个端点，并在 `/docs` 提供 Swagger UI、`/docs-json` 提供 OpenAPI 3.0（schema 由同一套 Zod 生成），按 `config/`、`types/`、`modules/{health,auth}/` 分层，认证使用 Supabase Auth 客户端与内存会话，渲染进程只拿不透明会话 id（`x-session-id` 头），CORS 只放行 `http://localhost:3000` 与 `app://bundle`。入参校验用 `zod` 与 Nest 12 的 `StandardSchemaValidationPipe`。测试与 lint / format 已接入。
+两个 Nest 服务都是 NestJS 12 + ESM，依赖统一通过 `catalog:backend` 引用。`apps/backend` 对外只有 `GET /health`；BFF 另提供登录、会话查询、退出、注册发码、验证码重发和邮箱验证，并在 `/docs` 提供 Swagger UI、`/docs-json` 提供 OpenAPI 3.0（schema 由同一套 Zod 生成），按 `config/`、`types/`、`modules/{health,auth}/` 分层，认证使用 Supabase Auth 与内存会话，渲染进程只拿不透明会话 id（`x-session-id` 头），CORS 只放行 `http://localhost:3000` 与 `app://bundle`。入参校验用 `zod` 与 Nest 12 的 `StandardSchemaValidationPipe`。测试与 lint / format 已接入。
 
 前端是 Next.js 16 + React 19 + Tailwind v4，应用代码在 `apps/frontend/src`；shadcn 组件、`cn()` 与全局样式在 `packages/ui`，通过 `@workspace/ui` 引用。前端使用 `output: "export"`，`pnpm --filter frontend build` 产出 `apps/frontend/out/`；`next start` 已移除。当前 `/` 通过客户端跳转进入 `/login/`；`/login/` 与 `/register/` 共用认证布局，只做邮箱、密码、验证码的前端校验与 Toast 反馈，不调用 Supabase / BFF / backend，也不创建真实账号。语言与主题入口位于全局窗口标题栏，排在系统窗口按钮左侧。新增组件时必须让 CLI 以 app 工作区为目标：
 

@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   ForbiddenException,
   HttpException,
   HttpStatus,
@@ -65,4 +66,32 @@ export function toHttpException(error: unknown): HttpException {
     return new BadGatewayException(MESSAGES.upstreamUnexpected)
   }
   return new BadGatewayException(MESSAGES.upstreamUnexpected)
+}
+
+/** 将注册上游错误转换为稳定的公开代码，保留可操作提示所需的信息。 */
+export function toSignupSendException(error: unknown): HttpException {
+  if (isAuthApiError(error)) {
+    switch (error.code) {
+      case "weak_password":
+        return new BadRequestException({
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: error.code,
+          message: "密码不符合要求",
+        })
+      case "email_address_invalid":
+        return new BadRequestException({
+          statusCode: HttpStatus.BAD_REQUEST,
+          code: error.code,
+          message: "邮箱地址无效",
+        })
+      case "email_address_not_authorized":
+      case "signup_disabled":
+        return new ForbiddenException({
+          statusCode: HttpStatus.FORBIDDEN,
+          code: error.code,
+          message: "当前无法发送注册邮件",
+        })
+    }
+  }
+  return toHttpException(error)
 }

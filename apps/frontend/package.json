@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@workspace/i18n": "workspace:*",
+    "@workspace/request": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "catalog:frontend",
     "next": "catalog:frontend",

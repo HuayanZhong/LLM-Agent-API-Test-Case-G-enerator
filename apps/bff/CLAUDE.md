@@ -25,7 +25,7 @@ pnpm --filter bff start:prod
 
 ## 目录与入口
 
-- 启动：`src/main.ts`（注册全局 `StandardSchemaValidationPipe`、`enableCors`、Swagger 文档 `GET /docs` 与 `GET /docs-json`）；根模块：`src/app.module.ts`；现有路由：`src/modules/health/health.controller.ts`（`GET /health`）与 `src/modules/auth/auth.controller.ts`（`POST /auth/login`、`GET /auth/session`、`POST /auth/logout`）；`src/scripts/export-openapi.ts` 生成仓库根目录的 `openapi.json`。
+- 启动：`src/main.ts`（注册全局 `StandardSchemaValidationPipe`、`enableCors`、Swagger 文档 `GET /docs` 与 `GET /docs-json`）；根模块：`src/app.module.ts`；健康检查与认证路由见 [README.md](README.md)；`src/scripts/export-openapi.ts` 生成包根目录的 `openapi.json`。
 - 环境变量：`src/config/config.ts` 定义 `bffEnvSchema`、`loadConfig()` 与 `BFF_CONFIG` token，测试在 `src/config/__tests__/config.spec.ts`；`src/config/config.module.ts` 以 `@Global()` 提供配置，端口经 `BFF_CONFIG` 取得。
 - CORS：`src/config/cors.ts` 只放行 `http://localhost:3000` 与 `app://bundle`，认证请求头是 `content-type` 与 `x-session-id`；不启用凭据模式。
 - Swagger：`src/config/openapi.ts` 定义文档配置与 `session-id` security scheme；`main.ts` 挂 `/docs`（UI）与 `/docs-json`（OpenAPI 3.0）。请求体 schema 来自 `@Body({ schema })`，响应 schema 来自 `@ApiOkResponse({ standardSchema })`；**不要**再加 `@ApiBody`，它会覆盖反射出的标准 schema。`auth-session.schema.ts` / `health.schema.ts` 用 `z.ZodType<共享类型>` 锁住输出，共享类型改字段时编译失败。`openapi.spec.ts` 断言路径、请求体、响应与 security scheme。
@@ -33,7 +33,7 @@ pnpm --filter bff start:prod
 - 单元测试：`src/**/*.spec.ts`；`config/`、`modules/auth/`、`modules/health/` 的 spec 全部集中在各自的 `__tests__/`，不与源码同目录。e2e 后续放 `test/**/*.e2e-spec.ts`。
 - 功能模块统一放 `src/modules/<module>/`（`modules/health/`、`modules/auth/` 即此形态），并在 `AppModule` 的 `imports` 注册；`AppModule` 只做装配，不直接挂 controller。
 - 前端可见的公开形状（`AuthUser`、`AuthSession`）放 `@workspace/types`；带 Supabase token 的 `AuthTokens` / `StoredSession` / `RequestSession` 留在 `src/types/auth.types.ts`，不进共享包。模块目录内不散落 `interface`。
-- 认证：`src/modules/auth/infrastructure/supabase-client.ts` 提供无状态客户端，`infrastructure/session-store.ts` 存内存会话并支持 `update` 续期，`auth.service.ts` 提供登录 / 刷新 / 登出领域方法，`auth.controller.ts` 暴露三个端点；`schemas/credentials.schema.ts` 是邮箱 + 密码基座，`schemas/login.schema.ts` 直接复用（注册 / 验证码按 `pick` / `extend` 派生，不复制字段规则）；`auth-error.mapper.ts` 把 Supabase 错误翻成 HTTP 状态码，`guards/session.guard.ts` 校验 `x-session-id` 并提供 `@Session()`。
+- 认证：`src/modules/auth/infrastructure/supabase-client.ts` 提供客户端工厂，`auth.service.ts` 每次调用上游时创建独立实例；`infrastructure/session-store.ts` 持有内存会话，`auth.controller.ts` 协调会话创建和续期；`schemas/login.schema.ts` 复用邮箱和密码基座，注册请求按 `pick` / `extend` 派生；`auth-error.mapper.ts` 映射 HTTP 状态和公开错误码，`guards/session.guard.ts` 校验 `x-session-id` 并提供 `@Session()`。
 
 ## 本包约束
 
@@ -49,8 +49,8 @@ pnpm --filter bff start:prod
 - 跨应用共享类型只从 `@workspace/types` 用 `import type` 引用；controller 入参的 Zod schema、`StandardSchemaValidationPipe` 绑定与装饰器类一律留在本包，不进共享包。
 - 调 backend 用 HTTP，不直接 import `apps/backend` 的源码。
 - 认证入参校验走 `@Body({ schema })` + 全局 `StandardSchemaValidationPipe`；两者缺一不可，只有 schema 不会触发校验，只有全局 pipe 没有 schema 也不会校验。不要引入 `class-validator` / `class-transformer`。
-- 会话凭证是 `x-session-id` 请求头里的不透明 id，不是 JWT、不是 Supabase token；常量在 `src/config/http.ts`，由 guard、controller、CORS 与 OpenAPI 共用。`GET /auth/session` 在剩余 60 秒内到期时用 refresh token 续期，失败即删会话返回 401。`POST /auth/logout` 不挂 guard，未知 id 与缺头也返回 204。
-- 当前没有 SSE；注册 / 验证码端点与前端接线留给后续变更。新增端点时先走 OpenSpec 提案。
+- 会话凭证是 `x-session-id` 请求头里的不透明 id，常量在 `src/config/http.ts`。`GET /auth/session` 在剩余 60 秒内到期时用 refresh token 续期。同一会话只发出一次并发续期请求，写回须匹配用户身份且会话仍存在，失败则返回 401。`POST /auth/logout` 幂等，先删除本地会话，再以上游 `scope=local` 吊销当前会话。
+- 注册接口位于 `/auth/register`、`/auth/register/resend` 和 `/auth/register/verify`。发码与重发返回 204，验证成功返回 200 和新建的 BFF 会话。Supabase 的 Confirm sign up 模板输出 `{{ .Token }}`。
 - `openapi.json` 是生成物且提交进仓库：它由 `src/scripts/export-openapi.ts` 生成，是 Apifox 等工具的 Git 导入源。改动 controller、`schemas/*.schema.ts` 或响应注解后，必须执行 `pnpm --filter bff openapi:export` 并提交新文件；脚本只装配容器，不监听端口、不访问 Supabase，缺 env 时用占位值。
 - Lint / format 用根 `.oxlintrc.json` / `.oxfmtrc.json`，本包只提供 `lint` / `format` 脚本；Nest 源文件已统一为双引号、无分号。
 
@@ -65,4 +65,4 @@ pnpm --filter bff start:prod
 
 - `pnpm --filter bff build` 退出码 0。
 - `pnpm --filter bff test` 用例通过，行覆盖率 ≥ 95%。
-- `pnpm dev --filter=bff` 后 `curl http://localhost:4000/health` 返回 `{"status":"ok","service":"bff"}`；不带 `x-session-id` 请求 `/auth/session` 返回 401，`OPTIONS /auth/login` 带 `Origin: http://localhost:3000` 返回匹配的 CORS 头；`curl http://localhost:4000/docs-json` 返回包含四个路径的 OpenAPI JSON。
+- `pnpm dev --filter=bff` 后 `curl http://localhost:4000/health` 返回 `{"status":"ok","service":"bff"}`；不带 `x-session-id` 请求 `/auth/session` 返回 401，`OPTIONS /auth/login` 带 `Origin: http://localhost:3000` 返回匹配的 CORS 头；`curl http://localhost:4000/docs-json` 返回包含健康检查和六个认证路径的 OpenAPI JSON。

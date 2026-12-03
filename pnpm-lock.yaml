@@ -582,6 +582,9 @@ importers:
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@workspace/request':
+        specifier: workspace:*
+        version: link:../../packages/request
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui

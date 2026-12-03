@@ -22,7 +22,7 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 ## 目录与入口
 
 - 页面：`src/app/layout.tsx`、`src/app/page.tsx`（客户端跳转 `/login/`）、`src/app/(auth)/login/page.tsx`、`src/app/(auth)/register/page.tsx`。
-- 认证布局：`src/app/(auth)/layout.tsx`（品牌栏、移动端标识、Toaster）；路由组目录带括号，不进入 URL；语言/主题入口由全局标题栏提供，布局不再绘制。
+- 认证布局：`src/app/(auth)/layout.tsx`（品牌栏和移动端标识）；路由组目录带括号，不进入 URL。语言与主题入口由全局标题栏提供。根布局的 Toaster 让认证反馈跨路由保留。
 - 认证私有代码：`src/app/(auth)/_components/{brand,forms,fields}`（品牌栏与标识、登录/注册表单、输入字段）、`_hooks/`、`_lib/auth-constants.ts` 与 `validate-auth.ts`；下划线前缀目录不参与路由。
 - 全局 app 级组件：`src/components/layout/`（`theme-provider.tsx`、`locale-provider.tsx`、`click-spark-provider.tsx`、`app-titlebar.tsx`）与 `src/components/controls/`（`theme-toggle.tsx`、`locale-toggle.tsx`）；全局纯逻辑 `src/lib/spark-color.ts`；`@/*` 指向 `./src/*`。
 - 桌面桥接类型：`src/types/global.d.ts` 声明可选的 `Window.desktop`，契约来自 `@workspace/types`（devDependencies，只用 `import type`）；浏览器预览下没有该对象，调用必须可选链。
@@ -38,16 +38,16 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 ## 本包约束
 
 - 新增 shadcn 组件时在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件会写入 `packages/ui`，不要手动放到本包。
-- 登录 / 注册页是纯客户端 UI 演示：只做邮箱格式、密码长度、6 位验证码校验与 Toast 反馈；不接 Supabase / BFF / backend，不伪造认证结果，不创建真实账号；`/workspace` 工作台属于后续变更。
+- 登录通过 BFF 建立会话，`src/app/workspace/page.tsx` 负责会话确认、失败重试与退出。认证请求共用 `src/features/auth/`。注册首次发码校验邮箱与密码，验证只校验邮箱与八位验证码，允许刷新后继续验证。验证码和密码仅保留在表单内存。
 - 认证专属组件、hook、纯函数分别放 `src/app/(auth)/_components/{brand,forms,fields}`、`_hooks`、`_lib`；不要把这些塞回全局 `src/components` / `src/lib`。全局组件按职责放 `layout/` 或 `controls/`；`controls/` 不得 import 布局组合或窗口 chrome，只允许依赖 `layout/` 的共享上下文 hook。
-- 认证数值常量（密码长度、验证码长度、演示延时、验证码冷却、邮箱存储键、编号宽度）集中在 `src/app/(auth)/_lib/auth-constants.ts`；不要在组件里写裸数字或 `text-[10px]` 这类任意值类，尺寸优先用 Tailwind 的比例 / 间距 token。
+- 认证数值常量（密码长度、验证码长度、验证码冷却、邮箱存储键、编号宽度）集中在 `src/app/(auth)/_lib/auth-constants.ts`；不要在组件里写裸数字或 `text-[10px]` 这类任意值类，尺寸优先用 Tailwind 的比例 / 间距 token。
 - 源码里不写 px：根字号靠 `--app-font-scale` 缩放，只有 rem 尺寸跟着放大。发丝线用 `h-px`；`__tests__/no-arbitrary-px.test.ts` 会扫描 `src/` 并拦截任意 px。窗口标题栏高度是 OS chrome，例外放在 `packages/ui/src/styles/globals.css` 的 `--app-titlebar-height`，不要在组件里写 px。
 - 记住邮箱只允许把邮箱写入 `interface-test-agent:last-email`，密码不得进入任何本地存储。
 - 主题切换只通过标题栏里的可见按钮；不要在 `ThemeProvider` 或全局监听里恢复键盘快捷键，避免与输入框和桌面快捷键冲突。标题栏通过 `window.desktop?.setTitleBarTheme?.()` 同步系统按钮符号色，浏览器没有桌面桥时静默跳过。
 - 表单级错误与成功提示用 `sonner` Toast；字段错误仍留在输入框下方，不要退回页面内 Alert 汇总。
 - Radix Checkbox 依赖 `ResizeObserver`；`__tests__/setup.ts` 已补 polyfill，新增 Radix 组件时不要删除。
 - `components.json` 的 `ui` / `utils` 必须保持指向 `@workspace/ui`；改 alias 会让 `add` 落错位置。
-- `next.config.ts` 的 `transpilePackages: ["@workspace/ui", "@workspace/i18n"]` 不能删；两个包只发源码。
+- `next.config.ts` 的 `transpilePackages` 包含只发源码的 `@workspace/ui`、`@workspace/i18n` 和 `@workspace/request`。
 - 不要在 `src/app` 里直接改主题色；颜色用语义 token（`bg-background`、`text-muted-foreground` 等），主题变量在 `packages/ui/src/styles/globals.css`。
 - 不使用 `next/font/google`；字体栈在 `globals.css` 的 `@theme inline` 里，避免构建时访问 Google Fonts。
 - `AGENTS.md` 的 `<!-- BEGIN:nextjs-agent-rules -->` 块由 `next dev` 重写；我们的内容放在标记上方，不要编辑标记内部。

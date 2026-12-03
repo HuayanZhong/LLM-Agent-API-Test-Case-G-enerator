@@ -16,7 +16,12 @@ const toast = vi.hoisted(() => ({
 vi.mock("sonner", () => ({ toast }))
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn<() => void>() }),
   usePathname: () => "/register/",
+}))
+
+vi.mock("@/features/auth/auth-api", () => ({
+  requestSignupCode: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
 }))
 
 beforeEach(() => {
@@ -49,11 +54,15 @@ describe("注册页英文界面", () => {
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "tester@example.com" },
     })
-    act(() => {
+    fireEvent.change(screen.getByLabelText("Set password"), { target: { value: "123456" } })
+    await act(async () => {
       screen.getByRole("button", { name: "Send code" }).click()
     })
 
-    expect(toast.success).toHaveBeenCalledWith("Verification code sent (demo)", expect.any(Object))
+    expect(toast.success).toHaveBeenCalledWith("Code requested", {
+      description:
+        "If this address can be registered, check your inbox for the 8-digit code. Already have an account? Return to sign in.",
+    })
     expect(screen.getByRole("button", { name: `Resend in ${CODE_RESEND_SECONDS}s` })).toBeDisabled()
   })
 
@@ -75,8 +84,12 @@ describe("注册页英文界面", () => {
     fireEvent.submit(screen.getByRole("form", { name: "Registration form" }))
 
     expect(screen.getByText("Email is required")).toBeInTheDocument()
-    expect(screen.getByText("Password is required")).toBeInTheDocument()
+    expect(screen.queryByText("Password is required")).not.toBeInTheDocument()
     expect(screen.getByText("Verification code is required")).toBeInTheDocument()
     expect(toast.error).toHaveBeenCalledWith("Check your registration details", expect.any(Object))
+
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "tester@example.com" } })
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }))
+    expect(screen.getByText("Password is required")).toBeInTheDocument()
   })
 })

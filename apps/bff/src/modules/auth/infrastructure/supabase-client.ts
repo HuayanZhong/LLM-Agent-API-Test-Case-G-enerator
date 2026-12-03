@@ -1,14 +1,14 @@
 import { createClient } from "@supabase/supabase-js"
 import type { BffEnv } from "../../../config/config.ts"
 
-/** 注入 token；BFF 只有一个 Supabase 客户端，由模块单例提供。 */
-export const SUPABASE_CLIENT = Symbol("SUPABASE_CLIENT")
+/** 注入认证客户端工厂，每次认证操作调用工厂创建独立客户端。 */
+export const SUPABASE_CLIENT_FACTORY = Symbol("SUPABASE_CLIENT_FACTORY")
 
 type SupabaseConfig = Pick<BffEnv, "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY">
 
 /**
- * 会话与刷新全部由 SessionStore / AuthService 显式管理，
- * 客户端不持久化会话、不自动刷新，避免与 BFF 自己的会话生命周期打架。
+ * SDK 在内存中保留当前会话及共享的刷新结果，每次认证操作必须使用独立客户端。
+ * 关闭持久化及自动刷新，由 BFF 显式管理凭证的生命周期。
  */
 export function createSupabaseClient(config: SupabaseConfig) {
   return createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, {
@@ -19,3 +19,5 @@ export function createSupabaseClient(config: SupabaseConfig) {
     },
   })
 }
+
+export type SupabaseClientFactory = () => ReturnType<typeof createSupabaseClient>

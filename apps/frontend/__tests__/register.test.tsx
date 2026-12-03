@@ -1,8 +1,10 @@
 import { act, fireEvent, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import type { AuthSession } from "@workspace/types"
+
 import { RegisterForm } from "@/app/(auth)/_components/forms/register-form"
-import { CODE_RESEND_SECONDS, SUBMIT_DELAY_MS } from "@/app/(auth)/_lib/auth-constants"
+import { CODE_RESEND_SECONDS } from "@/app/(auth)/_lib/auth-constants"
 
 import { renderWithIntl } from "./test-utils"
 
@@ -12,7 +14,23 @@ const toast = vi.hoisted(() => ({
   success: vi.fn<(message: string, options?: unknown) => void>(),
 }))
 
+const api = vi.hoisted(() => ({
+  requestSignupCode: vi.fn<() => Promise<void>>(),
+  resendSignupCode: vi.fn<() => Promise<void>>(),
+  verifySignupCode: vi.fn<() => Promise<AuthSession>>(),
+  signupErrorCode: vi.fn<(error: unknown) => string | undefined>(),
+  authStatus: vi.fn<(error: unknown) => number | undefined>(),
+  replace: vi.fn<(path: string) => void>(),
+}))
+vi.mock("@/features/auth/auth-api", () => api)
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: api.replace }) }))
 vi.mock("sonner", () => ({ toast }))
+
+async function sendCode() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
+  })
+}
 
 function getForm() {
   return screen.getByRole("form", { name: "注册表单" })
@@ -25,6 +43,14 @@ function fill(email: string, password: string, code: string) {
 }
 
 beforeEach(() => {
+  vi.resetAllMocks()
+  api.requestSignupCode.mockResolvedValue(undefined)
+  api.resendSignupCode.mockResolvedValue(undefined)
+  api.verifySignupCode.mockResolvedValue({
+    sessionId: "new-session",
+    user: { id: "new", email: "tester@example.com" },
+  })
+  window.sessionStorage.clear()
   toast.error.mockClear()
   toast.success.mockClear()
   window.localStorage.clear()
@@ -56,7 +82,7 @@ describe("RegisterForm", () => {
     fireEvent.submit(getForm())
 
     expect(screen.getByText("请输入邮箱")).toBeInTheDocument()
-    expect(screen.getByText("请输入密码")).toBeInTheDocument()
+    expect(screen.queryByText("请输入密码")).not.toBeInTheDocument()
     expect(screen.getByText("请输入验证码")).toBeInTheDocument()
     expect(screen.getByLabelText("邮箱")).toHaveFocus()
     expect(screen.getByLabelText("邮箱")).toHaveAccessibleDescription("请输入邮箱")
@@ -77,46 +103,57 @@ describe("RegisterForm", () => {
     expect(toast.success).not.toHaveBeenCalled()
   })
 
-  it("验证码格式错误优先于“未发送”提示", () => {
+  it("未发码时也检查验证码格式，通过后可直接验证", async () => {
     renderWithIntl(<RegisterForm />)
     fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "tester@example.com" } })
-    fireEvent.change(screen.getByLabelText("设置密码"), { target: { value: "123456" } })
-    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "12345" } })
-
-    fireEvent.submit(getForm())
-
-    // 未点发送但格式不合法时，必须显示格式错误，而不是被“请先获取验证码”掩盖。
-    expect(screen.getByText("请输入 6 位数字验证码")).toBeInTheDocument()
-    expect(screen.queryByText("请先获取验证码")).not.toBeInTheDocument()
-
     fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "123456" } })
+
     fireEvent.submit(getForm())
 
-    expect(screen.getByText("请先获取验证码")).toBeInTheDocument()
-  })
+    expect(screen.getByText("请输入 8 位数字验证码")).toBeInTheDocument()
+    expect(api.verifySignupCode).not.toHaveBeenCalled()
 
-  it("发送验证码成功后清除已失效的“请先获取验证码”", () => {
-    renderWithIntl(<RegisterForm />)
-    fill("tester@example.com", "123456", "123456")
-    fireEvent.submit(getForm())
-    expect(screen.getByText("请先获取验证码")).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-
-    expect(screen.queryByText("请先获取验证码")).not.toBeInTheDocument()
-    fireEvent.submit(getForm())
-    expect(screen.getByRole("button", { name: /正在注册/ })).toBeDisabled()
-  })
-
-  it("发送验证码后进入冷却倒计时，归零后恢复可点击", () => {
-    renderWithIntl(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "tester@example.com" } })
-
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-
-    expect(toast.success).toHaveBeenCalledWith("验证码已发送（演示）", {
-      description: "演示模式不会真正发送邮件，请输入任意 6 位数字继续。",
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "01234567" } })
+    await act(async () => {
+      fireEvent.submit(getForm())
     })
+    expect(api.requestSignupCode).not.toHaveBeenCalled()
+    expect(api.verifySignupCode).toHaveBeenCalledWith(
+      "tester@example.com",
+      "01234567",
+      expect.any(AbortSignal),
+    )
+    expect(api.replace).toHaveBeenCalledWith("/workspace/")
+  })
+
+  it("申请需要邮箱与密码，发送成功后锁定密码并清空旧验证码", async () => {
+    renderWithIntl(<RegisterForm />)
+    fill("tester@example.com", "", "01234567")
+    await sendCode()
+    expect(api.requestSignupCode).not.toHaveBeenCalled()
+    expect(screen.getByLabelText("设置密码")).toHaveFocus()
+
+    fill("tester@example.com", "123456", "01234567")
+    await sendCode()
+    expect(api.requestSignupCode).toHaveBeenCalledWith(
+      "tester@example.com",
+      "123456",
+      expect.any(AbortSignal),
+    )
+    expect(screen.getByLabelText("设置密码")).toBeDisabled()
+    expect(screen.getByLabelText("验证码")).toHaveValue("")
+  })
+
+  it("发送验证码后进入冷却倒计时，归零后恢复可点击", async () => {
+    renderWithIntl(<RegisterForm />)
+    fill("tester@example.com", "123456", "")
+    await sendCode()
+
+    expect(toast.success).toHaveBeenCalledWith("已提交验证码请求", {
+      description:
+        "如果此邮箱可以注册，请查收邮件并输入 8 位验证码。已有账号？请返回登录页直接登录。",
+    })
+
     expect(screen.getByRole("button", { name: `${CODE_RESEND_SECONDS}s 后重发` })).toBeDisabled()
 
     act(() => {
@@ -126,12 +163,9 @@ describe("RegisterForm", () => {
       screen.getByRole("button", { name: `${CODE_RESEND_SECONDS - 1}s 后重发` }),
     ).toBeDisabled()
 
-    // 逐秒推进到 0，覆盖 `current <= 1 ? 0` 的归零分支。
-    for (let second = CODE_RESEND_SECONDS - 1; second > 0; second -= 1) {
-      act(() => {
-        vi.advanceTimersByTime(1000)
-      })
-    }
+    // 模拟窗口休眠，时钟继续走，期间没有逐秒回调。
+    vi.setSystemTime(Date.now() + CODE_RESEND_SECONDS * 1000)
+    act(() => vi.advanceTimersByTime(1000))
 
     expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
 
@@ -140,6 +174,8 @@ describe("RegisterForm", () => {
       vi.advanceTimersByTime(5000)
     })
     expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
+    await sendCode()
+    expect(api.resendSignupCode).toHaveBeenCalledWith("tester@example.com", expect.any(AbortSignal))
   })
 
   it("验证码格式错误时聚焦验证码", () => {
@@ -147,18 +183,18 @@ describe("RegisterForm", () => {
     fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "tester@example.com" } })
     fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
     fireEvent.change(screen.getByLabelText("设置密码"), { target: { value: "123456" } })
-    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "12345" } })
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "123456" } })
 
     fireEvent.submit(getForm())
 
-    expect(screen.getByText("请输入 6 位数字验证码")).toBeInTheDocument()
-    expect(screen.getByLabelText("验证码")).toHaveAccessibleDescription("请输入 6 位数字验证码")
+    expect(screen.getByText("请输入 8 位数字验证码")).toBeInTheDocument()
+    expect(screen.getByLabelText("验证码")).toHaveAccessibleDescription("请输入 8 位数字验证码")
     expect(screen.getByLabelText("验证码")).toHaveFocus()
   })
 
   it("提交时邮箱格式错误会聚焦邮箱", () => {
     renderWithIntl(<RegisterForm />)
-    fill("tester", "123456", "123456")
+    fill("tester", "123456", "01234567")
 
     fireEvent.submit(getForm())
 
@@ -169,45 +205,76 @@ describe("RegisterForm", () => {
     })
   })
 
-  it("密码过短时聚焦密码", () => {
+  it("首次发码时密码过短会聚焦密码", () => {
     renderWithIntl(<RegisterForm />)
     fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "tester@example.com" } })
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
     fireEvent.change(screen.getByLabelText("设置密码"), { target: { value: "12345" } })
-    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "123456" } })
-
-    fireEvent.submit(getForm())
+    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
 
     expect(screen.getByText("密码至少 6 位")).toBeInTheDocument()
     expect(screen.getByLabelText("设置密码")).toHaveAccessibleDescription("密码至少 6 位")
     expect(screen.getByLabelText("设置密码")).toHaveFocus()
   })
 
-  it("合法提交显示 loading 并弹出注册成功 Toast，不落盘也不发请求", () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch")
+  it("验证成功直接进入工作台，重复提交只验证一次", async () => {
     renderWithIntl(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "tester@example.com" } })
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-    fill("tester@example.com", "123456", "123456")
-
+    fill("tester@example.com", "123456", "")
+    await sendCode()
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "01234567" } })
     fireEvent.submit(getForm())
-
     expect(screen.getByRole("button", { name: /正在注册/ })).toBeDisabled()
-
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
+    await act(async () => {
+      fireEvent.submit(getForm())
     })
-
-    expect(toast.success).toHaveBeenCalledWith("注册演示完成", {
-      description: "Supabase 邮箱验证码流程尚未接入，不会创建真实账号。",
-    })
-    // 演示注册必须在本地也无痕：不写账号、不存密码、不发网络请求。
+    expect(api.verifySignupCode).toHaveBeenCalledExactlyOnceWith(
+      "tester@example.com",
+      "01234567",
+      expect.any(AbortSignal),
+    )
+    expect(api.replace).toHaveBeenCalledWith("/workspace/")
+    expect(window.sessionStorage.getItem("interface-test-agent:session-id")).toBe("new-session")
+    expect(toast.success).toHaveBeenCalledWith("注册成功，已登录")
     expect(window.localStorage.length).toBe(0)
-    expect(fetchSpy).not.toHaveBeenCalled()
-    fetchSpy.mockRestore()
   })
 
-  it("首次提交后修改输入会重新校验", () => {
+  it("验证码过期后保留表单并允许重新验证", async () => {
+    api.verifySignupCode.mockRejectedValueOnce(new Error())
+    api.authStatus.mockReturnValueOnce(400)
+    renderWithIntl(<RegisterForm />)
+    fill("tester@example.com", "123456", "")
+    await sendCode()
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "01234567" } })
+    await act(async () => {
+      fireEvent.submit(getForm())
+    })
+    expect(toast.error).toHaveBeenCalledWith("验证码无效或已过期，请核对或重发。")
+    expect(screen.getByLabelText("验证码")).toHaveValue("01234567")
+    expect(screen.getByRole("button", { name: "注册" })).toBeEnabled()
+    expect(api.replace).not.toHaveBeenCalled()
+  })
+
+  it("根据 BFF 返回的公开错误码提示密码要求", async () => {
+    api.requestSignupCode.mockRejectedValueOnce(new Error())
+    api.signupErrorCode.mockReturnValueOnce("weak_password")
+    renderWithIntl(<RegisterForm />)
+    fill("tester@example.com", "123456", "")
+    await sendCode()
+    expect(toast.error).toHaveBeenCalledWith("密码不符合注册要求，请更换密码后重试。")
+    expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
+  })
+
+  it("发送失败时保留表单并允许重试", async () => {
+    api.requestSignupCode.mockRejectedValueOnce(new Error())
+    api.authStatus.mockReturnValueOnce(429)
+    renderWithIntl(<RegisterForm />)
+    fill("tester@example.com", "123456", "")
+    await sendCode()
+    expect(toast.error).toHaveBeenCalledWith("请求过于频繁，请稍后重试。")
+    expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
+    expect(screen.getByLabelText("设置密码")).toBeEnabled()
+  })
+
+  it("首次提交后修改输入会重新校验", async () => {
     renderWithIntl(<RegisterForm />)
     fireEvent.submit(getForm())
     expect(screen.getByText("请输入邮箱")).toBeInTheDocument()
@@ -215,88 +282,42 @@ describe("RegisterForm", () => {
     fireEvent.change(screen.getByLabelText("邮箱"), {
       target: { value: "tester@example.com" },
     })
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
     fireEvent.change(screen.getByLabelText("设置密码"), { target: { value: "123456" } })
-    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "123456" } })
+    await sendCode()
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "01234567" } })
 
     expect(screen.queryByText("请输入邮箱")).not.toBeInTheDocument()
-    expect(screen.queryByText("请先获取验证码")).not.toBeInTheDocument()
+    expect(screen.queryByText("请输入验证码")).not.toBeInTheDocument()
   })
 
-  it("提交中重复提交只产生一次注册成功反馈，成功后再次提交可重新触发", () => {
+  it("修改邮箱清空验证码并解除密码锁定", async () => {
     renderWithIntl(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText("邮箱"), {
-      target: { value: "tester@example.com" },
-    })
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-    fill("tester@example.com", "123456", "123456")
-
-    // 发送验证码也走 toast.success；先清掉，避免把发送提示算进注册反馈。
-    toast.success.mockClear()
-
-    fireEvent.submit(getForm())
-    fireEvent.submit(getForm())
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
-    expect(toast.success).toHaveBeenCalledTimes(1)
-    expect(toast.success).toHaveBeenCalledWith("注册演示完成", {
-      description: "Supabase 邮箱验证码流程尚未接入，不会创建真实账号。",
-    })
-
-    fireEvent.submit(getForm())
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
-    expect(toast.success).toHaveBeenCalledTimes(2)
-  })
-
-  it("修改邮箱会清空已发送的验证码状态", () => {
-    renderWithIntl(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "first@example.com" } })
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "123456" } })
-
+    fill("first@example.com", "123456", "")
+    await sendCode()
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "01234567" } })
     fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "second@example.com" } })
-
     expect(screen.getByLabelText("验证码")).toHaveValue("")
+    expect(screen.getByLabelText("设置密码")).toBeEnabled()
     expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
   })
 
-  it("改邮箱后用空验证码重新校验，不复用旧验证码", () => {
-    renderWithIntl(<RegisterForm />)
-    fill("tester@example.com", "12345", "123456")
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-    fireEvent.submit(getForm())
-    // 提交后密码错误；验证码本身格式合法且已发送，没有错误。
-    expect(screen.getByText("密码至少 6 位")).toBeInTheDocument()
-    expect(screen.queryByText("请输入 6 位数字验证码")).not.toBeInTheDocument()
-
-    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "other@example.com" } })
-
-    // 验证码已被清空，必须按空值报错，而不是继续用改邮箱前的旧验证码判定通过。
-    expect(screen.getByText("请输入验证码")).toBeInTheDocument()
-    expect(screen.queryByText("请先获取验证码")).not.toBeInTheDocument()
-  })
-
-  it("密码与验证码同时错误时，焦点按视觉顺序先到密码", () => {
+  it("验证已有验证码时只聚焦无效的验证码", () => {
     renderWithIntl(<RegisterForm />)
     fill("tester@example.com", "12345", "12345")
 
     fireEvent.submit(getForm())
 
-    expect(screen.getByLabelText("设置密码")).toHaveFocus()
+    expect(screen.getByLabelText("验证码")).toHaveFocus()
   })
 
-  it("卸载时清理提交定时器与倒计时", () => {
+  it("卸载时取消请求并清理倒计时", async () => {
     const { unmount } = renderWithIntl(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "tester@example.com" } })
-    fireEvent.click(screen.getByRole("button", { name: "发送验证码" }))
-    fill("tester@example.com", "123456", "123456")
+    fill("tester@example.com", "123456", "")
+    await sendCode()
+    fireEvent.change(screen.getByLabelText("验证码"), { target: { value: "01234567" } })
+    api.verifySignupCode.mockImplementationOnce(() => new Promise(() => {}))
     fireEvent.submit(getForm())
-
     unmount()
-
     expect(vi.getTimerCount()).toBe(0)
   })
 })

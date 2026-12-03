@@ -14,7 +14,7 @@ import { Label } from "@workspace/ui/components/label"
 
 import { VERIFICATION_CODE_LENGTH } from "../../_lib/auth-constants"
 
-const OTP_GROUP_COUNT = 3
+const OTP_GROUP_COUNT = 2
 const OTP_GROUP_SIZE = VERIFICATION_CODE_LENGTH / OTP_GROUP_COUNT
 
 interface CodeFieldProps {
@@ -29,7 +29,7 @@ interface CodeFieldProps {
   inputRef?: Ref<HTMLInputElement>
 }
 
-/** 邮箱验证码输入：使用 shadcn Input OTP；发送按钮只触发演示流程，不会真正发信。 */
+/** 邮箱验证码输入：使用 shadcn Input OTP；按 4 + 4 分组，发送按钮调用外部注册流程。 */
 function CodeField({
   id = "code",
   value,

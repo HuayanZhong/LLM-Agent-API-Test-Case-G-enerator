@@ -20,7 +20,7 @@
     "format:fix": "oxfmt .",
     "start": "nest start",
     "start:prod": "node dist/main",
-    "openapi:export": "nest build && node dist/scripts/export-openapi.js"
+    "openapi:export": "nest build && node dist/scripts/export-openapi.js && oxfmt openapi.json"
   },
   "dependencies": {
     "@nestjs/common": "catalog:backend",

@@ -11,12 +11,12 @@ context: |
 
   当前状态：pnpm monorepo；apps/frontend 是 Next.js 16 + React 19 + Tailwind v4 前端
   （3000，src/，output: "export" 静态导出到 out/；当前 `/` 客户端跳转 `/login/`，
-  `/login/` 与 `/register/` 为邮箱 + 密码 + 验证码的 UI 演示，使用 Toast 反馈，
+  `/login/` 与 `/workspace/` 经 BFF 完成登录、会话确认与退出，`/register/` 经 BFF 完成邮箱验证码注册，
   支持中英双语切换（语言偏好本地持久化，URL 不变，不启用 [locale] 路由），
   根 layout 挂全局点击火花特效（@workspace/ui/components/click-spark，颜色随主题令牌切换）
   与全局窗口标题栏（src/components/layout/app-titlebar：透明 WCO、无标题/图标，
   语言/主题入口位于系统按钮左侧；系统按钮符号色随主题同步），
-  不接 Supabase / BFF / backend），apps/desktop 是 Electron 45 + Forge 8 桌面壳
+  会话 ID 保存在当前窗口的 sessionStorage），apps/desktop 是 Electron 45 + Forge 8 桌面壳
   （开发态加载 3000，生产态 app:// 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，
   窗口最小 800×600，Windows x64 ZIP），
   packages/ui 提供 shadcn radix-nova 组件、共享样式与 Storybook 10.6（6006）；
@@ -37,7 +37,7 @@ context: |
   apps/backend 与 apps/bff 是 NestJS 12 + ESM 骨架，分别监听 BACKEND_PORT（默认 5000）
   与 BFF_PORT（默认 4000，BFF 只绑定 127.0.0.1）；backend 只有 GET /health；BFF 按 config/、types/、modules/{health,auth}/
   分层，auth 提供 Supabase Auth 客户端、内存会话与 POST /auth/login、GET /auth/session、
-  POST /auth/logout 三个端点：渲染进程用 x-session-id 头携带不透明会话 id，会话临近到期时用
+  POST /auth/logout 及注册发码、重发和验证端点：渲染进程用 x-session-id 头携带不透明会话 id，会话临近到期时用
   refresh token 续期，入参用 zod + Nest 12 StandardSchemaValidationPipe 校验，CORS 只放行
   http://localhost:3000 与 app://bundle；/docs 提供 Swagger UI、/docs-json 提供 OpenAPI 3.0
   （schema 由同一套 zod 生成）；业务模块尚未接入；

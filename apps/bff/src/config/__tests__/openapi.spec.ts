@@ -34,7 +34,7 @@ interface DocumentLike {
 }
 
 describe("OpenAPI document", () => {
-  it("覆盖四个端点、请求体、响应与 security scheme", async () => {
+  it("覆盖认证端点、请求体、响应与 security scheme", async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(BFF_CONFIG)
       .useValue(TEST_CONFIG)
@@ -48,6 +48,9 @@ describe("OpenAPI document", () => {
     expect(Object.keys(document.paths).sort()).toEqual([
       "/auth/login",
       "/auth/logout",
+      "/auth/register",
+      "/auth/register/resend",
+      "/auth/register/verify",
       "/auth/session",
       "/health",
     ])
@@ -62,6 +65,26 @@ describe("OpenAPI document", () => {
       document.paths["/auth/login"]?.post?.responses?.["200"]?.content?.["application/json"]
     expect(loginOk?.schema?.properties).toHaveProperty("sessionId")
     expect(loginOk?.schema?.properties).toHaveProperty("user")
+
+    const signup = document.paths["/auth/register"]?.post
+    const resend = document.paths["/auth/register/resend"]?.post
+    const verify = document.paths["/auth/register/verify"]?.post
+    for (const operation of [signup, resend, verify]) {
+      expect(Object.keys(operation?.responses ?? {})).toEqual(
+        expect.arrayContaining(["400", "403", "429", "502", "503"]),
+      )
+      expect(
+        operation?.responses?.["403"]?.content?.["application/json"]?.schema?.properties,
+      ).toHaveProperty("code")
+    }
+    expect(signup?.responses?.["204"]).toBeDefined()
+    expect(resend?.responses?.["204"]).toBeDefined()
+    const verificationRequest = verify?.requestBody?.content?.["application/json"]?.schema
+    expect(verificationRequest?.required).toEqual(["email", "code"])
+    expect(verificationRequest?.properties?.code).toMatchObject({ pattern: "^\\d{8}$" })
+    expect(verify?.responses?.["200"]?.content?.["application/json"]?.schema).toEqual(
+      loginOk?.schema,
+    )
 
     expect(document.paths["/auth/session"]?.get?.security).toContainEqual({ "session-id": [] })
     expect(document.paths["/auth/logout"]?.post?.responses?.["204"]).toBeDefined()

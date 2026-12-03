@@ -1,19 +1,27 @@
-import { act, fireEvent, screen } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { LoginForm } from "@/app/(auth)/_components/forms/login-form"
-import { REMEMBERED_EMAIL_KEY, SUBMIT_DELAY_MS } from "@/app/(auth)/_lib/auth-constants"
+import { REMEMBERED_EMAIL_KEY } from "@/app/(auth)/_lib/auth-constants"
+import type { login as loginRequest } from "@/features/auth/auth-api"
 
 import { IntlTestProvider, renderWithIntl } from "./test-utils"
 
-// Toast 是 sonner 的副作用；测试只断言调用，不渲染真实 Toast 容器。
-const toast = vi.hoisted(() => ({
-  error: vi.fn<(message: string, options?: unknown) => void>(),
-  success: vi.fn<(message: string, options?: unknown) => void>(),
+const { login, replace, toast } = vi.hoisted(() => ({
+  login: vi.fn<typeof loginRequest>(),
+  replace: vi.fn<(path: string) => void>(),
+  toast: {
+    error: vi.fn<(message: string, options?: unknown) => void>(),
+    success: vi.fn<(message: string) => void>(),
+  },
 }))
-
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }))
 vi.mock("sonner", () => ({ toast }))
+vi.mock("@/features/auth/auth-api", () => ({
+  login,
+  authStatus: (error: { status?: number }) => error.status,
+}))
 
 function getForm() {
   return screen.getByRole("form", { name: "登录表单" })
@@ -24,17 +32,14 @@ function fill(email: string, password: string) {
   fireEvent.change(screen.getByLabelText("密码"), { target: { value: password } })
 }
 
-// 每个用例重置 Toast、清空邮箱存储并启用假定时器，避免用例之间互相影响。
 beforeEach(() => {
-  toast.error.mockClear()
-  toast.success.mockClear()
+  vi.clearAllMocks()
+  login.mockReset().mockResolvedValue({
+    sessionId: "session-id",
+    user: { id: "user", email: "tester@example.com" },
+  })
   window.localStorage.clear()
-  vi.useFakeTimers()
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-  window.localStorage.clear()
+  window.sessionStorage.clear()
 })
 
 describe("LoginForm", () => {
@@ -115,75 +120,41 @@ describe("LoginForm", () => {
     expect(password).toHaveValue("secret")
   })
 
-  it("合法提交显示 loading、记住邮箱并弹出成功 Toast，不落盘密码也不跳转", () => {
-    const pushState = vi.spyOn(window.history, "pushState")
-    const replaceState = vi.spyOn(window.history, "replaceState")
+  it("登录成功后保存会话与邮箱并跳转", async () => {
     renderWithIntl(<LoginForm />)
     fill("tester@example.com", "123456")
     fireEvent.click(screen.getByRole("checkbox", { name: "记住邮箱" }))
-
     fireEvent.submit(getForm())
-
     expect(screen.getByRole("button", { name: /正在登录/ })).toBeDisabled()
+    fireEvent.submit(getForm())
+    expect(login).toHaveBeenCalledTimes(1)
+    expect(login).toHaveBeenCalledWith("tester@example.com", "123456", expect.any(AbortSignal))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/workspace/"))
+    expect(toast.success).toHaveBeenCalledWith("登录成功")
     expect(window.localStorage.getItem(REMEMBERED_EMAIL_KEY)).toBe("tester@example.com")
-
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
-
-    expect(toast.success).toHaveBeenCalledWith("表单校验通过", {
-      description: "认证服务尚未接入；接入后会进入工作台。",
-    })
-    // 规格要求 URL 不变；用 history 监听兜住“偷偷跳工作台”的改动。
-    expect(window.location.pathname).toBe("/")
-    expect(pushState).not.toHaveBeenCalled()
-    expect(replaceState).not.toHaveBeenCalled()
-
-    // 密码不落盘：本地只允许存在邮箱键，且任何值都不包含密码。
     expect(window.localStorage.length).toBe(1)
-    expect(window.localStorage.key(0)).toBe(REMEMBERED_EMAIL_KEY)
-    const storedValues = Array.from({ length: window.localStorage.length }, (_, index) =>
-      window.localStorage.getItem(window.localStorage.key(index) ?? ""),
-    )
-    expect(storedValues.some((value) => value?.includes("123456"))).toBe(false)
-
-    pushState.mockRestore()
-    replaceState.mockRestore()
+    expect(window.sessionStorage.getItem("interface-test-agent:session-id")).toBe("session-id")
+    expect(window.sessionStorage.length).toBe(1)
   })
 
-  it("提交中重复点击不会产生第二个成功 Toast", () => {
+  it.each([
+    [401, "邮箱或密码错误。"],
+    [403, "请先验证邮箱。"],
+    [429, "请求过于频繁，请稍后重试。"],
+    [undefined, "暂时无法连接认证服务，请重试。"],
+  ])("登录失败 %s 后保留输入并允许重试", async (status, message) => {
+    login.mockRejectedValueOnce({ status })
     renderWithIntl(<LoginForm />)
     fill("tester@example.com", "123456")
     fireEvent.submit(getForm())
-
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message))
+    expect(screen.getByLabelText("密码")).toHaveValue("123456")
+    expect(replace).not.toHaveBeenCalled()
     fireEvent.submit(getForm())
-
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
-
-    expect(toast.success).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/workspace/"))
   })
 
-  it("成功后再次提交会重新校验并再次给出成功反馈", () => {
-    renderWithIntl(<LoginForm />)
-    fill("tester@example.com", "123456")
-    fireEvent.submit(getForm())
-
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
-    expect(toast.success).toHaveBeenCalledTimes(1)
-
-    fireEvent.submit(getForm())
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
-
-    expect(toast.success).toHaveBeenCalledTimes(2)
-  })
-
-  it("未勾选时立即清除已保存邮箱，校验失败也不会写回", () => {
+  it("未勾选时立即清除已保存邮箱，校验失败也不会写回", async () => {
     window.localStorage.setItem(REMEMBERED_EMAIL_KEY, "saved@example.com")
     renderWithIntl(<LoginForm />)
 
@@ -204,21 +175,24 @@ describe("LoginForm", () => {
 
     fireEvent.change(screen.getByLabelText("密码"), { target: { value: "123456" } })
     fireEvent.submit(getForm())
-    act(() => {
-      vi.advanceTimersByTime(SUBMIT_DELAY_MS)
-    })
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/workspace/"))
 
     expect(window.localStorage.getItem(REMEMBERED_EMAIL_KEY)).toBeNull()
   })
 
-  it("卸载时清理未完成的提交定时器", () => {
+  it("卸载时取消提交并忽略延迟响应", async () => {
+    const { promise, resolve } = Promise.withResolvers<Awaited<ReturnType<typeof loginRequest>>>()
+    login.mockReturnValueOnce(promise)
     const { unmount } = renderWithIntl(<LoginForm />)
     fill("tester@example.com", "123456")
     fireEvent.submit(getForm())
-
     unmount()
-
-    expect(vi.getTimerCount()).toBe(0)
+    expect(login.mock.calls[0]?.[2].aborted).toBe(true)
+    await act(async () =>
+      resolve({ sessionId: "late", user: { id: "user", email: "tester@example.com" } }),
+    )
+    expect(replace).not.toHaveBeenCalled()
+    expect(window.sessionStorage.length).toBe(0)
   })
 
   it("服务端渲染不读取本地邮箱", () => {

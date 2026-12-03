@@ -16,13 +16,14 @@ describe("LoginBrandPanel", () => {
     }
 
     expect(screen.getByText("系统只诊断与复验，不改代码。")).toBeInTheDocument()
-    expect(screen.getByText(/本地工作台/)).toBeInTheDocument()
+    expect(screen.getByText("本地工作台")).toBeInTheDocument()
   })
 
   it("英文界面下品牌文案与四步轨道使用英文", () => {
     renderWithIntl(<LoginBrandPanel />, { locale: "en-US" })
 
     expect(screen.getByText("API Test Case Assistant")).toBeInTheDocument()
+    expect(screen.getByText("Local workspace")).toBeInTheDocument()
     for (const step of ["Generate cases", "Run tests", "Compare baseline", "Deliver report"]) {
       expect(screen.getByText(step)).toBeInTheDocument()
     }

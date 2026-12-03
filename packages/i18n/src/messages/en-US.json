@@ -24,8 +24,7 @@
       "passwordRequired": "Password is required",
       "passwordMin": "Password must be at least {min} characters",
       "codeRequired": "Verification code is required",
-      "codeFormat": "Enter the {length}-digit verification code",
-      "codeNotSent": "Request a verification code first"
+      "codeFormat": "Enter the {length}-digit verification code"
     },
     "login": {
       "title": "Sign in to the workspace",
@@ -38,27 +37,45 @@
       "goRegister": "Create one",
       "errorSummary": "Check your sign-in details",
       "errorDescription": "Email or password failed validation. Follow the field hints.",
-      "success": "Validation passed",
-      "successDescription": "Authentication is not connected yet; you will enter the workspace once it is.",
-      "demoNote": "Demo mode: no authentication service yet; submission only runs front-end validation."
+      "signedIn": "Signed in",
+      "invalidCredentials": "Incorrect email or password.",
+      "unverifiedEmail": "Verify your email first.",
+      "rateLimited": "Too many requests. Try again later.",
+      "unavailable": "Authentication is temporarily unavailable. Try again."
     },
     "register": {
       "title": "Create your workspace account",
-      "subtitle": "Create an account with an email verification code.",
+      "subtitle": "Enter your email and password to request a code. Already have a code? Enter your email and code to continue.",
       "submit": "Create account",
       "submitting": "Creating account…",
       "formLabel": "Registration form",
       "haveAccount": "Already have an account?",
       "backToLogin": "Back to sign in",
-      "demoNote": "Demo mode: no email is sent and no account is created.",
       "invalidEmailToast": "Enter a valid email first",
-      "codeSent": "Verification code sent (demo)",
-      "codeSentDescription": "Demo mode sends no email; enter any {length}-digit number to continue.",
+      "codeSent": "Code requested",
+      "codeSentDescription": "If this address can be registered, check your inbox for the {length}-digit code. Already have an account? Return to sign in.",
       "errorSummary": "Check your registration details",
       "errorDescription": "Email, code, or password failed validation. Follow the field hints.",
-      "success": "Registration demo complete",
-      "successDescription": "The Supabase email-code flow is not connected; no real account is created."
+      "success": "Registration complete. You're signed in.",
+      "sending": "Sending…",
+      "weakPassword": "This password does not meet the signup requirements. Choose another password.",
+      "invalidAddress": "The email service rejected this address. Check it or use another address.",
+      "mailRestricted": "The email service cannot send a code to this address. Contact the project administrator.",
+      "signupDisabled": "Email registration is disabled for this project.",
+      "sendRejected": "Could not send a code. Check your email and password.",
+      "invalidCode": "The code is invalid or expired. Check it or request a new one.",
+      "rateLimited": "Too many requests. Try again later.",
+      "unavailable": "Authentication is temporarily unavailable. Try again later."
     }
+  },
+  "workspace": {
+    "title": "Workspace",
+    "loading": "Checking your session…",
+    "sessionUnavailable": "Your session could not be checked. Try again.",
+    "retry": "Retry",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "logoutFailed": "Sign-out did not complete. Try again."
   },
   "brand": {
     "eyebrow": "VERIFY LOOP",
@@ -88,7 +105,7 @@
     "description": "Generate cases from the API, run them with an Agent, and compare against the recorded baseline; replay mismatches to reproduce them, then deliver the test report.",
     "loopNote": "↺ Replay to reproduce mismatches",
     "quote": "The system diagnoses and verifies only; it never changes code.",
-    "footerNote": "Local workspace · Static demo"
+    "footerNote": "Local workspace"
   },
   "meta": {
     "productDescription": "API Test Case Assistant: generate, run, compare, and report.",

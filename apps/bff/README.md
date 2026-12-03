@@ -11,7 +11,10 @@
   - `GET /health` → `{"status":"ok","service":"bff"}`
   - `POST /auth/login`：JSON `{ email, password }` → `AuthSession`
   - `GET /auth/session`：`x-session-id` → `AuthSession`，临近到期自动续期
-  - `POST /auth/logout`：`x-session-id` → 204（幂等）
+  - `POST /auth/logout`：`x-session-id` → 204（幂等，仅退出当前会话）
+  - `POST /auth/register`：JSON `{ email, password }` → 204
+  - `POST /auth/register/resend`：JSON `{ email }` → 204
+  - `POST /auth/register/verify`：JSON `{ email, code }` → `AuthSession`，`code` 为八位数字字符串
   - `GET /docs`：Swagger UI；`GET /docs-json`：OpenAPI 3.0 文档（schema 由同一套 Zod 生成）
 
 ## 运行
@@ -28,7 +31,7 @@ pnpm --filter bff format     # oxfmt --check .，根配置
 pnpm --filter bff openapi:export  # 重新生成 apps/bff/openapi.json（供 Apifox 等从 Git 导入）
 ```
 
-`openapi:export` 装配 `AppModule` 但不监听端口、不访问 Supabase，文档与运行时 `/docs-json` 同源；`info.version` 取自 `package.json`。改动端点或 schema 后需要重新执行并提交 `openapi.json`。
+`openapi:export` 装配 `AppModule` 但不监听端口、不访问 Supabase，文档与运行时 `/docs-json` 同源；`info.version` 取自 `package.json`，并用 Oxfmt 格式化快照。改动端点或 schema 后需要重新执行并提交 `openapi.json`。
 
 端口由 `src/config/config.ts` 的 `loadConfig()` 解析 `BFF_PORT`，未设置时用 4000；启动时经 `BFF_CONFIG` 注入后**只监听 `127.0.0.1`**，局域网不可达。根 `pnpm dev` 会通过 Turbo 传入该变量。
 
@@ -62,8 +65,8 @@ apps/bff/
 |       +-- auth/
 |           +-- auth.controller.ts    # /auth/login、/auth/session、/auth/logout
 |           +-- auth-error.mapper.ts  # Supabase 错误 → HTTP 状态码
-|           +-- auth.module.ts        # 注册控制器、Supabase 客户端、会话存储、认证服务
-|           +-- auth.service.ts       # 登录 / 刷新 / 登出的领域方法
+|           +-- auth.module.ts        # 装配控制器、Supabase 客户端工厂、会话存储与认证服务
+|           +-- auth.service.ts       # 登录、注册、刷新、退出的上游认证操作
 |           +-- schemas/
 |           |   +-- credentials.schema.ts # 邮箱 + 密码基座（后续派生注册 / 验证码 schema）
 |           |   +-- login.schema.ts   # 登录请求体 = 凭据基座
@@ -90,7 +93,7 @@ apps/bff/
 - `@supabase/supabase-js` 只用于 Supabase Auth；不装 `@supabase/ssr`、不装 ORM、不连 Postgres。
 - 全仓库只有 `apps/backend` 连数据库；BFF 不带 MikroORM / pg，也不读写业务表。
 - 与 backend 之间用 HTTP 调用，不直接 import backend 的源码。
-- 当前没有 SSE；注册 / 验证码端点与前端接线留给后续变更。
+- `POST /auth/register`、`POST /auth/register/resend` 与 `POST /auth/register/verify` 负责注册发码、重发和验证。验证接口在成功时建立 BFF 会话，响应形状与登录一致。
 
 ## 相关文档
 

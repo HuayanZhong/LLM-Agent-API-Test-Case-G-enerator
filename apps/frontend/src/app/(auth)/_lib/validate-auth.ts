@@ -15,7 +15,6 @@ export type AuthErrorKey =
   | "passwordMin"
   | "codeRequired"
   | "codeFormat"
-  | "codeNotSent"
 
 export type AuthErrors = Partial<Record<AuthField, AuthErrorKey>>
 
@@ -26,11 +25,10 @@ interface LoginInput {
 
 interface RegisterInput {
   email: string
-  password: string
   code: string
 }
 
-/** 邮箱只做格式检查，不判断是否已注册；真实认证接入后再由服务端返回结果。 */
+/** 邮箱只做格式检查，不判断是否已注册；账号状态由 BFF 处理。 */
 export function validateEmail(email: string): AuthErrorKey | undefined {
   const trimmed = email.trim()
   if (!trimmed) {
@@ -53,7 +51,7 @@ function validatePasswordField(password: string): AuthErrorKey | undefined {
   return undefined
 }
 
-/** 验证码必须是固定长度的纯数字；演示阶段不校验服务端是否已发送。 */
+/** 验证码必须是固定长度的纯数字；是否有效由 BFF 最终确认。 */
 function validateCodeField(code: string): AuthErrorKey | undefined {
   if (!code.trim()) {
     return "codeRequired"
@@ -77,7 +75,8 @@ export function validateLogin({ email, password }: LoginInput): AuthErrors {
   return errors
 }
 
-export function validateRegister({ email, password, code }: RegisterInput): AuthErrors {
+/** 验证已收到的注册验证码只需要邮箱与验证码，允许刷新后恢复。 */
+export function validateSignupVerification({ email, code }: RegisterInput): AuthErrors {
   const errors: AuthErrors = {}
   const emailError = validateEmail(email)
   if (emailError) {
@@ -86,10 +85,6 @@ export function validateRegister({ email, password, code }: RegisterInput): Auth
   const codeError = validateCodeField(code)
   if (codeError) {
     errors.code = codeError
-  }
-  const passwordError = validatePasswordField(password)
-  if (passwordError) {
-    errors.password = passwordError
   }
   return errors
 }

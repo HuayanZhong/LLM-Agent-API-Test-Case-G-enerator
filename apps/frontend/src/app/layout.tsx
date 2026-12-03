@@ -1,5 +1,7 @@
 import "@workspace/ui/globals.css"
 
+import { Toaster } from "@workspace/ui/components/sonner"
+
 import { AppTitlebar } from "@/components/layout/app-titlebar"
 import { ClickSparkProvider } from "@/components/layout/click-spark-provider"
 import { LocaleProvider } from "@/components/layout/locale-provider"
@@ -23,6 +25,11 @@ export default function RootLayout({
               {/* 窗口标题栏需要主题与语言上下文；它只提供拖拽区与切换入口，不显示标题。 */}
               <AppTitlebar />
               {children}
+              {/* 根布局持续挂载，登录成功的反馈可跨路由显示。 */}
+              <Toaster
+                position="top-center"
+                offset={{ top: "calc(var(--app-titlebar-height) + 0.5rem)" }}
+              />
             </ClickSparkProvider>
           </LocaleProvider>
         </ThemeProvider>

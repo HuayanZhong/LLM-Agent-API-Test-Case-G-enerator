@@ -1,3 +1,5 @@
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn<() => void>() }) }))
+
 import { renderWithIntl } from "./test-utils"
 import { screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"

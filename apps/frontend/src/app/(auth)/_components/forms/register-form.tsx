@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
@@ -9,19 +10,29 @@ import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
 
 import {
-  CODE_RESEND_SECONDS,
-  SUBMIT_DELAY_MS,
-  VERIFICATION_CODE_LENGTH,
-} from "../../_lib/auth-constants"
-import { validateEmail, validateRegister, type AuthErrors } from "../../_lib/validate-auth"
+  authStatus,
+  requestSignupCode,
+  resendSignupCode,
+  signupErrorCode,
+  verifySignupCode,
+} from "@/features/auth/auth-api"
+import { saveSessionId } from "@/features/auth/session-storage"
+
+import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../../_lib/auth-constants"
+import {
+  validateLogin,
+  validateSignupVerification,
+  type AuthErrors,
+} from "../../_lib/validate-auth"
 import { useAuthErrorMessage } from "../../_hooks/use-auth-error-message"
 import { CodeField } from "../fields/code-field"
 import { EmailField } from "../fields/email-field"
 import { PasswordField } from "../fields/password-field"
 
-type SubmitStatus = "idle" | "submitting" | "success"
+type SubmitStatus = "idle" | "sending" | "submitting"
 
 function RegisterForm() {
+  const router = useRouter()
   const t = useTranslations("auth.register")
   const tFields = useTranslations("fields")
   const errorMessage = useAuthErrorMessage()
@@ -29,137 +40,142 @@ function RegisterForm() {
   const [code, setCode] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [codeSent, setCodeSent] = React.useState(false)
+  const [resendAt, setResendAt] = React.useState(0)
   const [resendIn, setResendIn] = React.useState(0)
   const [errors, setErrors] = React.useState<AuthErrors>({})
-  const [submitted, setSubmitted] = React.useState(false)
+  const [validationMode, setValidationMode] = React.useState<"send" | "verify" | null>(null)
   const [status, setStatus] = React.useState<SubmitStatus>("idle")
 
   const emailRef = React.useRef<HTMLInputElement>(null)
   const codeRef = React.useRef<HTMLInputElement>(null)
   const passwordRef = React.useRef<HTMLInputElement>(null)
-  const submitTimerRef = React.useRef<number | null>(null)
+  const pending = React.useRef<AbortController | null>(null)
 
-  // 演示阶段没有真实发信接口；倒计时只用于展示“已发送、稍后可重发”的状态。
+  // 以实际截止时间为准，后台窗口暂停计时器后不会额外等待。
   React.useEffect(() => {
-    if (resendIn <= 0) {
-      return
-    }
+    if (!resendAt) return
 
     const interval = window.setInterval(() => {
-      setResendIn((current) => (current <= 1 ? 0 : current - 1))
+      const remaining = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000))
+      setResendIn(remaining)
+      if (remaining === 0) window.clearInterval(interval)
     }, 1000)
 
     return () => window.clearInterval(interval)
-  }, [resendIn])
+  }, [resendAt])
 
-  React.useEffect(() => {
-    return () => {
-      if (submitTimerRef.current !== null) {
-        window.clearTimeout(submitTimerRef.current)
-      }
+  // 离开注册页后，迟到的响应不能更新表单或触发跳转。
+  React.useEffect(() => () => pending.current?.abort(), [])
+
+  function revalidate(nextEmail: string, nextCode: string, nextPassword: string) {
+    // 两个动作的必填字段不同，编辑时沿用用户最近一次选择的动作。
+    if (validationMode === "send") {
+      setErrors(validateLogin({ email: nextEmail, password: nextPassword }))
+    } else if (validationMode === "verify") {
+      setErrors(validateSignupVerification({ email: nextEmail, code: nextCode }))
     }
-  }, [])
-
-  function buildErrors(
-    nextEmail: string,
-    nextCode: string,
-    nextPassword: string,
-    nextCodeSent: boolean,
-  ) {
-    const nextErrors = validateRegister({
-      email: nextEmail,
-      code: nextCode,
-      password: nextPassword,
-    })
-
-    // 格式错误优先：只有验证码已是合法 6 位数字、却还没点发送时，才提示“请先获取验证码”。
-    // 否则输入 12345 也会看到前置条件提示，规格里的验证码格式错误场景就不可达。
-    if (!nextCodeSent && !nextErrors.code) {
-      nextErrors.code = "codeNotSent"
-    }
-
-    return nextErrors
-  }
-
-  function revalidate(
-    nextEmail: string,
-    nextCode: string,
-    nextPassword: string,
-    nextCodeSent: boolean,
-  ) {
-    if (!submitted) {
-      return
-    }
-
-    setErrors(buildErrors(nextEmail, nextCode, nextPassword, nextCodeSent))
   }
 
   function handleEmailChange(value: string) {
     setEmail(value)
-    // 改邮箱后旧验证码失效，清零发送状态与冷却时间。
-    if (codeSent) {
-      setCodeSent(false)
-      setCode("")
-      setResendIn(0)
-    }
-    // 重新校验必须用 nextCodeSent=false 和清空后的验证码，不能读本次渲染的旧闭包值。
-    revalidate(value, codeSent ? "" : code, password, false)
+    // 验证码和冷却都属于原邮箱，切换邮箱后一起清空。
+    setCodeSent(false)
+    setCode("")
+    setResendAt(0)
+    setResendIn(0)
+    revalidate(value, "", password)
   }
 
   function handleCodeChange(value: string) {
     setCode(value)
-    revalidate(email, value, password, codeSent)
+    revalidate(email, value, password)
   }
 
   function handlePasswordChange(value: string) {
     setPassword(value)
-    revalidate(email, code, value, codeSent)
+    revalidate(email, code, value)
   }
 
-  function handleSendCode() {
-    const emailError = validateEmail(email)
-    if (emailError) {
-      setErrors((current) => ({ ...current, email: emailError }))
-      setSubmitted(true)
-      emailRef.current?.focus()
-      toast.error(t("invalidEmailToast"), { description: errorMessage(emailError) })
+  async function handleSendCode() {
+    if (pending.current || resendIn > 0) return
+
+    const credentials = validateLogin({ email, password })
+    if (credentials.email || credentials.password) {
+      setErrors(credentials)
+      setValidationMode("send")
+      if (credentials.email) {
+        emailRef.current?.focus()
+        toast.error(t("invalidEmailToast"), { description: errorMessage(credentials.email) })
+      } else {
+        passwordRef.current?.focus()
+        toast.error(t("errorSummary"), { description: errorMessage(credentials.password) })
+      }
       return
     }
 
-    setCodeSent(true)
-    setResendIn(CODE_RESEND_SECONDS)
-    setErrors((current) => ({
-      ...current,
-      email: undefined,
-      // 发送成功后“请先获取验证码”已经失效；格式错误仍然有效，保留。
-      code: current.code === "codeNotSent" ? undefined : current.code,
-    }))
-    toast.success(t("codeSent"), {
-      description: t("codeSentDescription", { length: VERIFICATION_CODE_LENGTH }),
-    })
+    const request = new AbortController()
+    pending.current = request
+    setStatus("sending")
+    try {
+      const address = email.trim()
+      if (codeSent) {
+        await resendSignupCode(address, request.signal)
+      } else {
+        await requestSignupCode(address, password, request.signal)
+      }
+      if (request.signal.aborted) return
+      // 重发时上一封邮件的验证码可能已被替换，清空输入以避免误提交。
+      setCode("")
+      setCodeSent(true)
+      setResendAt(Date.now() + CODE_RESEND_SECONDS * 1000)
+      setResendIn(CODE_RESEND_SECONDS)
+      setErrors({})
+      setValidationMode(null)
+      toast.success(t("codeSent"), {
+        description: t("codeSentDescription", { length: VERIFICATION_CODE_LENGTH }),
+      })
+    } catch (error) {
+      if (request.signal.aborted) return
+      const state = authStatus(error)
+      // 只使用 BFF 公开的错误码，账号存在性仍由统一受理提示处理。
+      switch (signupErrorCode(error)) {
+        case "weak_password":
+          toast.error(t("weakPassword"))
+          break
+        case "email_address_invalid":
+          toast.error(t("invalidAddress"))
+          break
+        case "email_address_not_authorized":
+          toast.error(t("mailRestricted"))
+          break
+        case "signup_disabled":
+          toast.error(t("signupDisabled"))
+          break
+        default:
+          toast.error(
+            t(state === 429 ? "rateLimited" : state === 400 ? "sendRejected" : "unavailable"),
+          )
+      }
+    } finally {
+      if (!request.signal.aborted) {
+        pending.current = null
+        setStatus("idle")
+      }
+    }
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending.current) return
 
-    if (status === "submitting") {
-      return
-    }
-
-    if (status === "success") {
-      setStatus("idle")
-    }
-
-    const nextErrors = buildErrors(email, code, password, codeSent)
+    // 邮件可能在刷新前已寄出，验证只依赖邮件中的验证码和对应邮箱。
+    const nextErrors = validateSignupVerification({ email, code })
     setErrors(nextErrors)
-    setSubmitted(true)
+    setValidationMode("verify")
 
-    if (nextErrors.email || nextErrors.code || nextErrors.password) {
-      // 焦点顺序跟随视觉顺序（邮箱 → 密码 → 验证码），避免跳到后面的字段再退回来。
+    if (nextErrors.email || nextErrors.code) {
       if (nextErrors.email) {
         emailRef.current?.focus()
-      } else if (nextErrors.password) {
-        passwordRef.current?.focus()
       } else {
         codeRef.current?.focus()
       }
@@ -170,22 +186,42 @@ function RegisterForm() {
       return
     }
 
+    const request = new AbortController()
+    pending.current = request
     setStatus("submitting")
-    submitTimerRef.current = window.setTimeout(() => {
-      submitTimerRef.current = null
-      setStatus("success")
-      toast.success(t("success"), {
-        description: t("successDescription"),
-      })
-    }, SUBMIT_DELAY_MS)
+    let verified = false
+    try {
+      const session = await verifySignupCode(email.trim(), code, request.signal)
+      if (request.signal.aborted) return
+      // 工作台挂载后会用这次验证码验证建立的会话向 BFF 确认身份。
+      saveSessionId(session.sessionId)
+      router.replace("/workspace/")
+      verified = true
+      toast.success(t("success"))
+    } catch (error) {
+      if (request.signal.aborted) return
+      const state = authStatus(error)
+      toast.error(t(state === 400 ? "invalidCode" : state === 429 ? "rateLimited" : "unavailable"))
+      codeRef.current?.focus()
+    } finally {
+      if (!verified && !request.signal.aborted) {
+        pending.current = null
+        setStatus("idle")
+      }
+    }
   }
 
-  const sendLabel = resendIn > 0 ? tFields("resendIn", { seconds: resendIn }) : tFields("sendCode")
+  const sendLabel =
+    status === "sending"
+      ? t("sending")
+      : resendIn > 0
+        ? tFields("resendIn", { seconds: resendIn })
+        : tFields("sendCode")
 
   return (
     <div className="w-full">
       <div className="mb-8">
-        <h1 className="font-title text-2xl leading-tight tracking-tight sm:text-3xl">
+        <h1 className="font-title text-2xl leading-tight tracking-tight sm:text-3xl motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 motion-safe:ease-out">
           {t("title")}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("subtitle")}</p>
@@ -202,6 +238,7 @@ function RegisterForm() {
           value={email}
           onChange={handleEmailChange}
           error={errorMessage(errors.email)}
+          disabled={status !== "idle"}
           inputRef={emailRef}
         />
 
@@ -213,6 +250,7 @@ function RegisterForm() {
           onChange={handlePasswordChange}
           error={errorMessage(errors.password)}
           autoComplete="new-password"
+          disabled={codeSent || status !== "idle"}
           inputRef={passwordRef}
         />
 
@@ -223,14 +261,14 @@ function RegisterForm() {
           error={errorMessage(errors.code)}
           onSend={handleSendCode}
           sendLabel={sendLabel}
-          sendDisabled={resendIn > 0 || status === "submitting"}
+          sendDisabled={resendIn > 0 || status !== "idle"}
           inputRef={codeRef}
         />
 
-        <Button type="submit" className="w-full" disabled={status === "submitting"}>
+        <Button type="submit" className="w-full" disabled={status !== "idle"}>
           {status === "submitting" ? (
             <>
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 motion-safe:animate-spin" />
               {t("submitting")}
             </>
           ) : (
@@ -248,9 +286,6 @@ function RegisterForm() {
           {t("backToLogin")}
         </Link>
       </p>
-
-      {/* 常驻说明当前是演示模式，避免把前端校验误认为真实注册。 */}
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">{t("demoNote")}</p>
     </div>
   )
 }

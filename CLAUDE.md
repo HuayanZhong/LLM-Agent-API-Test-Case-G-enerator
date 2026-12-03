@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 仓库现状
 
-设计优先的本科毕设项目：基于大模型智能体的接口测试用例辅助生成系统。当前仓库已有 `apps/frontend` 的 Next.js 16 静态导出前端（含 `/login/` 邮箱登录、`/register/` 验证码注册的 UI 演示、根路径跳转与中英双语切换）、`apps/desktop` 的 Electron 桌面壳、`packages/ui` 的共享组件包、`packages/i18n` 的共享界面文案与语言配置、`packages/types` 的跨应用类型契约、`packages/config` 的环境变量校验、`packages/request` 的 ky 请求基础设施，以及 `apps/backend`、`apps/bff` 两个 NestJS 12 骨架（BFF 已暴露 Supabase Auth 登录 / 会话 / 登出三个端点，渲染进程用 `x-session-id` 头携带不透明会话 id）；业务模块尚未实现，测试与 lint / format 已接入。
+设计优先的本科毕设项目：基于大模型智能体的接口测试用例辅助生成系统。当前仓库已有 `apps/frontend` 的 Next.js 16 静态导出前端（含 BFF 邮箱登录与 `/workspace/` 会话入口、`/register/` 邮箱验证码注册、根路径跳转与中英双语切换）、`apps/desktop` 的 Electron 桌面壳、`packages/ui` 的共享组件包、`packages/i18n` 的共享界面文案与语言配置、`packages/types` 的跨应用类型契约、`packages/config` 的环境变量校验、`packages/request` 的 ky 请求基础设施，以及 `apps/backend`、`apps/bff` 两个 NestJS 12 骨架（BFF 已暴露 Supabase Auth 登录、会话、退出与注册验证码端点，渲染进程用 `x-session-id` 头携带不透明会话 id）；业务模块尚未实现，测试与 lint / format 已接入。
 
 ## 常用命令
 
@@ -134,7 +134,7 @@ doc/             当前设计的事实来源
 
 ## 技术栈与当前实现
 
-- 已实现：`apps/frontend` 的 Next.js 16 + React 19 + Tailwind v4 前端（3000，`output: "export"`；`/` 跳转 `/login/`，`/login/` 与 `/register/` 为邮箱 + 密码 + 验证码的 UI 演示，Toast 反馈，中英双语切换，不接 Supabase / 后端；根 layout 挂全局点击火花特效与全局窗口标题栏，标题栏提供语言/主题入口，颜色随主题令牌切换）；`apps/desktop` 的 Electron 45 + Forge 8 桌面壳（开发态加载 3000，生产态 `app://` 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，Windows x64 ZIP）；`packages/ui` 的 shadcn `radix-nova` 组件与样式；`packages/i18n` 的共享中英文案、语言配置与键集合校验；`packages/types` 的跨应用只读类型契约（含 `DesktopBridge`、`TitleBarTheme`、`AuthUser`、`AuthSession`）；`packages/config` 的环境变量解析与校验；`packages/request` 的 ky 2 请求基础设施（实例工厂 + 浏览器 preset）；`apps/backend` 与 `apps/bff` 的 NestJS 12 + ESM 骨架（5000 / 4000，backend 只有 `GET /health`；BFF 另有 `POST /auth/login`、`GET /auth/session`、`POST /auth/logout`，含 `@supabase/supabase-js` 认证客户端、内存会话、`BFF_CONFIG` 注入、`zod` + `StandardSchemaValidationPipe` 校验、两源 CORS 与 `/docs` 的 Swagger 文档）；八个包的 Vitest 配置与 `health` / 页面 / 文案 / 桌面运行时冒烟测试，根 `pnpm test` 行覆盖率门槛 95%；根 Oxlint / Oxfmt 配置与十一个包的 lint / format 脚本。
+- 已实现：`apps/frontend` 的 Next.js 16 + React 19 + Tailwind v4 前端（3000，`output: "export"`；`/` 跳转 `/login/`，`/login/` 和 `/workspace/` 经 BFF 完成登录、会话确认与退出，`/register/` 提供邮箱验证码注册，中英双语切换；根 layout 挂全局点击火花特效与全局窗口标题栏，标题栏提供语言/主题入口，颜色随主题令牌切换）；`apps/desktop` 的 Electron 45 + Forge 8 桌面壳（开发态加载 3000，生产态 `app://` 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，Windows x64 ZIP）；`packages/ui` 的 shadcn `radix-nova` 组件与样式；`packages/i18n` 的共享中英文案、语言配置与键集合校验；`packages/types` 的跨应用只读类型契约（含 `DesktopBridge`、`TitleBarTheme`、`AuthUser`、`AuthSession`）；`packages/config` 的环境变量解析与校验；`packages/request` 的 ky 2 请求基础设施（实例工厂 + 浏览器 preset）；`apps/backend` 与 `apps/bff` 的 NestJS 12 + ESM 骨架（5000 / 4000，backend 只有 `GET /health`；BFF 另有 `POST /auth/login`、`GET /auth/session`、`POST /auth/logout`，含 `@supabase/supabase-js` 认证客户端、内存会话、`BFF_CONFIG` 注入、`zod` + `StandardSchemaValidationPipe` 校验、两源 CORS 与 `/docs` 的 Swagger 文档）；八个包的 Vitest 配置与 `health` / 页面 / 文案 / 桌面运行时冒烟测试，根 `pnpm test` 行覆盖率门槛 95%；根 Oxlint / Oxfmt 配置与十一个包的 lint / format 脚本。
 - 桌面端：Electron 主进程负责窗口（Windows WCO 标题栏、系统按钮与主题同步）、`app://` 协议与安全边界；渲染进程只跑 Next 静态导出。BFF / backend / MCP 的进程托管仍是后续变更。
 - 后端：NestJS 本地运行；LangGraph.js 编排 Agent，LangChain.js 接模型，Zod 定义 Case IR 与结构化输出。
 - 执行：`ky` 发请求 + Vitest 断言；`chrome-devtools` MCP 只做页面采集，不承担批量接口执行。

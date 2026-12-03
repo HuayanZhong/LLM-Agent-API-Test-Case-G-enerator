@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
@@ -10,30 +11,35 @@ import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Label } from "@workspace/ui/components/label"
 
+import { authStatus, login } from "@/features/auth/auth-api"
+import { saveSessionId } from "@/features/auth/session-storage"
+
 import { useAuthErrorMessage } from "../../_hooks/use-auth-error-message"
 import { useRememberedEmail } from "../../_hooks/use-remembered-email"
-import { SUBMIT_DELAY_MS } from "../../_lib/auth-constants"
 import { validateLogin, type AuthErrors } from "../../_lib/validate-auth"
 import { EmailField } from "../fields/email-field"
 import { PasswordField } from "../fields/password-field"
 
-// 提交态只有三档：idle 可提交、submitting 锁按钮、success 已完成演示提交。
-type SubmitStatus = "idle" | "submitting" | "success"
+const loginErrors = {
+  401: "invalidCredentials",
+  403: "unverifiedEmail",
+  429: "rateLimited",
+} as const
 
 function LoginForm() {
   const t = useTranslations("auth.login")
+  const router = useRouter()
   const errorMessage = useAuthErrorMessage()
   // 密码只存在组件内存；邮箱与“记住邮箱”由 useRememberedEmail 管理。
   const [password, setPassword] = React.useState("")
   const [errors, setErrors] = React.useState<AuthErrors>({})
   const [submitted, setSubmitted] = React.useState(false)
-  const [status, setStatus] = React.useState<SubmitStatus>("idle")
+  const [submitting, setSubmitting] = React.useState(false)
 
   // refs 用于校验失败后把焦点移到第一个错误字段。
   const emailRef = React.useRef<HTMLInputElement>(null)
   const passwordRef = React.useRef<HTMLInputElement>(null)
-  // 演示提交的定时器；卸载时要主动清理，避免对已卸载组件 setState。
-  const timerRef = React.useRef<number | null>(null)
+  const pending = React.useRef<AbortController | null>(null)
 
   const {
     email,
@@ -44,13 +50,8 @@ function LoginForm() {
     clear: clearRememberedEmail,
   } = useRememberedEmail()
 
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current)
-      }
-    }
-  }, [])
+  // 离开登录页后取消请求，迟到的响应不得写入会话或触发导航。
+  React.useEffect(() => () => pending.current?.abort(), [])
 
   function revalidate(nextEmail: string, nextPassword: string) {
     // 首次提交前不显示错误，避免用户还没操作就被红字打断；提交后再随输入实时修正。
@@ -71,18 +72,12 @@ function LoginForm() {
     revalidate(email, value)
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     // 表单使用 noValidate，原生校验提示会与自定义错误重复，统一由 validateLogin 负责。
     event.preventDefault()
 
-    // 提交中锁住重复提交，和按钮 disabled 形成双保险。
-    if (status === "submitting") {
-      return
-    }
-
-    if (status === "success") {
-      setStatus("idle")
-    }
+    // 同步锁覆盖 React 提交下一次渲染之前的重复事件。
+    if (pending.current) return
 
     const nextErrors = validateLogin({ email, password })
     setErrors(nextErrors)
@@ -103,29 +98,44 @@ function LoginForm() {
       return
     }
 
-    // 只保存邮箱；未勾选时清除旧邮箱，避免下次打开仍被预填。
-    if (remember) {
-      saveRememberedEmail(email)
-    } else {
-      clearRememberedEmail()
+    const request = new AbortController()
+    pending.current = request
+    setSubmitting(true)
+    let navigating = false
+    try {
+      const session = await login(email.trim(), password, request.signal)
+      if (request.signal.aborted) return
+      // 先持久化 ID，工作台挂载时会用它重新向 BFF 确认身份。
+      saveSessionId(session.sessionId)
+      if (remember) {
+        saveRememberedEmail(email.trim())
+      } else {
+        clearRememberedEmail()
+      }
+      router.replace("/workspace/")
+      navigating = true
+      toast.success(t("signedIn"))
+    } catch (error) {
+      if (request.signal.aborted) return
+      const status = authStatus(error)
+      // 只按公开状态码选择双语文案，避免将上游原始错误显示给用户。
+      const message =
+        status === 401 || status === 403 || status === 429 ? loginErrors[status] : "unavailable"
+      toast.error(t(message))
+    } finally {
+      // 保持按钮锁定直到成功导航卸载，失败时才允许继续提交。
+      if (!navigating && !request.signal.aborted) {
+        pending.current = null
+        setSubmitting(false)
+      }
     }
-
-    // 本期没有认证服务：用固定延时模拟请求，再以 Toast 给出演示结果。
-    setStatus("submitting")
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null
-      setStatus("success")
-      toast.success(t("success"), {
-        description: t("successDescription"),
-      })
-    }, SUBMIT_DELAY_MS)
   }
 
   return (
     <div className="w-full">
       {/* 主题与语言入口由全局窗口标题栏提供，表单这里不再重复。 */}
       <div className="mb-8">
-        <h1 className="font-title text-2xl leading-tight tracking-tight sm:text-3xl">
+        <h1 className="font-title text-2xl leading-tight tracking-tight sm:text-3xl motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 motion-safe:ease-out">
           {t("title")}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("subtitle")}</p>
@@ -186,11 +196,10 @@ function LoginForm() {
           </p>
         </div>
 
-        {/* 提交中禁用按钮，和 handleSubmit 的 submitting 守卫形成双保险。 */}
-        <Button type="submit" className="w-full" disabled={status === "submitting"}>
-          {status === "submitting" ? (
+        <Button type="submit" className="w-full" disabled={submitting}>
+          {submitting ? (
             <>
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 motion-safe:animate-spin" />
               {t("submitting")}
             </>
           ) : (
@@ -198,9 +207,6 @@ function LoginForm() {
           )}
         </Button>
       </form>
-
-      {/* 常驻说明当前是演示模式，避免把前端校验误认为真实登录。 */}
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">{t("demoNote")}</p>
     </div>
   )
 }

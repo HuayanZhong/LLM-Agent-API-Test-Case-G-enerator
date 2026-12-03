@@ -8,6 +8,8 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn<() => void>(), success: vi.fn<() => void>() },
 }))
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn<() => void>() }) }))
+
 describe("LoginPage", () => {
   it("渲染登录表单与注册入口", () => {
     renderWithIntl(<LoginPage />)

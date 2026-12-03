@@ -5,21 +5,21 @@ import { AuthController } from "./auth.controller.ts"
 import { AuthService } from "./auth.service.ts"
 import { SessionGuard } from "./guards/session.guard.ts"
 import { SessionStore } from "./infrastructure/session-store.ts"
-import { createSupabaseClient, SUPABASE_CLIENT } from "./infrastructure/supabase-client.ts"
+import { createSupabaseClient, SUPABASE_CLIENT_FACTORY } from "./infrastructure/supabase-client.ts"
 
 @Module({
   imports: [ConfigModule],
   controllers: [AuthController],
   providers: [
     {
-      provide: SUPABASE_CLIENT,
-      useFactory: (config: BffEnv) => createSupabaseClient(config),
+      provide: SUPABASE_CLIENT_FACTORY,
+      useFactory: (config: BffEnv) => () => createSupabaseClient(config),
       inject: [BFF_CONFIG],
     },
     SessionStore,
     SessionGuard,
     AuthService,
   ],
-  exports: [AuthService, SessionStore, SUPABASE_CLIENT],
+  exports: [AuthService, SessionStore],
 })
 export class AuthModule {}

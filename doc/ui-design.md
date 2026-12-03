@@ -103,6 +103,8 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 
 ## 6. 背景与动效
 
+- 登录和注册的标题轻微上移，工作台的用户卡片在会话确认后同样滑入。动效时长为 200ms，内容保持正常透明度。启用「减少动态效果」时跳过位移和提交图标旋转。登录成功提示由根布局显示，可随导航保留。
+
 ### 6.1 扫描线背景
 
 `scanner-backdrop.tsx` 适配 ReactBits Scanner（WebGL）：
@@ -183,7 +185,8 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 |---|---|
 | `packages/ui/src/styles/globals.css` | 字体栈、色彩 token、圆角、全局字号缩放 |
 | `apps/frontend/src/app/layout.tsx` | 根布局、Provider、全局标题栏、点击火花 |
-| `apps/frontend/src/app/(auth)/layout.tsx` | 认证双栏、Toaster（含标题栏偏移） |
+| `apps/frontend/src/app/(auth)/layout.tsx` | 认证双栏 |
+| `apps/frontend/src/app/layout.tsx` | 全局 Toaster（含标题栏偏移） |
 | `apps/frontend/src/app/(auth)/_components/brand/login-brand-panel.tsx` | 品牌栏、台账轨道、引语与页脚 |
 | `apps/frontend/src/app/(auth)/_components/brand/product-mark.tsx` | 产品几何标记 |
 | `apps/frontend/src/app/(auth)/_components/brand/product-masthead.tsx` | 产品名与副标题锁定 |

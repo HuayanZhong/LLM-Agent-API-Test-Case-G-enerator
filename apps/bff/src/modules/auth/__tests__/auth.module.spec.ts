@@ -4,7 +4,10 @@ import { BFF_CONFIG, type BffEnv } from "../../../config/config.ts"
 import { AuthModule } from "../auth.module.ts"
 import { AuthService } from "../auth.service.ts"
 import { SessionStore } from "../infrastructure/session-store.ts"
-import { SUPABASE_CLIENT } from "../infrastructure/supabase-client.ts"
+import {
+  SUPABASE_CLIENT_FACTORY,
+  type SupabaseClientFactory,
+} from "../infrastructure/supabase-client.ts"
 
 const TEST_CONFIG: BffEnv = {
   BFF_PORT: 4000,
@@ -26,6 +29,7 @@ describe("AuthModule", () => {
     expect(moduleRef.get(AuthService)).toBeInstanceOf(AuthService)
     expect(moduleRef.get(SessionStore)).toBeInstanceOf(SessionStore)
     expect(moduleRef.get(SessionStore).size).toBe(0)
-    expect(moduleRef.get(SUPABASE_CLIENT)).toBeDefined()
+    const createClient = moduleRef.get<SupabaseClientFactory>(SUPABASE_CLIENT_FACTORY)
+    expect(createClient().auth).not.toBe(createClient().auth)
   })
 })

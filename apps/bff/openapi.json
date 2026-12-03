@@ -354,6 +354,920 @@
         "tags": ["auth"]
       }
     },
+    "/auth/register": {
+      "post": {
+        "operationId": "bffRegister",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "description": "邮箱地址，作为登录账号",
+                    "example": "user@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "description": "密码，至少 6 位",
+                    "example": "123456"
+                  }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已受理注册请求"
+          },
+          "400": {
+            "description": "请求体不合法，或邮箱与密码不满足注册要求",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "weak_password",
+                        "email_address_invalid",
+                        "email_address_not_authorized",
+                        "signup_disabled"
+                      ]
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "认证凭证不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "注册、发信或账号受限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "weak_password",
+                        "email_address_invalid",
+                        "email_address_not_authorized",
+                        "signup_disabled"
+                      ]
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "触发 Supabase 限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "认证服务返回异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "认证服务不可达",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          }
+        },
+        "summary": "申请注册验证码",
+        "tags": ["auth"]
+      }
+    },
+    "/auth/register/resend": {
+      "post": {
+        "operationId": "bffResendSignupCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "description": "邮箱地址，作为登录账号",
+                    "example": "user@example.com"
+                  }
+                },
+                "required": ["email"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已受理重发请求"
+          },
+          "400": {
+            "description": "请求体不合法，或邮箱地址无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "weak_password",
+                        "email_address_invalid",
+                        "email_address_not_authorized",
+                        "signup_disabled"
+                      ]
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "认证凭证不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "注册、发信或账号受限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "weak_password",
+                        "email_address_invalid",
+                        "email_address_not_authorized",
+                        "signup_disabled"
+                      ]
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "触发 Supabase 限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "认证服务返回异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "认证服务不可达",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          }
+        },
+        "summary": "重发注册验证码",
+        "tags": ["auth"]
+      }
+    },
+    "/auth/register/verify": {
+      "post": {
+        "operationId": "bffVerifySignupCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "description": "邮箱地址，作为登录账号",
+                    "example": "user@example.com"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{8}$"
+                  }
+                },
+                "required": ["email", "code"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "邮箱验证成功并建立会话",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessionId": {
+                      "type": "string",
+                      "description": "BFF 会话 id，不透明随机串；不是 Supabase access token",
+                      "example": "dA3pNR0aGEq5Kd_zmnn1KjRou25xj8YQO1SMLY56ydc"
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "用户 id（Supabase auth.users.id）",
+                          "example": "9c25fd4f-f464-4864-8f04-f8d07e9bbfa7"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email",
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                          "description": "用户邮箱",
+                          "example": "user@example.com"
+                        }
+                      },
+                      "required": ["id", "email"],
+                      "additionalProperties": false,
+                      "description": "当前登录用户"
+                    }
+                  },
+                  "required": ["sessionId", "user"],
+                  "additionalProperties": false,
+                  "description": "登录与会话查询的响应体"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体不合法，或验证码无效或已过期",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "weak_password",
+                        "email_address_invalid",
+                        "email_address_not_authorized",
+                        "signup_disabled"
+                      ]
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "认证凭证不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "注册、发信或账号受限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "weak_password",
+                        "email_address_invalid",
+                        "email_address_not_authorized",
+                        "signup_disabled"
+                      ]
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "触发 Supabase 限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "认证服务返回异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "认证服务不可达",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "description": "HTTP 状态码",
+                      "example": 401
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ],
+                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
+                      "example": "邮箱或密码错误"
+                    },
+                    "error": {
+                      "description": "Nest 的错误类别，例如 Unauthorized",
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  },
+                  "required": ["statusCode", "message"],
+                  "additionalProperties": false,
+                  "description": "Nest 默认错误响应体"
+                }
+              }
+            }
+          }
+        },
+        "summary": "验证注册验证码并登录",
+        "tags": ["auth"]
+      }
+    },
     "/auth/session": {
       "get": {
         "description": "剩余有效期不足 60 秒时先刷新 Supabase 会话；刷新失败即删除会话并返回 401。",

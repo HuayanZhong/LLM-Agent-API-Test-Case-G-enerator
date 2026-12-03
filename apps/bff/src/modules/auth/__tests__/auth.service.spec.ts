@@ -23,6 +23,9 @@ type AuthStubFn = (input: unknown) => Promise<unknown>
 type AuthStub = {
   signInWithPassword: Mock<AuthStubFn>
   refreshSession: Mock<AuthStubFn>
+  signUp?: Mock<AuthStubFn>
+  resend?: Mock<AuthStubFn>
+  verifyOtp?: Mock<AuthStubFn>
 }
 
 function createService(overrides: Partial<AuthStub> = {}) {
@@ -31,7 +34,7 @@ function createService(overrides: Partial<AuthStub> = {}) {
     refreshSession: vi.fn<AuthStubFn>(),
     ...overrides,
   }
-  return new AuthService({ auth } as unknown as SupabaseClient, CONFIG)
+  return new AuthService(() => ({ auth }) as unknown as SupabaseClient, CONFIG)
 }
 
 describe("AuthService", () => {
@@ -125,13 +128,16 @@ describe("AuthService", () => {
 
     await service.signOut("access")
 
-    expect(fetchMock).toHaveBeenCalledWith("https://example.supabase.co/auth/v1/logout", {
-      method: "POST",
-      headers: {
-        apikey: "sb_publishable_test",
-        Authorization: "Bearer access",
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://example.supabase.co/auth/v1/logout?scope=local",
+      {
+        method: "POST",
+        headers: {
+          apikey: "sb_publishable_test",
+          Authorization: "Bearer access",
+        },
       },
-    })
+    )
   })
 
   it("登出失败时抛错，由调用方决定是否仍清理本地会话", async () => {
@@ -142,4 +148,33 @@ describe("AuthService", () => {
       "Supabase logout failed with status 500",
     )
   })
+})
+
+it("使用 Supabase 的注册、重发和验证码校验契约", async () => {
+  const signUp = vi.fn<AuthStubFn>().mockResolvedValue({ error: null })
+  const resend = vi.fn<AuthStubFn>().mockResolvedValue({ error: null })
+  const verifyOtp = vi.fn<AuthStubFn>().mockResolvedValue({
+    data: { user: { id: "new", email: "new@example.com" }, session: SESSION },
+    error: null,
+  })
+  const service = createService({ signUp, resend, verifyOtp })
+  const email = "new@example.com"
+
+  await service.register(email, "Secret-123")
+  await service.resendSignupCode(email)
+  await expect(service.verifySignupCode(email, "00012345")).resolves.toMatchObject({
+    user: { id: "new", email },
+    accessToken: SESSION.access_token,
+  })
+  expect(signUp).toHaveBeenCalledWith({ email, password: "Secret-123" })
+  expect(resend).toHaveBeenCalledWith({ type: "signup", email })
+  expect(verifyOtp).toHaveBeenCalledWith({ type: "signup", email, token: "00012345" })
+
+  const error = new Error("upstream")
+  signUp.mockResolvedValue({ error })
+  resend.mockResolvedValue({ error })
+  verifyOtp.mockResolvedValue({ error })
+  await expect(service.register(email, "Secret-123")).rejects.toBe(error)
+  await expect(service.resendSignupCode(email)).rejects.toBe(error)
+  await expect(service.verifySignupCode(email, "00012345")).rejects.toBe(error)
 })

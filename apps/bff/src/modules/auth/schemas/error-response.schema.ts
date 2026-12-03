@@ -18,3 +18,15 @@ export const errorResponseSchema = z
       .meta({ description: "Nest 的错误类别，例如 Unauthorized", examples: ["Unauthorized"] }),
   })
   .describe("Nest 默认错误响应体")
+
+/** 注册错误沿用 Nest envelope，已知输入或发信错误增加稳定的提示码。 */
+export const signupErrorResponseSchema = errorResponseSchema.extend({
+  code: z
+    .enum([
+      "weak_password",
+      "email_address_invalid",
+      "email_address_not_authorized",
+      "signup_disabled",
+    ])
+    .optional(),
+})
