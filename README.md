@@ -147,7 +147,7 @@ Lint 与格式化统一用 Oxc 的 Oxlint / Oxfmt，配置在根目录 `.oxlintr
 | `security.yml` | `push: main`、PR、每周 | zizmor 扫 workflow；`pnpm audit --audit-level=high` |
 | `labeler.yml` | `pull_request_target` | 按 `apps/frontend`、`packages`、`.github`、文档等路径打标签 |
 
-`renovate.json` 周末运行，`minimumReleaseAge: "3 days"`，按 react / nestjs / testing / github-actions 分组，不自动合并，GitHub Actions 自动固定 digest。
+启用 Mend Renovate GitHub App 后，它按 `renovate.json` 检查依赖。版本发布满 24 小时后可提出升级 PR，锁文件维护窗口为北京时间每天 00:00–06:00。GitHub Actions digest 一同更新，升级 PR 走现有 CI 和人工合并。[GitHub App](https://github.com/apps/renovate)
 
 不接 AI PR 审查：这类工具只评论、不阻断合并，且 `claude-code-action` 只认官方 key 或 Bedrock / Vertex，第三方中转在 CI 不可用。需要时用仓库 Rulesets 的 Copilot code review。建议先观察一轮，再把 `quality` 与 `test` 设为 required checks；`build`、`security` 先不 required，避免误报阻塞合并。
 
@@ -191,7 +191,7 @@ CHANGELOG 由 [.changeset/changelog.mjs](.changeset/changelog.mjs) 生成（摘�
 
 ## OpenSpec 工作流
 
-本项目用 OpenSpec 2.0 做规格驱动开发：规格在 `openspec/specs/`，变更在 `openspec/changes/`，AI 技能在 `.agents/skills/`；`.claude/skills/` 是同步副本，升级 OpenSpec 后需要比对两处内容。
+本项目用 OpenSpec 2.x 做规格驱动开发：规格在 `openspec/specs/`，变更在 `openspec/changes/`，AI 技能在 `.agents/skills/`；`.claude/skills/` 是同步副本，升级 OpenSpec 后需要比对两处内容。
 
 ```bash
 pnpm exec openspec list          # 查看变更与规格

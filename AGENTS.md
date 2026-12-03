@@ -7,9 +7,9 @@ Codex 和其他编码代理在修改源码前必须读取下列注释和文档�
 - 项目说明、命令与架构约束：[CLAUDE.md](CLAUDE.md)
 - 代码注释规则：[.claude/rules/code-comments.md](.claude/rules/code-comments.md)
 - 文档同步规则：[.claude/rules/doc-sync.md](.claude/rules/doc-sync.md)
-- OpenSpec 工作流：`openspec/`，技能在 `.agents/skills/openspec-*`；`.claude/skills/` 是同步副本，升级 OpenSpec 后比对两处；命令 `/openspec-propose` 等，快捷入口 `/opsx`
+- OpenSpec 工作流：`openspec/`，通用技能是 `/openspec`，具体技能在 `.agents/skills/openspec-*`；`.claude/skills/` 是同步副本，升级 OpenSpec 后比对两处。快捷入口 `/opsx`
 - MCP 配置：`.mcp.json`（chrome-devtools 固定版本；Storybook 端点在 dev 时按需临时加入）
-- CI 与自动化：`.github/workflows/` 按职责拆分，共用 `.github/actions/setup`；不接 AI PR 审查（第三方中转在 CI 不可用，改用 Ruleset 的 Copilot review）；`renovate.json` 周末运行、不自动合并；见 [CLAUDE.md](CLAUDE.md)
+- CI 与自动化：`.github/workflows/` 按职责拆分，共用 `.github/actions/setup`；不接 AI PR 审查（第三方中转在 CI 不可用，改用 Ruleset 的 Copilot review）；依赖更新由 Renovate 提 PR，见 [README.md](README.md)
 - 应用骨架：`apps/frontend`（3000，Next.js 静态导出，`src/`；`/` 跳转 `/login/`，`/login/` 接入 BFF，`/workspace/` 支持会话恢复和退出，`/register/` 支持邮箱验证码注册，中英双语）、`apps/desktop`（Electron Forge 8 桌面壳，开发态加载 3000、生产态 `app://`，Windows 下 WCO 透明标题栏）、`apps/bff`（`BFF_PORT`，默认 4000；config/ types/ modules/{health,auth} 分层，Supabase Auth 端点 `login` / `session` / `logout`，`x-session-id` 会话、两源 CORS 与 `/docs` Swagger 文档）、`apps/backend`（`BACKEND_PORT`，默认 5000）；共享 UI 在 `packages/ui`（`@workspace/ui`），界面文案与语言配置在 `packages/i18n`（`@workspace/i18n`），跨应用类型契约在 `packages/types`（`@workspace/types`），env 解析与校验在 `packages/config`（`@workspace/config`），ky 请求基础设施在 `packages/request`（`@workspace/request`），共享 tsconfig 在 `packages/typescript-config`，共享 Vitest 配置在 `packages/vitest-config`，见 [CLAUDE.md](CLAUDE.md)
 - 环境变量：根 `.env.example` 是唯一声明入口；`dev` / `test` / `test:watch` 经 Node 加载 `.env` + `.env.development`，`build` 加载 `.env` + `.env.production`，前端 `NEXT_PUBLIC_*` 放 `apps/frontend/.env.development` / `.env.production`，变量必须写进 `turbo.json` 对应任务的 `env`；BFF 认证需要 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`BFF_INTERNAL_TOKEN`、`BACKEND_URL`；校验在应用启动时由 `@workspace/config` 完成，见 [CLAUDE.md](CLAUDE.md)
 - 编辑器：`.vscode/extensions.json` 推荐 `oxc.oxc-vscode`，`.vscode/settings.json` 配置默认格式化器与 `ui.shadcn.com` schema 信任域

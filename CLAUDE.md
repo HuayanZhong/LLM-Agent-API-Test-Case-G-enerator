@@ -35,6 +35,7 @@ pnpm format:root:fix  # 写入根配置文件格式
 - 工作区命令：`pnpm --filter <workspace-name> <script>`。
 - `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`，同样声明四个 BFF 认证变量）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`）、`test`（`outputs: ["coverage/**"]`，同样声明四个变量）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
 - 依赖版本统一放 `pnpm-workspace.yaml` 的 `catalogs`：`tooling`（Turbo、TypeScript、OpenSpec、shadcn、Oxlint、Oxfmt）、`frontend`（Next、React、Tailwind 与 UI 依赖）、`desktop`（Electron、Forge、`@electron/fuses`、Node 24 类型）、`backend`（NestJS、`@supabase/supabase-js` 与 `@nestjs/swagger`）、`shared`（ky 等跨端运行时依赖）。包内用 `catalog:<name>` 引用。
+- 传递依赖的安全版本覆盖记录在 `pnpm-workspace.yaml` 的 `overrides`，上游更新后复核并移除。复现 Security 工作流的依赖审计用 `pnpm audit --audit-level=high`。
 - `pnpm-workspace.yaml` 的 `engineStrict: true` 会让 Node/pnpm 版本不符时直接失败，而不是只发警告；`nodeLinker: hoisted` 是 Electron Forge 8 的硬性要求，pnpm 12 只从该文件读取，不能写回 `.npmrc`。
 - 四个 app 都定义了 `dev`；根 `pnpm dev` 通过 Turbo 并行启动 frontend（3000）、bff（`BFF_PORT`，默认 4000）、backend（`BACKEND_PORT`，默认 5000）与 desktop（Electron 加载 3000）。`dev` / `test` / `test:watch` 先用 Node 依次加载 `.env` 与 `.env.development`，`build` 加载 `.env` 与 `.env.production`，再由 Turbo 按 strict 模式把声明的变量传给任务。
 - 前端组件安装：在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件写入 `packages/ui`，不要手动放到 `apps/frontend`。
@@ -62,9 +63,9 @@ pnpm format:root:fix  # 写入根配置文件格式
 
 ## OpenSpec 工作流
 
-本项目用 OpenSpec 2.0 做规格驱动开发。新功能或行为变更先提案、再实现、最后归档；`openspec/specs/` 是行为事实来源。
+本项目用 OpenSpec 2.x 做规格驱动开发。新功能或行为变更先提案、再实现、最后归档；`openspec/specs/` 是行为事实来源。
 
-- 技能：`/openspec-explore`、`/openspec-propose <change>`、`/openspec-apply-change`、`/openspec-update-change`、`/openspec-archive-change`、`/openspec-sync-specs`（技能在 `.agents/skills/`，`.claude/skills/` 是同步副本；升级 OpenSpec 后比对两处）。
+- 技能：通用入口 `/openspec`，以及 `/openspec-explore`、`/openspec-propose <change>`、`/openspec-apply-change`、`/openspec-update-change`、`/openspec-archive-change`、`/openspec-sync-specs`。技能在 `.agents/skills/`，`.claude/skills/` 是同步副本；升级 OpenSpec 后比对两处。
 - 快捷入口：`/opsx <explore|propose|apply|update|sync|archive>`，按第一个参数转发到上述技能。
 - CLI：`pnpm exec openspec list`、`show`、`validate --all`、`status`、`archive`。
 - 变更目录：`openspec/changes/<change>/`，含 proposal、specs、design、tasks；归档后进入 `changes/archive/`。
@@ -89,7 +90,7 @@ pnpm format:root:fix  # 写入根配置文件格式
 - 所有 action 按 SHA 固定，`permissions` 默认 `contents: read`，checkout 统一 `persist-credentials: false`。
 - `release.yml` 只响应 `main` 上限定路径的 push，用 `changesets/action@v2.1.2` 开/更新 Version Packages PR；v2 通过 GitHub API 推送提交，因此 checkout 不需要保留凭据，workflow 单独声明 `contents: write` / `pull-requests: write`。没有 `publish` 步骤，`create-github-releases` 与 `push-git-tags` 都关闭。
 - 不接 AI PR 审查。`anthropics/claude-code-action` 只认官方 `ANTHROPIC_API_KEY` 或 Bedrock / Vertex，第三方中转在 CI 里不可用；而这类审查只评论、不阻断合并，单人仓库的维护成本高于收益。需要时用仓库 Rulesets 的 Copilot code review（零 secret、零 workflow），`.github/copilot-instructions.md` 供它和手动审查参考。`labeler.yml` 用 `pull_request_target` 但不 checkout、不执行 PR 代码。
-- `renovate.json` 周末运行，`minimumReleaseAge: "3 days"`，按 react / nestjs / testing / github-actions 分组，不自动合并；GitHub Actions digest 由 `helpers:pinGitHubActionDigests` 固定。
+- `renovate.json` 按 react / nestjs / testing / github-actions 分组，GitHub Actions digest 由 `helpers:pinGitHubActionDigests` 固定。依赖 PR 使用 [README.md](README.md) 记录的发布等待期与锁文件维护窗口。
 - required checks 先只开 `quality` 与 `test`，观察一轮再考虑 `build` / `security`。
 - `.github/` 与 `renovate.json` 由 `pnpm format:root` 检查。
 
