@@ -21,6 +21,13 @@
     {
       "matchManagers": ["github-actions"],
       "groupName": "github-actions"
+    },
+    {
+      "description": "desktop catalog 的 @types/node 固定 24.x 对齐 Electron 内置 Node，不接受 major",
+      "matchDepTypes": ["pnpm.catalog.desktop"],
+      "matchPackageNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
   "vulnerabilityAlerts": {
