@@ -2,8 +2,8 @@ name: Renovate
 
 on:
   schedule:
-    # 北京时间每天 03:00；renovate.json 里的锁文件维护窗口也在这个时段。
-    - cron: "0 19 * * *"
+    # 北京时间每周六 03:00；renovate.json 里的锁文件维护窗口也覆盖这个时段。
+    - cron: "0 19 * * 5"
   workflow_dispatch:
 
 permissions:
