@@ -1,5 +1,13 @@
 # bff
 
+## 0.4.1
+
+### 🩹 Patch Changes
+
+- 已确认邮箱重复注册返回 409 并引导登录；注册页新增对应提示，重发接口保持不暴露账号状态。 ([`683fceb`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/683fcebc4636f95467ab1f1c69d5b33093f7520a))
+- Updated dependencies []:
+  - @workspace/config@0.4.1
+
 ## 0.4.0
 
 ### ✨ Minor Changes
