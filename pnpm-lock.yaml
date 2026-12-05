@@ -583,6 +583,9 @@ importers:
 
   apps/frontend:
     dependencies:
+      '@workspace/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

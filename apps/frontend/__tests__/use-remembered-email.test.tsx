@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it } from "vitest"
-import { useRememberedEmail } from "@/app/(auth)/_hooks/use-remembered-email"
-import { REMEMBERED_EMAIL_KEY } from "@/app/(auth)/_lib/auth-constants"
+import { useRememberedEmail } from "@/features/auth/hooks/use-remembered-email"
+import { REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/auth-constants"
 
 // 每个用例前清空 localStorage，避免上一个用例保存的邮箱串进来。
 beforeEach(() => {

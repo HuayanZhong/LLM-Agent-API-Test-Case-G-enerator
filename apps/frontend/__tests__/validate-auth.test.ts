@@ -3,7 +3,7 @@ import {
   validateEmail,
   validateLogin,
   validateSignupVerification,
-} from "@/app/(auth)/_lib/validate-auth"
+} from "@/features/auth/lib/validate-auth"
 
 // 校验契约：邮箱格式、密码至少 6 位、验证码 8 位数字；不判断邮箱是否已注册。
 // 返回值是错误键，文案由展示层按当前语言解析。

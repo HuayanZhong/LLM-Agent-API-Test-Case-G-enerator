@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { AuthSession } from "@workspace/types"
 
-import { RegisterForm } from "@/app/(auth)/_components/forms/register-form"
-import { CODE_RESEND_SECONDS } from "@/app/(auth)/_lib/auth-constants"
+import { RegisterForm } from "@/features/auth/components/forms/register-form"
+import { CODE_RESEND_SECONDS } from "@/features/auth/lib/auth-constants"
 
 import { renderWithIntl } from "./test-utils"
 
@@ -23,7 +23,7 @@ const api = vi.hoisted(() => ({
   authInvalidFields: (error: { fields?: string[] }) => error.fields ?? [],
   replace: vi.fn<(path: string) => void>(),
 }))
-vi.mock("@/features/auth/auth-api", () => api)
+vi.mock("@/features/auth/api/auth-api", () => api)
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: api.replace }) }))
 vi.mock("sonner", () => ({ toast }))
 

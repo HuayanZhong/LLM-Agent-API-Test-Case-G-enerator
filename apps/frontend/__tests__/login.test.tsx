@@ -2,9 +2,9 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { LoginForm } from "@/app/(auth)/_components/forms/login-form"
-import { REMEMBERED_EMAIL_KEY } from "@/app/(auth)/_lib/auth-constants"
-import type { login as loginRequest } from "@/features/auth/auth-api"
+import { LoginForm } from "@/features/auth/components/forms/login-form"
+import { REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/auth-constants"
+import type { login as loginRequest } from "@/features/auth/api/auth-api"
 
 import { IntlTestProvider, renderWithIntl } from "./test-utils"
 
@@ -18,7 +18,7 @@ const { login, replace, toast } = vi.hoisted(() => ({
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }))
 vi.mock("sonner", () => ({ toast }))
-vi.mock("@/features/auth/auth-api", () => ({
+vi.mock("@/features/auth/api/auth-api", () => ({
   login,
   authStatus: (error: { status?: number }) => error.status,
   authInvalidFields: (error: { fields?: string[] }) => error.fields ?? [],

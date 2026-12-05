@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     ...reactProfile.test,
+    // BFF_URL 在模块导入期读取；测试环境先给定值，避免用例隐式依赖源码里的开发兜底。
+    env: { NEXT_PUBLIC_BFF_URL: "http://127.0.0.1:4000" },
     include: ["__tests__/**/*.test.{ts,tsx}"],
     setupFiles: ["./__tests__/setup.ts"],
     coverage: {

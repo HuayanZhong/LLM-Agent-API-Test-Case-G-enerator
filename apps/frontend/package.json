@@ -20,6 +20,7 @@
     "format:fix": "oxfmt ."
   },
   "dependencies": {
+    "@workspace/config": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/request": "workspace:*",
     "@workspace/ui": "workspace:*",

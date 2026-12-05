@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
-import { LoginBrandPanel } from "./_components/brand/login-brand-panel"
-import { ProductMasthead } from "./_components/brand/product-masthead"
+import { LoginBrandPanel } from "@/features/auth/components/brand/login-brand-panel"
+import { ProductMasthead } from "@/features/auth/components/brand/product-masthead"
 
 /**
  * 认证路由组布局：/login 与 /register 共用品牌栏和移动端标识。

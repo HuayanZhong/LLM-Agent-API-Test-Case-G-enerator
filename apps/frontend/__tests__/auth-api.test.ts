@@ -9,15 +9,13 @@ import {
   resendSignupCode,
   signupErrorCode,
   verifySignupCode,
-} from "@/features/auth/auth-api"
+} from "@/features/auth/api/auth-api"
 
 afterEach(() => {
-  vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
 
 it("按 BFF 契约发送认证请求并接受 204 退出响应", async () => {
-  vi.stubEnv("NEXT_PUBLIC_BFF_URL", "http://127.0.0.1:4000")
   const session = { sessionId: "opaque", user: { id: "user", email: "test@example.com" } }
   const fetch = vi.fn<(request: Request) => Promise<Response>>()
   // ky 完成请求后会释放请求体，因此在模拟传输时读取并保存副本。

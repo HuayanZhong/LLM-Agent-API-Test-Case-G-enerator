@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { RegisterForm } from "@/app/(auth)/_components/forms/register-form"
-import { CODE_RESEND_SECONDS } from "@/app/(auth)/_lib/auth-constants"
-import { LocaleProvider } from "@/components/layout/locale-provider"
+import { RegisterForm } from "@/features/auth/components/forms/register-form"
+import { CODE_RESEND_SECONDS } from "@/features/auth/lib/auth-constants"
+import { LocaleProvider } from "@/providers/locale-provider"
 import { LocaleToggle } from "@/components/controls/locale-toggle"
 
 import { LOCALE_STORAGE_KEY } from "@workspace/i18n"
@@ -20,7 +20,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/register/",
 }))
 
-vi.mock("@/features/auth/auth-api", () => ({
+vi.mock("@/features/auth/api/auth-api", () => ({
   requestSignupCode: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   resendSignupCode: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   verifySignupCode: vi.fn<() => Promise<never>>(),

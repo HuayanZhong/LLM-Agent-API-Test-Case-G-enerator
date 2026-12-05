@@ -3,9 +3,9 @@ import "@workspace/ui/globals.css"
 import { Toaster } from "@workspace/ui/components/sonner"
 
 import { AppTitlebar } from "@/components/layout/app-titlebar"
-import { ClickSparkProvider } from "@/components/layout/click-spark-provider"
-import { LocaleProvider } from "@/components/layout/locale-provider"
-import { ThemeProvider } from "@/components/layout/theme-provider"
+import { ClickSparkProvider } from "@/providers/click-spark-provider"
+import { LocaleProvider } from "@/providers/locale-provider"
+import { ThemeProvider } from "@/providers/theme-provider"
 
 export default function RootLayout({
   children,

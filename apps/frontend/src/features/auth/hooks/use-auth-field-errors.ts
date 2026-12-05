@@ -3,7 +3,7 @@
 import * as React from "react"
 import { toast } from "sonner"
 
-import type { AuthErrors, AuthField } from "../_lib/validate-auth"
+import type { AuthErrors, AuthField } from "../lib/validate-auth"
 
 const FOCUS_ORDER: AuthField[] = ["email", "password", "code"]
 

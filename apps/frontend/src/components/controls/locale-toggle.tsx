@@ -13,7 +13,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { LOCALES, LOCALE_META, isLocale } from "@workspace/i18n"
 
-import { useLocalePreference } from "@/components/layout/locale-provider"
+import { useLocalePreference } from "@/providers/locale-provider"
 
 /**
  * 语言切换入口：下拉菜单而不是分段按钮，方便后续增加语言或移入设置页。

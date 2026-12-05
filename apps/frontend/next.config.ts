@@ -1,4 +1,11 @@
+import { envUrlString, parseEnv, z } from "@workspace/config"
 import type { NextConfig } from "next"
+
+// Next 在求值本文件前加载 .env*；生产构建要求显式提供合法的 BFF 地址。
+// 开发态缺省时由 src/config/env.ts 落到本地默认值，非法值在创建请求实例时抛错。
+if (process.env.NODE_ENV === "production") {
+  parseEnv(z.object({ NEXT_PUBLIC_BFF_URL: envUrlString() }), process.env, { label: "frontend" })
+}
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@workspace/ui", "@workspace/i18n", "@workspace/request"],

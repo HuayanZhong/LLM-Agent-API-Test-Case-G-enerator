@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl"
 
-import { MIN_PASSWORD_LENGTH, VERIFICATION_CODE_LENGTH } from "../_lib/auth-constants"
-import type { AuthErrorKey } from "../_lib/validate-auth"
+import { MIN_PASSWORD_LENGTH, VERIFICATION_CODE_LENGTH } from "../lib/auth-constants"
+import type { AuthErrorKey } from "../lib/validate-auth"
 
 /**
  * 把校验键翻译成当前语言；插值参数集中在这里，表单不需要知道文案细节。

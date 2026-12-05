@@ -187,16 +187,16 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 | `apps/frontend/src/app/layout.tsx` | 根布局、Provider、全局标题栏、点击火花与 Toaster |
 | `apps/frontend/src/app/(auth)/layout.tsx` | 认证双栏 |
 | `apps/frontend/src/app/workspace/page.tsx` | 确认会话、展示用户、退出与失败重试 |
-| `apps/frontend/src/app/(auth)/_components/brand/login-brand-panel.tsx` | 品牌栏、台账轨道、引语与页脚 |
-| `apps/frontend/src/app/(auth)/_components/brand/product-mark.tsx` | 产品几何标记 |
-| `apps/frontend/src/app/(auth)/_components/brand/product-masthead.tsx` | 产品名与副标题锁定 |
-| `apps/frontend/src/app/(auth)/_components/brand/scanner-backdrop.tsx` | 扫描线背景适配 |
+| `apps/frontend/src/features/auth/components/brand/login-brand-panel.tsx` | 品牌栏、台账轨道、引语与页脚 |
+| `apps/frontend/src/features/auth/components/brand/product-mark.tsx` | 产品几何标记 |
+| `apps/frontend/src/features/auth/components/brand/product-masthead.tsx` | 产品名与副标题锁定 |
+| `apps/frontend/src/features/auth/components/brand/scanner-backdrop.tsx` | 扫描线背景适配 |
 | `apps/frontend/src/components/layout/app-titlebar.tsx` | 全局标题栏、拖拽区与工具入口 |
 | `apps/frontend/src/components/controls/locale-toggle.tsx` | 语言下拉 |
-| `apps/frontend/src/components/layout/locale-provider.tsx` | 语言偏好、lang / 标题 / 描述同步 |
-| `apps/frontend/src/components/layout/theme-provider.tsx` | 主题上下文与持久化 |
+| `apps/frontend/src/providers/locale-provider.tsx` | 语言偏好、lang / 标题 / 描述同步 |
+| `apps/frontend/src/providers/theme-provider.tsx` | 主题上下文与持久化 |
 | `apps/frontend/src/components/controls/theme-toggle.tsx` | 主题切换 |
-| `apps/frontend/src/components/layout/click-spark-provider.tsx` | 点击火花适配 |
+| `apps/frontend/src/providers/click-spark-provider.tsx` | 点击火花适配 |
 | `apps/frontend/src/lib/spark-color.ts` | 主题令牌 → 火花色值 |
 
 ## 11. 验证清单

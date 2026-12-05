@@ -16,17 +16,17 @@ import {
   resendSignupCode,
   signupErrorCode,
   verifySignupCode,
-} from "@/features/auth/auth-api"
-import { saveSessionId } from "@/features/auth/session-storage"
+} from "@/features/auth/api/auth-api"
+import { saveSessionId } from "@/features/auth/api/session-storage"
 
-import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../../_lib/auth-constants"
+import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../../lib/auth-constants"
 import {
   serverAuthErrors,
   validateLogin,
   validateSignupVerification,
-} from "../../_lib/validate-auth"
-import { useAuthErrorMessage } from "../../_hooks/use-auth-error-message"
-import { useAuthFieldErrors } from "../../_hooks/use-auth-field-errors"
+} from "../../lib/validate-auth"
+import { useAuthErrorMessage } from "../../hooks/use-auth-error-message"
+import { useAuthFieldErrors } from "../../hooks/use-auth-field-errors"
 import { CodeField } from "../fields/code-field"
 import { EmailField } from "../fields/email-field"
 import { PasswordField } from "../fields/password-field"

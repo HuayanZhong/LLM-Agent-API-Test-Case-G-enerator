@@ -46,8 +46,10 @@ context: |
   根 pnpm build 经 Turbo 构建四个 app（desktop 先复制前端 out 到 renderer）；
   pnpm-workspace.yaml 设 nodeLinker: hoisted（Forge 8 要求）；
   lint / format 已接入 Oxlint / Oxfmt（根配置 + 十一个包脚本），根配置文件由 format:root 检查。
-  前端全局组件按职责分 components/layout（Provider 与窗口 chrome）与 components/controls（切换控件）；
-  认证私有组件分 _components/brand / forms / fields；packages/ui 组件保持 shadcn CLI 的平铺结构。
+  前端按 feature 切片：app/ 只做路由装配，认证域在 features/auth/{api,components,hooks,lib}；
+  共享层分 providers/（全局上下文）、components/（窗口 chrome 与切换控件）、config/（构建期配置；
+  生产构建在 next.config.ts 校验 BFF 地址）、lib/（共享客户端与纯逻辑）与 types/；
+  packages/ui 组件保持 shadcn CLI 的平铺结构。
   项目文档入口在 doc/README.md。运行现状和目标架构分别在 doc/architecture/current.md 与 target.md。
   OpenSpec 主规格和活跃差量的阅读顺序见 openspec/README.md。
 

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { REMEMBERED_EMAIL_KEY } from "../_lib/auth-constants"
+import { REMEMBERED_EMAIL_KEY } from "../lib/auth-constants"
 
 // 监听 storage 事件：同一浏览器的其他窗口修改邮箱时可同步过来。
 // 注意同一窗口自己写入不会触发 storage，所以组件内仍用本地 state 覆盖显示值。

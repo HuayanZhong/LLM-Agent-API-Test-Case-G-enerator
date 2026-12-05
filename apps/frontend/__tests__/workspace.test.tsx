@@ -4,8 +4,8 @@ import WorkspacePage from "@/app/workspace/page"
 import type {
   getSession as getSessionRequest,
   logout as logoutRequest,
-} from "@/features/auth/auth-api"
-import { readSessionId, saveSessionId } from "@/features/auth/session-storage"
+} from "@/features/auth/api/auth-api"
+import { readSessionId, saveSessionId } from "@/features/auth/api/session-storage"
 import { renderWithIntl } from "./test-utils"
 
 const { getSession, logout, router } = vi.hoisted(() => ({
@@ -14,7 +14,7 @@ const { getSession, logout, router } = vi.hoisted(() => ({
   router: { replace: vi.fn<(path: string) => void>() },
 }))
 vi.mock("next/navigation", () => ({ useRouter: () => router }))
-vi.mock("@/features/auth/auth-api", () => ({
+vi.mock("@/features/auth/api/auth-api", () => ({
   getSession,
   logout,
   authStatus: (error: { status?: number }) => error.status,

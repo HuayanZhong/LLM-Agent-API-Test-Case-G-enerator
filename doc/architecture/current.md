@@ -28,7 +28,7 @@ flowchart LR
 3. BFF 在上游凭证临近到期时执行续期。同一会话的并发续期共用一次刷新，写回前核对返回的用户 ID，并确认原会话仍然有效。
 4. 用户退出时，BFF 先删除本地会话，再尝试在 Supabase 吊销当前会话。工作台收到退出成功后清除窗口里的 ID。
 
-关键代码位于 [前端认证请求](../../apps/frontend/src/features/auth/auth-api.ts)、[工作台](../../apps/frontend/src/app/workspace/page.tsx)及 [BFF 认证模块](../../apps/bff/src/modules/auth/)。
+关键代码位于 [前端认证请求](../../apps/frontend/src/features/auth/api/auth-api.ts)、[会话门禁](../../apps/frontend/src/features/auth/hooks/use-session.ts)与[工作台](../../apps/frontend/src/app/workspace/page.tsx)，以及 [BFF 认证模块](../../apps/bff/src/modules/auth/)。
 
 ## 邮箱验证码注册
 

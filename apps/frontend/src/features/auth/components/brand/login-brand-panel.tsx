@@ -4,9 +4,8 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-import packageJson from "../../../../../package.json"
-
-import { STEP_INDEX_WIDTH } from "../../_lib/auth-constants"
+import { APP_VERSION } from "@/config/app"
+import { STEP_INDEX_WIDTH } from "../../lib/auth-constants"
 import { ProductMasthead } from "./product-masthead"
 import { ScannerBackdrop } from "./scanner-backdrop"
 
@@ -115,7 +114,7 @@ function LoginBrandPanel({ className }: { className?: string }) {
                 {t("footerNote")}
               </p>
               <p className="font-mono text-xs tabular-nums tracking-widest text-muted-foreground">
-                {t("version", { version: packageJson.version })}
+                {t("version", { version: APP_VERSION })}
               </p>
             </div>
           </div>
