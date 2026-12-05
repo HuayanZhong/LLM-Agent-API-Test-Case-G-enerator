@@ -75,4 +75,4 @@
 
 功能 PR 按仓库约定带 Changeset。合并到 `main` 后，发布工作流创建或刷新版本 PR，同步包版本、CHANGELOG 和 BFF OpenAPI 快照。本仓库交付私有工作区包及桌面构建产物。发布行为以 [release.yml](../.github/workflows/release.yml) 为准。
 
-启用 Renovate GitHub App 后，依赖发布满 24 小时可由机器人提 PR，锁文件维护窗口为北京时间每日 00:00–06:00。依赖 PR 走现有 CI 和人工合并，策略见 [renovate.json](../renovate.json)。
+Renovate 由 [renovate.yml](../.github/workflows/renovate.yml) 自托管运行：北京时间每天 03:00 触发，也可在 Actions 里手动运行。依赖发布满 24 小时由它提 PR，锁文件维护窗口为北京时间每日 00:00–06:00。major 更新不直接开 PR，先出现在 Dependency Dashboard，人工勾选后才创建；patch/minor 直接开 PR。需要在仓库 secret 里配置 `RENOVATE_TOKEN`（细粒度 PAT，仅授权本仓库，Contents / Pull requests / Issues / Workflows 读写）；用 PAT 而不是 `GITHUB_TOKEN`，否则 Renovate 创建的 PR 不会触发 CI。依赖 PR 走现有 CI 和人工合并，策略见 [renovate.json](../renovate.json)。

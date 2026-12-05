@@ -5,9 +5,23 @@
   "minimumReleaseAge": "1 day",
   "internalChecksFilter": "strict",
   "automerge": false,
+  "prConcurrentLimit": 10,
   "packageRules": [
     {
-      "matchPackageNames": ["next", "react", "react-dom"],
+      "description": "major 先进入 Dependency Dashboard，人工勾选后才开 PR；patch/minor 照常直接开 PR",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "React、Next 与类型包同批评估，避免运行时和类型版本错位",
+      "matchPackageNames": [
+        "next",
+        "next-intl",
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
       "groupName": "react"
     },
     {
@@ -17,6 +31,30 @@
     {
       "matchPackageNames": ["vitest", "@vitest/*", "@testing-library/*"],
       "groupName": "testing"
+    },
+    {
+      "matchPackageNames": ["storybook", "@storybook/*"],
+      "groupName": "storybook"
+    },
+    {
+      "matchPackageNames": ["electron", "@electron-forge/*", "@electron/fuses"],
+      "groupName": "electron"
+    },
+    {
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/postcss"],
+      "groupName": "tailwindcss"
+    },
+    {
+      "matchPackageNames": ["@commitlint/cli", "@commitlint/config-conventional"],
+      "groupName": "commitlint"
+    },
+    {
+      "matchPackageNames": ["vite", "@vitejs/plugin-react"],
+      "groupName": "vite"
+    },
+    {
+      "matchPackageNames": ["@changesets/cli", "@changesets/changelog-github"],
+      "groupName": "changesets"
     },
     {
       "matchManagers": ["github-actions"],
