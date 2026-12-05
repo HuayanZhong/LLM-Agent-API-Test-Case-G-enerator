@@ -35,5 +35,6 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      # GitHub 自仓库语法；不要改回 ./（zizmor self-repository）
+      - uses: $/.github/actions/setup
       - run: pnpm audit --audit-level=high

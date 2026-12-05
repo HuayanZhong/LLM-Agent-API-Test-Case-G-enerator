@@ -31,7 +31,8 @@ jobs:
           # Changesets 需要完整历史来计算版本变更。
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      # GitHub 自仓库语法；不要改回 ./（zizmor self-repository）
+      - uses: $/.github/actions/setup
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
