@@ -17,6 +17,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # CI 没有 apps/frontend/.env.production；桌面端固定连本机 BFF，可用仓库变量覆盖。
+      NEXT_PUBLIC_BFF_URL: ${{ vars.NEXT_PUBLIC_BFF_URL || 'http://127.0.0.1:4000' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
