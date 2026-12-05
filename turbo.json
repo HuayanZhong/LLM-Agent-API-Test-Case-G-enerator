@@ -20,7 +20,13 @@
     "build": {
       "description": "各工作区并行构建；产物进 Turbo 缓存",
       "dependsOn": ["^build"],
-      "env": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"],
+      "env": [
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "BFF_INTERNAL_TOKEN",
+        "BACKEND_URL",
+        "NEXT_PUBLIC_BFF_URL"
+      ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**", "out/**"]
     },
     "desktop#build": {
