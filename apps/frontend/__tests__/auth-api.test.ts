@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest"
 import {
+  authInvalidFields,
   authStatus,
   getSession,
   login,
@@ -57,6 +58,32 @@ it("保留 HTTP 状态并关闭自动重试", async () => {
   )
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(authStatus(new Error())).toBeUndefined()
+})
+
+it("读取稳定字段错误，兼容旧错误体和无正文的响应", async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  fetch.mockResolvedValueOnce(
+    Response.json(
+      {
+        code: "validation_failed",
+        fields: [
+          { path: "email", code: "invalid_value" },
+          { path: "password", code: "unknown" },
+          { path: 12, code: "invalid_value" },
+          null,
+        ],
+      },
+      { status: 400 },
+    ),
+  )
+  fetch.mockResolvedValueOnce(Response.json({ message: ["legacy"] }, { status: 400 }))
+  fetch.mockResolvedValueOnce(new Response(null, { status: 503 }))
+  vi.stubGlobal("fetch", fetch)
+  const { signal } = new AbortController()
+
+  await expect(login("bad", "secret", signal).catch(authInvalidFields)).resolves.toEqual(["email"])
+  await expect(login("bad", "secret", signal).catch(authInvalidFields)).resolves.toEqual([])
+  await expect(login("bad", "secret", signal).catch(authInvalidFields)).resolves.toEqual([])
 })
 
 it("注册请求按契约发送并保留公开错误码和八位验证码", async () => {

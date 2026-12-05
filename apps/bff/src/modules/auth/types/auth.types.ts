@@ -1,5 +1,22 @@
 import type { AuthUser } from "@workspace/types"
 
+/** 登录与注册共用的凭据形状；入参 schema 用 `satisfies z.ZodType<T>` 锁定。 */
+export interface Credentials {
+  email: string
+  password: string
+}
+
+export type LoginBody = Credentials
+
+export interface SignupEmailBody {
+  email: string
+}
+
+export interface VerifySignupCodeBody {
+  email: string
+  code: string
+}
+
 /**
  * BFF 内部的 Supabase 会话：token 字段只存在于服务端进程，不进 `@workspace/types`。
  * 前端可见的公开形状是那里的 `AuthUser` / `AuthSession`。

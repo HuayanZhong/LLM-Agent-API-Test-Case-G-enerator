@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { SessionStore, SESSION_IDLE_TTL_MS } from "../infrastructure/session-store.ts"
-import type { CreateSessionInput } from "../../../types/auth.types.ts"
+import { SessionStore, SESSION_IDLE_TTL_MS } from "../providers/session.store.ts"
+import type { CreateSessionInput } from "../types/auth.types.ts"
 
 const START = 1_700_000_000_000
 

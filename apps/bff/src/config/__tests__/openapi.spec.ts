@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs"
 import { Test } from "@nestjs/testing"
-import { SwaggerModule } from "@nestjs/swagger"
 import { describe, expect, it } from "vitest"
 import { AppModule } from "../../app.module.ts"
 import { BFF_CONFIG, type BffEnv } from "../config.ts"
-import { openApiConfig } from "../openapi.ts"
+import { createOpenApiDocument } from "../openapi.ts"
 
 const TEST_CONFIG: BffEnv = {
   BFF_PORT: 4000,
@@ -44,7 +43,7 @@ describe("OpenAPI document", () => {
 
     const app = moduleRef.createNestApplication()
     await app.init()
-    const document = SwaggerModule.createDocument(app, openApiConfig) as unknown as DocumentLike
+    const document = createOpenApiDocument(app) as unknown as DocumentLike
     await app.close()
 
     const pkg = JSON.parse(
@@ -90,8 +89,15 @@ describe("OpenAPI document", () => {
       expect(
         operation?.responses?.["403"]?.content?.["application/json"]?.schema?.properties,
       ).toHaveProperty("code")
+      expect(
+        operation?.responses?.["400"]?.content?.["application/json"]?.schema?.properties,
+      ).toHaveProperty("fields")
+      expect(
+        operation?.responses?.["500"]?.content?.["application/json"]?.schema?.required,
+      ).toContain("requestId")
     }
     expect(signup?.responses?.["204"]).toBeDefined()
+    expect(signup?.responses?.["204"]?.content).toBeUndefined()
     expect(resend?.responses?.["204"]).toBeDefined()
     const verificationRequest = verify?.requestBody?.content?.["application/json"]?.schema
     expect(verificationRequest?.required).toEqual(["email", "code"])

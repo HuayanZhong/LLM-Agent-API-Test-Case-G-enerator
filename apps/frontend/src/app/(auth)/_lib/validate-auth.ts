@@ -2,7 +2,7 @@ import { MIN_PASSWORD_LENGTH, VERIFICATION_CODE_LENGTH } from "./auth-constants"
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type AuthField = "email" | "password" | "code"
+export type AuthField = "email" | "password" | "code"
 
 /**
  * 校验只产出错误键：文案在展示层按当前语言解析，英文与中文共享同一组语义。
@@ -13,10 +13,26 @@ export type AuthErrorKey =
   | "emailInvalid"
   | "passwordRequired"
   | "passwordMin"
+  | "passwordInvalid"
   | "codeRequired"
   | "codeFormat"
 
 export type AuthErrors = Partial<Record<AuthField, AuthErrorKey>>
+
+const serverValidationKeys = {
+  email: "emailInvalid",
+  password: "passwordInvalid",
+  code: "codeFormat",
+} satisfies Record<AuthField, AuthErrorKey>
+
+/** 把 BFF 返回的字段路径映射为前端文案键；路径来自当前请求体，无需再传白名单。 */
+export function serverAuthErrors(paths: string[]): AuthErrors | undefined {
+  const errors: AuthErrors = {}
+  for (const field of Object.keys(serverValidationKeys) as AuthField[]) {
+    if (paths.includes(field)) errors[field] = serverValidationKeys[field]
+  }
+  return Object.keys(errors).length ? errors : undefined
+}
 
 interface LoginInput {
   email: string

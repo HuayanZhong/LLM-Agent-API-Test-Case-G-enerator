@@ -23,6 +23,7 @@
       "emailInvalid": "Enter a valid email address",
       "passwordRequired": "Password is required",
       "passwordMin": "Password must be at least {min} characters",
+      "passwordInvalid": "Enter a valid password",
       "codeRequired": "Verification code is required",
       "codeFormat": "Enter the {length}-digit verification code"
     },

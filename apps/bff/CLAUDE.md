@@ -25,19 +25,19 @@ pnpm --filter bff start:prod
 
 ## 目录与入口
 
-- 启动：`src/main.ts`（注册全局 `StandardSchemaValidationPipe`、`enableCors`、Swagger 文档 `GET /docs` 与 `GET /docs-json`）；根模块：`src/app.module.ts`；健康检查与认证路由见 [README.md](README.md)；`src/scripts/export-openapi.ts` 生成包根目录的 `openapi.json`。
+- 启动：`src/main.ts` 创建容器并监听，`src/bootstrap.ts` 装配请求上下文、全局校验、CORS 和 Swagger。HTTP 测试必须调用同一装配入口。`src/app.module.ts` 注册全局守卫、异常过滤器和响应序列化。契约与路由见 [README.md](README.md)。
 - 环境变量：`src/config/config.ts` 定义 `bffEnvSchema`、`loadConfig()` 与 `BFF_CONFIG` token，测试在 `src/config/__tests__/config.spec.ts`；`src/config/config.module.ts` 以 `@Global()` 提供配置，端口经 `BFF_CONFIG` 取得。
 - CORS：`src/config/cors.ts` 只放行 `http://localhost:3000` 与 `app://bundle`，认证请求头是 `content-type` 与 `x-session-id`；不启用凭据模式。
-- Swagger：`src/config/openapi.ts` 定义文档配置与 `session-id` security scheme；`main.ts` 挂 `/docs`（UI）与 `/docs-json`（OpenAPI 3.0）。请求体 schema 来自 `@Body({ schema })`，响应 schema 来自 `@ApiOkResponse({ standardSchema })`；**不要**再加 `@ApiBody`，它会覆盖反射出的标准 schema。`auth-session.schema.ts` / `health.schema.ts` 用 `z.ZodType<共享类型>` 锁住输出，共享类型改字段时编译失败。`openapi.spec.ts` 断言路径、请求体、响应与 security scheme。
+- Swagger：`src/config/openapi.ts` 提供运行时与快照共用的文档生成函数。请求体通过 `@Body({ schema })` 声明，避免额外的 `@ApiBody` 覆盖反射结果。成功 JSON 用 `src/common/decorators/api-json-response.decorator.ts` 的 `@ApiJsonResponse(description, schema)` 同时声明运行时序列化与 OpenAPI 契约。公开错误契约在 `src/common/exceptions/public-http-error.exception.ts`。`openapi.spec.ts` 断言路径、请求体、响应与 security scheme。
 - `GET /health` 的返回形状来自 `@workspace/types` 的 `HealthResponse`，只做 `import type` 标注；入参校验 schema 与装饰器留在本包。
 - 测试：`src/**/*.spec.ts`，放在所属模块的 `__tests__/`。认证 HTTP 测试启动本地 Nest 实例，以替身模拟 Supabase 服务。
-- 功能模块统一放 `src/modules/<module>/`（`modules/health/`、`modules/auth/` 即此形态），并在 `AppModule` 的 `imports` 注册；`AppModule` 只做装配，不直接挂 controller。
-- 前端可见的公开形状（`AuthUser`、`AuthSession`）放 `@workspace/types`；带 Supabase token 的 `AuthTokens` / `StoredSession` / `RequestSession` 留在 `src/types/auth.types.ts`，不进共享包。模块目录内不散落 `interface`。
-- 认证：`src/modules/auth/infrastructure/supabase-client.ts` 提供客户端工厂，`auth.service.ts` 每次调用上游时创建独立实例；`infrastructure/session-store.ts` 持有内存会话，`auth.controller.ts` 协调会话创建和续期；`schemas/login.schema.ts` 复用邮箱和密码基座，注册请求按 `pick` / `extend` 派生；`auth-error.mapper.ts` 映射 HTTP 状态和公开错误码，`guards/session.guard.ts` 校验 `x-session-id` 并提供 `@Session()`。
+- 功能模块统一放 `src/modules/<module>/`，内部按 `controllers/`、`services/`、`dtos/`、`guards/`、`mappers/`、`providers/`、`types/`、`__tests__/` 分（`modules/health/`、`modules/auth/` 即此形态），并在 `AppModule` 的 `imports` 注册；`AppModule` 只做装配，不直接挂 controller。
+- 前端可见的公开形状（`AuthUser`、`AuthSession`、`FieldError`、`HttpErrorBody`）放 `@workspace/types`；带 Supabase token 的 `AuthTokens` / `StoredSession` / `RequestSession` 留在 `modules/auth/types/auth.types.ts`，不进共享包。BFF 内部跨模块类型预留 `src/common/types/`；模块内部类型放自己的 `types/`。
+- 认证：`services/auth.service.ts` 只调用 Supabase，`services/session.service.ts` 负责会话建立、续期与退出编排，`providers/session.store.ts` 持有内存会话。会话守卫在 `AppModule` 通过 `APP_GUARD` 全局注册。公开路由通过 `@PublicRoute()` 声明，受保护路由可以用 `@Session()` 读取会话。上游错误经 `mappers/auth-error.mapper.ts` 映射为公开错误，内部异常交给全局过滤器。
 
 ## 本包约束
 
-- ESM：`"type": "module"`，相对 import 写 `.ts` 后缀（`./app.module.ts`），不要写 `.js` 或省略扩展名。`tsconfig.json` 开了 `allowImportingTsExtensions` 与 `rewriteRelativeImportExtensions`，`nest build` 输出时统一改写成 `.js`；源码写 `.js` 反而会让 tsc 找不到源文件。
+- ESM：`"type": "module"`。BFF 源码的相对 import 统一写 `.ts` 后缀（`./app.module.ts`）。`tsconfig.json` 开启 `allowImportingTsExtensions` 与 `rewriteRelativeImportExtensions`，编译产物使用 `.js`。Nest 官方 ESM 模板在源码中使用 `.js` 后缀，TypeScript 的 NodeNext 解析可以将其关联到 `.ts` 源文件。
 - `tsconfig.json` 使用 `module: nodenext`、`types: ["node"]`；不要把 `vitest/globals` 加回来，`nest build` 会因缺类型失败。
 - 测试配置继承 `@workspace/vitest-config/base`；`include` 只认 `src/**/*.spec.ts`。
 - 覆盖率只卡行覆盖率 95%（`coverage.thresholds.lines`）；`src/main.ts` 已在 `coverage.exclude` 中排除。
@@ -47,11 +47,12 @@ pnpm --filter bff start:prod
 - Supabase 依赖只有 `@supabase/supabase-js`（Auth 用）；不装 `@supabase/ssr`，认证不走 cookie。
 - `@workspace/config` 是运行时依赖，放在 `dependencies`；环境变量统一经 `ConfigModule` 提供的 `BFF_CONFIG` 读取，`loadConfig()` 只在 `config.module.ts` 调用一次，不要在 `main.ts` 或业务代码里直接读 `process.env`。非法配置会在启动阶段抛 `EnvError` 并中止，这是预期行为。
 - 跨应用共享类型只从 `@workspace/types` 用 `import type` 引用；controller 入参的 Zod schema、`StandardSchemaValidationPipe` 绑定与装饰器类一律留在本包，不进共享包。
+- DTO 类型显式定义在模块 `types/` 或 `@workspace/types`，schema 用 `satisfies z.ZodType<T>` 锁定；不要用 `z.infer` 反推类型。
 - 应用之间通过网络契约集成，应用源码不跨包 import。当前认证链路不调用 backend。
 - 认证入参校验走 `@Body({ schema })` + 全局 `StandardSchemaValidationPipe`；两者缺一不可，只有 schema 不会触发校验，只有全局 pipe 没有 schema 也不会校验。不要引入 `class-validator` / `class-transformer`。
-- 会话凭证是 `x-session-id` 请求头里的不透明 id，常量在 `src/config/http.ts`。`GET /auth/session` 在剩余 60 秒内到期时用 refresh token 续期。同一会话只发出一次并发续期请求，写回须匹配用户身份且会话仍存在，失败则返回 401。`POST /auth/logout` 幂等，先删除本地会话，再以上游 `scope=local` 吊销当前会话。
+- 会话凭证是 `x-session-id` 请求头里的不透明 id，常量在 `src/config/headers.ts`。`GET /auth/session` 在剩余 60 秒内到期时用 refresh token 续期，续期逻辑在 `services/session.service.ts`。同一会话只发出一次并发续期请求，写回须匹配用户身份且会话仍存在，失败则返回 401。`POST /auth/logout` 幂等，先删除本地会话，再以上游 `scope=local` 吊销当前会话。
 - 注册接口位于 `/auth/register`、`/auth/register/resend` 和 `/auth/register/verify`。发码与重发返回 204，验证成功返回 200 和新建的 BFF 会话。Supabase 的 Confirm sign up 模板输出 `{{ .Token }}`。
-- `openapi.json` 是生成物且提交进仓库：它由 `src/scripts/export-openapi.ts` 生成，是 Apifox 等工具的 Git 导入源。改动 controller、`schemas/*.schema.ts` 或响应注解后，必须执行 `pnpm --filter bff openapi:export` 并提交新文件；脚本只装配容器，不监听端口、不访问 Supabase，缺 env 时用占位值。
+- `openapi.json` 是生成物且提交进仓库：它由 `src/scripts/export-openapi.ts` 生成，是 Apifox 等工具的 Git 导入源。改动 controller、`dtos/*.schema.ts` 或响应注解后，必须执行 `pnpm --filter bff openapi:export` 并提交新文件；脚本只装配容器，不监听端口、不访问 Supabase，缺 env 时用占位值。
 - Lint / format 用根 `.oxlintrc.json` / `.oxfmtrc.json`，本包只提供 `lint` / `format` 脚本；Nest 源文件已统一为双引号、无分号。
 
 ## 改动前读什么

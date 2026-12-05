@@ -16,7 +16,7 @@
 ## 目录与入口
 
 - `src/index.ts`：分层汇总，只 `export type *`，不放具体定义。
-- `src/api/`：跨进程 HTTP / SSE 的只读形状（当前 `HealthResponse`、`AuthUser`、`AuthSession`）；`src/api/index.ts` 层内收口。
+- `src/api/`：跨进程 HTTP / SSE 的只读形状（当前 `HealthResponse`、`AuthUser`、`AuthSession`、`FieldError`、`HttpErrorBody`）；`src/api/index.ts` 层内收口。
 - `src/bridge/`：preload 暴露给渲染进程的契约（当前 `DesktopPlatform`、`TitleBarTheme`、`DesktopBridge`）；`src/bridge/index.ts` 层内收口。
 - `package.json` 的 `exports` 指向 `./src/index.ts`，消费方靠 `import type` 在编译期取用。
 

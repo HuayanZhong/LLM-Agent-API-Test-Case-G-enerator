@@ -2,12 +2,13 @@ import { Test } from "@nestjs/testing"
 import { describe, expect, it } from "vitest"
 import { BFF_CONFIG, type BffEnv } from "../../../config/config.ts"
 import { AuthModule } from "../auth.module.ts"
-import { AuthService } from "../auth.service.ts"
-import { SessionStore } from "../infrastructure/session-store.ts"
+import { AuthService } from "../services/auth.service.ts"
+import { SessionService } from "../services/session.service.ts"
+import { SessionStore } from "../providers/session.store.ts"
 import {
   SUPABASE_CLIENT_FACTORY,
   type SupabaseClientFactory,
-} from "../infrastructure/supabase-client.ts"
+} from "../providers/supabase-client.factory.ts"
 
 const TEST_CONFIG: BffEnv = {
   BFF_PORT: 4000,
@@ -27,6 +28,7 @@ describe("AuthModule", () => {
       .compile()
 
     expect(moduleRef.get(AuthService)).toBeInstanceOf(AuthService)
+    expect(moduleRef.get(SessionService)).toBeInstanceOf(SessionService)
     expect(moduleRef.get(SessionStore)).toBeInstanceOf(SessionStore)
     expect(moduleRef.get(SessionStore).size).toBe(0)
     const createClient = moduleRef.get<SupabaseClientFactory>(SUPABASE_CLIENT_FACTORY)

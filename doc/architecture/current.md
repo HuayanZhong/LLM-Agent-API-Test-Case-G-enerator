@@ -44,6 +44,8 @@ flowchart LR
 
 BFF 的开发浏览器来源为 `http://localhost:3000`，打包渲染来源为 `app://bundle`。来源白名单从 [CORS 配置](../../apps/bff/src/config/cors.ts) 读取。
 
+认证以外的应用路由默认要求有效会话，健康检查等公开入口由路由显式声明。排查请求时，用响应的 `X-Request-Id` 查 BFF 访问日志。错误体中的 `code` 和 `fields` 供界面选择双语提示，响应契约见 [BFF 包说明](../../apps/bff/README.md)。
+
 ## 验收入口
 
-[认证 HTTP 测试](../../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)使用真实本地 HTTP 路由和模拟的 Supabase 响应，覆盖验证码验证、查询和退出。新邮箱实际投递及打包版 Electron 实际认证的验收记录见[两个活跃变更](../../openspec/README.md#当前认证变更)。
+[认证 HTTP 测试](../../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)复用生产 HTTP 装配，以模拟的 Supabase 响应覆盖登录、发码、验证、查询和退出。新邮箱实际投递及打包版 Electron 实际认证的验收记录见[当前认证变更](../../openspec/README.md#当前认证变更)。

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { UnauthorizedException } from "@nestjs/common"
 import type { ExecutionContext } from "@nestjs/common"
+import { Reflector } from "@nestjs/core"
 import { resolveRequestSession, SessionGuard } from "../guards/session.guard.ts"
-import { SessionStore, SESSION_IDLE_TTL_MS } from "../infrastructure/session-store.ts"
-import { SESSION_HEADER } from "../../../config/http.ts"
-import type { CreateSessionInput } from "../../../types/auth.types.ts"
+import { SessionStore, SESSION_IDLE_TTL_MS } from "../providers/session.store.ts"
+import { SESSION_HEADER } from "../../../config/headers.ts"
+import { PublicHttpError } from "../../../common/exceptions/public-http-error.exception.ts"
+import type { CreateSessionInput } from "../types/auth.types.ts"
 
 const START = 1_700_000_000_000
 
@@ -22,6 +23,8 @@ interface FakeRequest {
 
 function createContext(request: FakeRequest): ExecutionContext {
   return {
+    getHandler: () => createContext,
+    getClass: () => SessionGuard,
     switchToHttp: () => ({ getRequest: () => request }),
   } as unknown as ExecutionContext
 }
@@ -29,15 +32,15 @@ function createContext(request: FakeRequest): ExecutionContext {
 function setup() {
   const clock = { now: START }
   const sessions = new SessionStore(() => clock.now)
-  return { clock, sessions, guard: new SessionGuard(sessions) }
+  return { clock, sessions, guard: new SessionGuard(sessions, new Reflector()) }
 }
 
 /** 捕获同步抛出的错误，避免在测试里用 try/catch + 条件式 expect。 */
-function captureError(action: () => unknown): UnauthorizedException {
+function captureError(action: () => unknown): PublicHttpError {
   try {
     action()
   } catch (error) {
-    return error as UnauthorizedException
+    return error as PublicHttpError
   }
   throw new Error("Expected action to throw")
 }
@@ -46,7 +49,7 @@ describe("SessionGuard", () => {
   it("缺头时拒绝并统一文案", () => {
     const error = captureError(() => setup().guard.canActivate(createContext({ headers: {} })))
 
-    expect(error).toBeInstanceOf(UnauthorizedException)
+    expect(error.body).toMatchObject({ statusCode: 401, code: "session_invalid" })
     expect(error.message).toBe("会话已失效")
   })
 
@@ -55,7 +58,7 @@ describe("SessionGuard", () => {
       setup().guard.canActivate(createContext({ headers: { [SESSION_HEADER]: "missing" } })),
     )
 
-    expect(error).toBeInstanceOf(UnauthorizedException)
+    expect(error.body).toMatchObject({ statusCode: 401, code: "session_invalid" })
     expect(error.message).toBe("会话已失效")
   })
 
@@ -68,7 +71,7 @@ describe("SessionGuard", () => {
 
     const error = captureError(() => guard.canActivate(createContext(request)))
 
-    expect(error).toBeInstanceOf(UnauthorizedException)
+    expect(error.body).toMatchObject({ statusCode: 401, code: "session_invalid" })
     expect(error.message).toBe("会话已失效")
   })
 
@@ -105,7 +108,7 @@ describe("resolveRequestSession", () => {
   it("guard 未挂载时拒绝", () => {
     const error = captureError(() => resolveRequestSession(createContext({ headers: {} })))
 
-    expect(error).toBeInstanceOf(UnauthorizedException)
+    expect(error.body).toMatchObject({ statusCode: 401, code: "session_invalid" })
     expect(error.message).toBe("会话已失效")
   })
 })

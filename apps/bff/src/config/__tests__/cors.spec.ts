@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { SESSION_HEADER } from "../http.ts"
+import { SESSION_HEADER } from "../headers.ts"
 import { ALLOWED_ORIGINS, corsOptions } from "../cors.ts"
 
 describe("corsOptions", () => {

@@ -1,9 +1,8 @@
 import { writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { NestFactory } from "@nestjs/core"
-import { SwaggerModule } from "@nestjs/swagger"
 import { AppModule } from "../app.module.ts"
-import { openApiConfig } from "../config/openapi.ts"
+import { createOpenApiDocument } from "../config/openapi.ts"
 
 /**
  * 把 `/docs-json` 的同一份文档落盘为仓库文件，供 Apifox 等工具从 Git 导入。
@@ -17,7 +16,7 @@ const packageRoot = resolve(import.meta.dirname, "../..")
 const app = await NestFactory.create(AppModule, { logger: false })
 
 try {
-  const document = SwaggerModule.createDocument(app, openApiConfig)
+  const document = createOpenApiDocument(app)
   const output = resolve(packageRoot, "openapi.json")
   await writeFile(output, `${JSON.stringify(document, null, 2)}\n`, "utf8")
   console.log(`OpenAPI 已写入 ${output}`)

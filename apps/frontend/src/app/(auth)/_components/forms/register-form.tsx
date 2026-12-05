@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
 
 import {
+  authInvalidFields,
   authStatus,
   requestSignupCode,
   resendSignupCode,
@@ -20,11 +21,12 @@ import { saveSessionId } from "@/features/auth/session-storage"
 
 import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../../_lib/auth-constants"
 import {
+  serverAuthErrors,
   validateLogin,
   validateSignupVerification,
-  type AuthErrors,
 } from "../../_lib/validate-auth"
 import { useAuthErrorMessage } from "../../_hooks/use-auth-error-message"
+import { useAuthFieldErrors } from "../../_hooks/use-auth-field-errors"
 import { CodeField } from "../fields/code-field"
 import { EmailField } from "../fields/email-field"
 import { PasswordField } from "../fields/password-field"
@@ -42,13 +44,15 @@ function RegisterForm() {
   const [codeSent, setCodeSent] = React.useState(false)
   const [resendAt, setResendAt] = React.useState(0)
   const [resendIn, setResendIn] = React.useState(0)
-  const [errors, setErrors] = React.useState<AuthErrors>({})
+  const {
+    errors,
+    setErrors,
+    present,
+    refs: { email: emailRef, password: passwordRef, code: codeRef },
+  } = useAuthFieldErrors({ title: t("errorSummary"), description: t("errorDescription") })
   const [validationMode, setValidationMode] = React.useState<"send" | "verify" | null>(null)
   const [status, setStatus] = React.useState<SubmitStatus>("idle")
 
-  const emailRef = React.useRef<HTMLInputElement>(null)
-  const codeRef = React.useRef<HTMLInputElement>(null)
-  const passwordRef = React.useRef<HTMLInputElement>(null)
   const pending = React.useRef<AbortController | null>(null)
 
   // 以实际截止时间为准，后台窗口暂停计时器后不会额外等待。
@@ -101,15 +105,14 @@ function RegisterForm() {
 
     const credentials = validateLogin({ email, password })
     if (credentials.email || credentials.password) {
-      setErrors(credentials)
       setValidationMode("send")
-      if (credentials.email) {
-        emailRef.current?.focus()
-        toast.error(t("invalidEmailToast"), { description: errorMessage(credentials.email) })
-      } else {
-        passwordRef.current?.focus()
-        toast.error(t("errorSummary"), { description: errorMessage(credentials.password) })
-      }
+      // 邮箱错误优先展示专用提示；密码错误沿用表单汇总文案。
+      present(
+        credentials,
+        credentials.email
+          ? { title: t("invalidEmailToast"), description: errorMessage(credentials.email) }
+          : { title: t("errorSummary"), description: errorMessage(credentials.password) },
+      )
       return
     }
 
@@ -136,6 +139,12 @@ function RegisterForm() {
       })
     } catch (error) {
       if (request.signal.aborted) return
+      const fieldErrors = serverAuthErrors(authInvalidFields(error))
+      if (fieldErrors) {
+        setValidationMode("send")
+        present(fieldErrors)
+        return
+      }
       const state = authStatus(error)
       // 只使用 BFF 公开的错误码，账号存在性仍由统一受理提示处理。
       switch (signupErrorCode(error)) {
@@ -170,21 +179,13 @@ function RegisterForm() {
 
     // 邮件可能在刷新前已寄出，验证只依赖邮件中的验证码和对应邮箱。
     const nextErrors = validateSignupVerification({ email, code })
-    setErrors(nextErrors)
     setValidationMode("verify")
 
     if (nextErrors.email || nextErrors.code) {
-      if (nextErrors.email) {
-        emailRef.current?.focus()
-      } else {
-        codeRef.current?.focus()
-      }
-
-      toast.error(t("errorSummary"), {
-        description: t("errorDescription"),
-      })
+      present(nextErrors)
       return
     }
+    setErrors(nextErrors)
 
     const request = new AbortController()
     pending.current = request
@@ -200,6 +201,11 @@ function RegisterForm() {
       toast.success(t("success"))
     } catch (error) {
       if (request.signal.aborted) return
+      const fieldErrors = serverAuthErrors(authInvalidFields(error))
+      if (fieldErrors) {
+        present(fieldErrors)
+        return
+      }
       const state = authStatus(error)
       toast.error(t(state === 400 ? "invalidCode" : state === 429 ? "rateLimited" : "unavailable"))
       codeRef.current?.focus()

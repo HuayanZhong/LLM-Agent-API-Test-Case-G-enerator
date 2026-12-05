@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
   verifySignupCode: vi.fn<() => Promise<AuthSession>>(),
   signupErrorCode: vi.fn<(error: unknown) => string | undefined>(),
   authStatus: vi.fn<(error: unknown) => number | undefined>(),
+  authInvalidFields: (error: { fields?: string[] }) => error.fields ?? [],
   replace: vi.fn<(path: string) => void>(),
 }))
 vi.mock("@/features/auth/auth-api", () => api)
@@ -55,6 +56,22 @@ beforeEach(() => {
   toast.success.mockClear()
   window.localStorage.clear()
   vi.useFakeTimers()
+})
+
+it("按当前语言展示 BFF 发码字段错误并恢复发送按钮", async () => {
+  api.requestSignupCode.mockRejectedValueOnce({ fields: ["email"] })
+  renderWithIntl(<RegisterForm />, { locale: "en-US" })
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "tester@example.com" } })
+  fireEvent.change(screen.getByLabelText("Set password"), { target: { value: "password123" } })
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }))
+  })
+
+  expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true")
+  expect(screen.getByLabelText("Verification code")).toHaveAttribute("aria-invalid", "false")
+  expect(screen.getByText("Enter a valid email address")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Send code" })).toBeEnabled()
 })
 
 afterEach(() => {

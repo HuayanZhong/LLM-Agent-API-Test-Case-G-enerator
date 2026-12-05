@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
 import { describe, expect, it, vi } from "vitest"
-import { createSupabaseClient } from "../infrastructure/supabase-client.ts"
+import { createSupabaseClient } from "../providers/supabase-client.factory.ts"
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: vi.fn<() => { auth: object }>(() => ({ auth: {} })),

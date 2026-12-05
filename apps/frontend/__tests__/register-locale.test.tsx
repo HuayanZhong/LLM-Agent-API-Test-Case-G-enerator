@@ -22,6 +22,11 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/features/auth/auth-api", () => ({
   requestSignupCode: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+  resendSignupCode: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+  verifySignupCode: vi.fn<() => Promise<never>>(),
+  authInvalidFields: () => [],
+  authStatus: () => undefined,
+  signupErrorCode: () => undefined,
 }))
 
 beforeEach(() => {

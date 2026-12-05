@@ -4,3 +4,6 @@
  * 避免 config（基础设施）反向依赖 modules/auth。
  */
 export const SESSION_HEADER = "x-session-id"
+
+/** BFF 生成的请求追踪标识，同时用于响应、日志与 CORS 暴露。 */
+export const REQUEST_ID_HEADER = "x-request-id"

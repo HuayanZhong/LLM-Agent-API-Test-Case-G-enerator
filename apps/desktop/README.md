@@ -99,7 +99,7 @@ node --input-type=module -e "import { getCurrentFuseWire, FuseV1Options } from '
 - `EmbeddedAsarIntegrityValidation` 暂不启用：需要额外的 ASAR 完整性元数据与签名链路，当前 ZIP 未做代码签名；留到安全加固变更。
 - 开发态通过 `F12` / `Ctrl+Shift+I` 切换 DevTools；生产态不注册快捷键，也不调用 `openDevTools`。
 - 渲染隔离实测（打包 exe + `--remote-debugging-port=9222`，CDP `Runtime.evaluate`）：`location.origin = app://bundle`；`window.desktop` 只有 `platform` / `versions` / `setTitleBarTheme`；`typeof require = undefined`、`typeof process = undefined`。
-- 静态烟雾验证包含 ZIP 解压、启动、访问首页及 404。打包版的真实账号登录、刷新与退出记在[认证验收清单](../../openspec/changes/connect-frontend-auth/tasks.md)。
+- 静态烟雾验证包含 ZIP 解压、启动、访问首页及 404。打包版的真实账号登录、刷新与退出记在[认证验收清单](../../openspec/changes/archive/2026-12-05-connect-frontend-auth/tasks.md)。
 
 ## 依赖与边界
 

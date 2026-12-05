@@ -1,6 +1,6 @@
 import { Injectable, Optional } from "@nestjs/common"
 import { randomBytes } from "node:crypto"
-import type { AuthTokens, CreateSessionInput, StoredSession } from "../../../types/auth.types.ts"
+import type { AuthTokens, CreateSessionInput, StoredSession } from "../types/auth.types.ts"
 
 /** 空闲超时：超过该时长未访问的会话直接淘汰，避免内存里堆积废弃会话。 */
 export const SESSION_IDLE_TTL_MS = 24 * 60 * 60 * 1000

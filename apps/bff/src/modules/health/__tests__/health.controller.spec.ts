@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { describe, expect, it } from "vitest"
 import { AppModule } from "../../../app.module.ts"
 import { BFF_CONFIG, type BffEnv } from "../../../config/config.ts"
-import { HealthController } from "../health.controller.ts"
+import { HealthController } from "../controllers/health.controller.ts"
 
 const TEST_CONFIG: BffEnv = {
   BFF_PORT: 4000,

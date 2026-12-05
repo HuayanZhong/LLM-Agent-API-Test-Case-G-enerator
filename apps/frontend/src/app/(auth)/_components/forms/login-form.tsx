@@ -11,12 +11,13 @@ import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Label } from "@workspace/ui/components/label"
 
-import { authStatus, login } from "@/features/auth/auth-api"
+import { authInvalidFields, authStatus, login } from "@/features/auth/auth-api"
 import { saveSessionId } from "@/features/auth/session-storage"
 
 import { useAuthErrorMessage } from "../../_hooks/use-auth-error-message"
+import { useAuthFieldErrors } from "../../_hooks/use-auth-field-errors"
 import { useRememberedEmail } from "../../_hooks/use-remembered-email"
-import { validateLogin, type AuthErrors } from "../../_lib/validate-auth"
+import { serverAuthErrors, validateLogin } from "../../_lib/validate-auth"
 import { EmailField } from "../fields/email-field"
 import { PasswordField } from "../fields/password-field"
 
@@ -32,13 +33,16 @@ function LoginForm() {
   const errorMessage = useAuthErrorMessage()
   // 密码只存在组件内存；邮箱与“记住邮箱”由 useRememberedEmail 管理。
   const [password, setPassword] = React.useState("")
-  const [errors, setErrors] = React.useState<AuthErrors>({})
   const [submitted, setSubmitted] = React.useState(false)
   const [submitting, setSubmitting] = React.useState(false)
+  const {
+    errors,
+    setErrors,
+    present,
+    refs: { email: emailRef, password: passwordRef },
+  } = useAuthFieldErrors({ title: t("errorSummary"), description: t("errorDescription") })
 
   // refs 用于校验失败后把焦点移到第一个错误字段。
-  const emailRef = React.useRef<HTMLInputElement>(null)
-  const passwordRef = React.useRef<HTMLInputElement>(null)
   const pending = React.useRef<AbortController | null>(null)
 
   const {
@@ -80,23 +84,13 @@ function LoginForm() {
     if (pending.current) return
 
     const nextErrors = validateLogin({ email, password })
-    setErrors(nextErrors)
     setSubmitted(true)
 
     if (nextErrors.email || nextErrors.password) {
-      // 把焦点送到第一个错误字段，键盘用户不用再手动找。
-      if (nextErrors.email) {
-        emailRef.current?.focus()
-      } else {
-        passwordRef.current?.focus()
-      }
-
-      // 表单级错误用 Toast 汇总；字段级错误仍留在输入框下方。
-      toast.error(t("errorSummary"), {
-        description: t("errorDescription"),
-      })
+      present(nextErrors)
       return
     }
+    setErrors(nextErrors)
 
     const request = new AbortController()
     pending.current = request
@@ -117,6 +111,11 @@ function LoginForm() {
       toast.success(t("signedIn"))
     } catch (error) {
       if (request.signal.aborted) return
+      const fieldErrors = serverAuthErrors(authInvalidFields(error))
+      if (fieldErrors) {
+        present(fieldErrors)
+        return
+      }
       const status = authStatus(error)
       // 只按公开状态码选择双语文案，避免将上游原始错误显示给用户。
       const message =

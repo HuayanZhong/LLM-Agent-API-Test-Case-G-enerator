@@ -1,5 +1,5 @@
 import { createBrowserRequestClient, HTTPError } from "@workspace/request"
-import type { AuthSession } from "@workspace/types"
+import type { AuthSession, HttpErrorBody } from "@workspace/types"
 
 function client() {
   // Next 在静态构建时内联公开地址。认证请求失败后由用户决定是否重试。
@@ -49,11 +49,29 @@ export function verifySignupCode(email: string, code: string, signal: AbortSigna
     .json<AuthSession>()
 }
 
-/** 读取 BFF 返回的公开错误代码，原始响应消息由界面按语言解释。 */
-export function signupErrorCode(error: unknown): string | undefined {
+function authErrorBody(
+  error: unknown,
+): Partial<Pick<HttpErrorBody, "code" | "fields">> | undefined {
   if (!(error instanceof HTTPError)) return
   const data: unknown = error.data
-  if (data && typeof data === "object" && "code" in data && typeof data.code === "string") {
-    return data.code
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    return data as Partial<Pick<HttpErrorBody, "code" | "fields">>
   }
+}
+
+/** 读取公开错误码。界面按错误码或状态选择本地化文案。 */
+export function signupErrorCode(error: unknown): string | undefined {
+  const code = authErrorBody(error)?.code
+  return typeof code === "string" ? code : undefined
+}
+
+/** 只识别当前契约的字段错误，旧版 BFF 的消息和未知字段代码交给表单回退。 */
+export function authInvalidFields(error: unknown): string[] {
+  const data = authErrorBody(error)
+  if (data?.code !== "validation_failed" || !Array.isArray(data.fields)) return []
+  return (data.fields as unknown[]).flatMap((issue) => {
+    if (!issue || typeof issue !== "object") return []
+    const { path, code } = issue as { path?: unknown; code?: unknown }
+    return typeof path === "string" && code === "invalid_value" ? [path] : []
+  })
 }

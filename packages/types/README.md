@@ -35,6 +35,7 @@ packages/types/
 │   ├── api/            # 跨进程 HTTP / SSE 的只读形状
 │   │   ├── index.ts    # 层内收口
 │   │   ├── auth.ts     # AuthUser、AuthSession
+│   │   ├── errors.ts   # FieldError、HttpErrorBody
 │   │   └── health.ts   # HealthResponse
 │   └── bridge/         # preload 与渲染进程之间的契约
 │       ├── index.ts    # 层内收口

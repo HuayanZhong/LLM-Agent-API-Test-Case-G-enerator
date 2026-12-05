@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js"
-import { toHttpException } from "../auth-error.mapper.ts"
+import { toHttpException } from "../mappers/auth-error.mapper.ts"
 
 const UPSTREAM_SECRET = "https://secret-project.supabase.co"
 

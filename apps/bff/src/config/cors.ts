@@ -1,5 +1,5 @@
 import type { CorsOptions } from "@nestjs/common/interfaces/external/cors-options.interface.js"
-import { SESSION_HEADER } from "./http.ts"
+import { REQUEST_ID_HEADER, SESSION_HEADER } from "./headers.ts"
 
 /**
  * 桌面端只有两个渲染来源：开发态前端 dev server 与打包态 app://。
@@ -15,6 +15,7 @@ export const corsOptions: CorsOptions = {
   origin: ALLOWED_ORIGINS,
   methods: ["GET", "POST"],
   allowedHeaders: ["content-type", SESSION_HEADER],
+  exposedHeaders: [REQUEST_ID_HEADER],
   // 会话走自定义头而不是 cookie，不需要凭据模式。
   credentials: false,
   maxAge: 600,

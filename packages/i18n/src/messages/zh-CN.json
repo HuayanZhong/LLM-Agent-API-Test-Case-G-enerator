@@ -23,6 +23,7 @@
       "emailInvalid": "请输入有效邮箱",
       "passwordRequired": "请输入密码",
       "passwordMin": "密码至少 {min} 位",
+      "passwordInvalid": "请输入有效密码",
       "codeRequired": "请输入验证码",
       "codeFormat": "请输入 {length} 位数字验证码"
     },

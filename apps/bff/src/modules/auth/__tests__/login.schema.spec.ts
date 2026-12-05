@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { loginBodySchema } from "../schemas/login.schema.ts"
+import { loginBodySchema } from "../dtos/login.schema.ts"
 
 describe("loginBodySchema", () => {
   it("合法输入解析为干净对象", () => {

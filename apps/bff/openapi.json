@@ -31,6 +31,61 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
           }
         },
         "summary": "健康检查",
@@ -117,9 +172,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -132,19 +188,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -157,9 +227,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -172,19 +243,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -197,9 +282,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -212,19 +298,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -237,9 +337,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -252,19 +353,88 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -277,9 +447,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -292,19 +463,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -317,9 +502,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -332,19 +518,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -396,9 +596,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -411,27 +612,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
-                    },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
-                      "type": "string",
-                      "example": "Unauthorized"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "weak_password",
-                        "email_address_invalid",
-                        "email_address_not_authorized",
-                        "signup_disabled"
                       ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -444,9 +651,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -459,19 +667,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -484,9 +706,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -499,27 +722,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
-                    },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
-                      "type": "string",
-                      "example": "Unauthorized"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "weak_password",
-                        "email_address_invalid",
-                        "email_address_not_authorized",
-                        "signup_disabled"
                       ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -532,9 +761,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -547,19 +777,88 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -572,9 +871,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -587,19 +887,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -612,9 +926,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -627,19 +942,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -685,9 +1014,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -700,27 +1030,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
-                    },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
-                      "type": "string",
-                      "example": "Unauthorized"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "weak_password",
-                        "email_address_invalid",
-                        "email_address_not_authorized",
-                        "signup_disabled"
                       ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -733,9 +1069,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -748,19 +1085,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -773,9 +1124,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -788,27 +1140,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
-                    },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
-                      "type": "string",
-                      "example": "Unauthorized"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "weak_password",
-                        "email_address_invalid",
-                        "email_address_not_authorized",
-                        "signup_disabled"
                       ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -821,9 +1179,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -836,19 +1195,88 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -861,9 +1289,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -876,19 +1305,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -901,9 +1344,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -916,19 +1360,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1015,9 +1473,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1030,27 +1489,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
-                    },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
-                      "type": "string",
-                      "example": "Unauthorized"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "weak_password",
-                        "email_address_invalid",
-                        "email_address_not_authorized",
-                        "signup_disabled"
                       ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1063,9 +1528,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1078,19 +1544,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1103,9 +1583,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1118,27 +1599,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
-                    },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
-                      "type": "string",
-                      "example": "Unauthorized"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "weak_password",
-                        "email_address_invalid",
-                        "email_address_not_authorized",
-                        "signup_disabled"
                       ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
-                  "additionalProperties": false
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1151,9 +1638,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1166,19 +1654,88 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1191,9 +1748,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1206,19 +1764,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1231,9 +1803,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1246,19 +1819,33 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1322,9 +1909,10 @@
                   "type": "object",
                   "properties": {
                     "statusCode": {
-                      "type": "number",
-                      "description": "HTTP 状态码",
-                      "example": 401
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
                     },
                     "message": {
                       "anyOf": [
@@ -1337,19 +1925,88 @@
                             "type": "string"
                           }
                         }
-                      ],
-                      "description": "错误信息；400 为字段消息数组，其余为单条中文短句",
-                      "example": "邮箱或密码错误"
+                      ]
                     },
-                    "error": {
-                      "description": "Nest 的错误类别，例如 Unauthorized",
+                    "requestId": {
                       "type": "string",
-                      "example": "Unauthorized"
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["statusCode", "message"],
+                  "required": ["statusCode", "code", "message", "requestId"],
                   "additionalProperties": false,
-                  "description": "Nest 默认错误响应体"
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
                 }
               }
             }
@@ -1382,6 +2039,61 @@
         "responses": {
           "204": {
             "description": "本地会话已删除（或本来就不存在）"
+          },
+          "500": {
+            "description": "服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "code"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "requestId"],
+                  "additionalProperties": false,
+                  "description": "BFF HTTP 公开错误"
+                }
+              }
+            }
           }
         },
         "summary": "登出当前会话",
@@ -1391,7 +2103,7 @@
   },
   "info": {
     "title": "BFF API",
-    "description": "渲染进程与 BFF 之间的认证与会话契约。Supabase token 只存在于 BFF 进程内，渲染进程持有不透明会话 id，并通过 `x-session-id` 请求头携带。",
+    "description": "渲染进程与 BFF 之间的认证与会话契约。Supabase token 只存在于 BFF 进程内，渲染进程持有不透明会话 id，并通过 `x-session-id` 请求头携带。BFF 在响应头 `X-Request-Id` 中返回请求追踪标识。",
     "version": "0.4.0",
     "contact": {}
   },

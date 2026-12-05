@@ -21,6 +21,7 @@ vi.mock("sonner", () => ({ toast }))
 vi.mock("@/features/auth/auth-api", () => ({
   login,
   authStatus: (error: { status?: number }) => error.status,
+  authInvalidFields: (error: { fields?: string[] }) => error.fields ?? [],
 }))
 
 function getForm() {
@@ -43,6 +44,20 @@ beforeEach(() => {
 })
 
 describe("LoginForm", () => {
+  it("把 BFF 的可识别字段错误显示在对应输入框并允许重试", async () => {
+    login.mockRejectedValueOnce({ status: 400, fields: ["password", "unknown"] })
+    renderWithIntl(<LoginForm />)
+    fill("tester@example.com", "password123")
+
+    fireEvent.submit(getForm())
+
+    expect(await screen.findByText("请输入有效密码")).toBeInTheDocument()
+    expect(screen.getByLabelText("密码")).toHaveFocus()
+    expect(screen.getByRole("button", { name: "登录" })).toBeEnabled()
+    fireEvent.submit(getForm())
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/workspace/"))
+  })
+
   it("渲染邮箱、密码、登录按钮与注册入口", () => {
     renderWithIntl(<LoginForm />)
 

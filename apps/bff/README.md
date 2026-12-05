@@ -39,6 +39,10 @@ pnpm --filter bff openapi:export  # 重新生成 apps/bff/openapi.json（供 Api
 
 CORS 只放行 `http://localhost:3000`（开发态渲染进程）与 `app://bundle`（打包态渲染进程），配置在 `src/config/cors.ts`；认证请求走自定义头，不使用 cookie 与凭据模式。
 
+BFF 路由默认要求有效会话。健康检查、登录、注册发码、重发、验证和幂等退出是公开路由。响应头 `X-Request-Id` 可用于关联访问日志，日志记录方法、状态和耗时。
+
+成功 JSON 按端点 schema 返回，注册发码、重发与退出返回空体 204。失败响应包含 `statusCode`、`code`、`message` 和 `requestId`，字段校验错误另带 `fields`，可供双语表单定位错误字段。具体契约见 [OpenAPI](openapi.json)。
+
 ### 认证联调
 
 - `/health` 连不上时，先检查终端的环境校验错误。BFF 启动需要 Supabase URL、publishable key 与内部 token，变量名见 [根环境示例](../../.env.example)。
@@ -51,46 +55,53 @@ CORS 只放行 `http://localhost:3000`（开发态渲染进程）与 `app://bund
 ```text
 apps/bff/
 +-- src/
-|   +-- main.ts                  # NestFactory；全局 Zod pipe + CORS + Swagger；从容器取 BFF_CONFIG 后监听
-|   +-- app.module.ts            # 根装配：ConfigModule + HealthModule + AuthModule
-|   +-- config/                  # 基础设施层
+|   +-- main.ts                  # 创建 Nest 应用、读取 BFF_CONFIG 和监听
+|   +-- bootstrap.ts             # 生产与 HTTP 测试共用 CORS、校验和 Swagger 装配
+|   +-- app.module.ts            # 挂载功能模块、全局守卫、异常过滤器和响应序列化
+|   +-- common/                  # 横切 HTTP 边界（不依赖 modules）
+|   |   +-- decorators/          # @PublicRoute、@ApiJsonResponse
+|   |   +-- exceptions/          # PublicHttpError 与公开错误契约
+|   |   +-- filters/             # 全局异常过滤器
+|   |   +-- middleware/          # 请求 ID 与访问日志
+|   +-- config/                  # 启动配置与常量
 |   |   +-- config.ts            # schema、loadConfig、BFF_CONFIG token
 |   |   +-- config.module.ts     # @Global()，提供 BFF_CONFIG
 |   |   +-- cors.ts              # 允许的 Origin 与 CORS 选项
-|   |   +-- http.ts              # x-session-id 常量（guard / controller / CORS / OpenAPI 共用）
+|   |   +-- headers.ts           # x-session-id / x-request-id 常量
 |   |   +-- openapi.ts           # Swagger 文档配置与 session-id security scheme
 |   |   +-- __tests__/           # config 单测
-|   +-- types/                   # 跨模块共享的领域类型
-|   |   +-- auth.types.ts        # AuthTokens、StoredSession、RequestSession
 |   +-- scripts/
 |   |   +-- export-openapi.ts    # 生成 openapi.json（openapi:export）
-|   +-- modules/                 # 功能模块
+|   +-- modules/                 # 功能模块：一个功能一个目录
 |       +-- health/
-|       |   +-- health.controller.ts  # GET /health
+|       |   +-- controllers/health.controller.ts  # GET /health
+|       |   +-- dtos/health.schema.ts             # 健康响应 schema
 |       |   +-- health.module.ts
-|       |   +-- schemas/
-|       |   |   +-- health.schema.ts  # 健康响应 schema（与 HealthResponse 同形）
-|       |   +-- __tests__/            # 模块单测
+|       |   +-- __tests__/
 |       +-- auth/
-|           +-- auth.controller.ts    # /auth/login、/auth/session、/auth/logout
-|           +-- auth-error.mapper.ts  # Supabase 错误 → HTTP 状态码
-|           +-- auth.module.ts        # 装配控制器、Supabase 客户端工厂、会话存储与认证服务
-|           +-- auth.service.ts       # 登录、注册、刷新、退出的上游认证操作
-|           +-- schemas/
-|           |   +-- credentials.schema.ts # 邮箱 + 密码基座（后续派生注册 / 验证码 schema）
-|           |   +-- login.schema.ts   # 登录请求体 = 凭据基座
-|           |   +-- auth-session.schema.ts # AuthSession 响应文档 schema
-|           |   +-- error-response.schema.ts # Nest 默认错误体 schema
-|           +-- guards/
-|           |   +-- session.guard.ts  # x-session-id 校验与 @Session() 注入
-|           +-- infrastructure/
-|           |   +-- session-store.ts  # 进程内会话表（含续期 update）
-|           |   +-- supabase-client.ts # 无状态 Supabase 客户端工厂
-|           +-- __tests__/            # 模块单测（spec 与源码分离）
+|           +-- auth.module.ts        # 装配控制器、服务与 provider
+|           +-- controllers/auth.controller.ts  # /auth/* HTTP 契约
+|           +-- services/
+|           |   +-- auth.service.ts    # Supabase 上游操作
+|           |   +-- session.service.ts # 会话建立、续期与退出编排
+|           +-- dtos/
+|           |   +-- credentials.schema.ts   # 邮箱 + 密码基座
+|           |   +-- login.schema.ts         # 登录请求体
+|           |   +-- registration.schema.ts  # 发码 / 验证码请求体
+|           |   +-- auth-session.schema.ts  # AuthSession 响应 schema
+|           +-- guards/session.guard.ts     # x-session-id 校验与 @Session()
+|           +-- mappers/auth-error.mapper.ts # Supabase 错误 → 公开错误
+|           +-- providers/
+|           |   +-- session.store.ts          # 进程内会话表
+|           |   +-- supabase-client.factory.ts # 无状态 Supabase 客户端工厂
+|           +-- types/auth.types.ts    # AuthTokens、StoredSession、RequestSession 与请求 DTO 类型
+|           +-- __tests__/             # 模块单测（spec 与源码分离）
 +-- nest-cli.json        # sourceRoot: src，deleteOutDir
 +-- tsconfig.json        # nodenext + types: ["node"]
 +-- openapi.json         # 生成的 OpenAPI 3.0 文档（Apifox 从 Git 导入用）
 ```
+
+`common/` 下的 `guards/`、`interceptors/`、`pipes/`、`types/`、`utils/` 与顶层 `clients/` 是预留位置，出现对应代码时再建，不创建空目录。
 
 `openapi.json` 是生成物但提交进仓库：它是 Apifox 等工具的导入源，需要与代码一起版本化。
 
@@ -98,10 +109,10 @@ apps/bff/
 
 - 依赖走 `pnpm-workspace.yaml` 的 `backend` catalog；`typescript`、`@types/node` 走 `tooling`。
 - 入参校验用 `zod` 与 NestJS 12 内置的 `StandardSchemaValidationPipe`，不装 `class-validator` / `class-transformer`。
-- API 文档用 `@nestjs/swagger@12`：它原生支持 Standard Schema，`@Body({ schema })` 与 `@ApiOkResponse({ standardSchema })` 会自动生成请求 / 响应 schema，不需要额外 DTO 类；UI 资源由包内 `swagger-ui-dist` 提供，不装 `swagger-ui-express`。
+- API 文档用 `@nestjs/swagger@12`：它原生支持 Standard Schema，`@Body({ schema })` 与 `@ApiOkResponse({ standardSchema })` 会自动生成请求 / 响应 schema，不需要额外 DTO 类；成功响应由 `src/common/decorators/api-json-response.decorator.ts` 的 `@ApiJsonResponse(description, schema)` 同时声明序列化与文档。UI 资源由包内 `swagger-ui-dist` 提供，不装 `swagger-ui-express`。
 - `@supabase/supabase-js` 只用于 Supabase Auth；不装 `@supabase/ssr`、不装 ORM、不连 Postgres。
-- 全仓库只有 `apps/backend` 连数据库；BFF 不带 MikroORM / pg，也不读写业务表。
-- 与 backend 之间用 HTTP 调用，不直接 import backend 的源码。
+- 业务表和未来的数据库接入归 `apps/backend`。当前两个进程都没有业务数据库接入。
+- 当前认证链路直接调用 Supabase Auth，backend 只提供健康检查。后续应用间通过网络契约集成，BFF 不导入 backend 源码。
 - `POST /auth/register`、`POST /auth/register/resend` 与 `POST /auth/register/verify` 负责注册发码、重发和验证。验证接口在成功时建立 BFF 会话，响应形状与登录一致。
 
 ## 相关文档
@@ -110,3 +121,4 @@ apps/bff/
 - 跨工具入口：[AGENTS.md](AGENTS.md)
 - 项目总览：[../../README.md](../../README.md)
 - 本地服务：[../backend/README.md](../backend/README.md)
+- 架构审查与后续开发：[BFF 架构审查与演进](../../doc/architecture/bff.md)

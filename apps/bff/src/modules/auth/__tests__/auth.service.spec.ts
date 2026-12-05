@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest"
 import type { BffEnv } from "../../../config/config.ts"
-import { AuthService } from "../auth.service.ts"
+import { AuthService } from "../services/auth.service.ts"
 
 const CONFIG: BffEnv = {
   BFF_PORT: 4000,

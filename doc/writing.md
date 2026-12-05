@@ -26,6 +26,6 @@
 - **ADR**一个编号文件只写一项决策。给出实际考虑过的方案、约束和所接受的代价。新决策替换旧决策时，在两处记录中互相链接。参考 [Backstage ADR 011 原稿](https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr011-plugin-package-structure.md)和 [MADR 模板](https://github.com/adr/madr/blob/develop/template/adr-template.md)。
 - **验收记录**写实际环境、操作、结果和证据链接。模拟上游的接口测试、真实邮件投递和打包版验证各自记录。验收未完成时保留待办。参考 [Kubernetes KEP 的测试与分级验收](https://github.com/kubernetes/enhancements/blob/master/keps/NNNN-kep-template/README.md#test-plan)。
 
-同一项行为可以有几条不同的证据。以邮箱验证码为例，HTTP 测试记录 BFF 对八位码的校验和建会话结果，真实收件验收记录 SMTP 投递和注册跳转。两者分别链接到[测试代码](../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)与[变更清单](../openspec/changes/connect-frontend-registration/tasks.md)。
+同一项行为可以有几条不同的证据。以邮箱验证码为例，HTTP 测试记录 BFF 对八位码的校验和建会话结果，真实收件验收记录 SMTP 投递和注册跳转。两者分别链接到[测试代码](../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)与[变更清单](../openspec/changes/archive/2026-12-05-connect-frontend-registration/tasks.md)。
 
 提交前从入口逐个点开新增链接，执行新写的命令，并检查「当前」「规划」「待验收」和对应证据是否一致。

@@ -2,8 +2,6 @@
 
 ## Purpose
 
-当前续期与退出的调整见[会话差量规格](../../changes/connect-frontend-auth/specs/bff-auth-api/spec.md)，注册端点见[注册差量规格](../../changes/connect-frontend-registration/specs/bff-signup-api/spec.md)。
-
 定义 BFF 对渲染进程暴露的认证 HTTP 契约：登录、会话查询与登出，确定不透明会话凭证的传递方式、有效期与刷新语义，并约束错误状态码、输入校验与跨源范围。
 
 ## Requirements
@@ -48,7 +46,7 @@ BFF SHALL 提供 `GET /auth/session`，从 `x-session-id` 请求头读取不透�
 
 ### Requirement: 登出端点
 
-BFF SHALL 提供 `POST /auth/logout`，删除请求头对应的本地会话。即使上游 Supabase 吊销失败，本地会话 MUST 仍被删除并返回 204；对不存在或已删除的 id 重复调用 MUST 同样返回 204（幂等）。
+BFF SHALL 提供 `POST /auth/logout`，删除请求头对应的本地会话。上游吊销 MUST 只作用于该会话。即使上游 Supabase 吊销失败，本地会话 MUST 仍被删除并返回 204；对不存在或已删除的 id 重复调用 MUST 同样返回 204（幂等）。
 
 #### Scenario: 正常登出
 
@@ -64,6 +62,11 @@ BFF SHALL 提供 `POST /auth/logout`，删除请求头对应的本地会话。�
 
 - **WHEN** Supabase 吊销请求返回错误状态或网络失败
 - **THEN** BFF 仍返回 204 并删除本地会话，不把上游失败暴露给渲染进程
+
+#### Scenario: 同一用户存在其他会话
+
+- **WHEN** 用户在一个窗口退出，且同账号还有其他会话
+- **THEN** 其余会话的上游凭证继续有效
 
 ### Requirement: 会话凭证与生命周期
 
@@ -81,7 +84,7 @@ BFF SHALL 提供 `POST /auth/logout`，删除请求头对应的本地会话。�
 
 ### Requirement: 会话续期
 
-当已存会话的 Supabase access token 将在 60 秒内到期时，`GET /auth/session` MUST 使用该会话的 refresh token 续期并更新会话中保存的 token 与到期时间；续期失败 MUST 删除该会话并返回 401。续期 MUST NOT 改变会话 id。
+当已存会话的 Supabase access token 将在 60 秒内到期时，`GET /auth/session` MUST 使用该会话的 refresh token 续期并更新会话中保存的 token 与到期时间；续期失败 MUST 删除该会话并返回 401。续期 MUST NOT 改变会话 id。并发续期 MUST 按会话隔离与合并，只有上游身份与当前会话用户一致且会话仍有效时才允许更新凭证。
 
 #### Scenario: 临近到期自动续期
 
@@ -92,6 +95,21 @@ BFF SHALL 提供 `POST /auth/logout`，删除请求头对应的本地会话。�
 
 - **WHEN** 刷新请求被 Supabase 拒绝（例如 refresh token 已吊销）
 - **THEN** BFF 删除该会话并返回 401，之后的查询同样返回 401
+
+#### Scenario: 并发续期
+
+- **WHEN** 同一会话与不同用户的其他会话同时发起多条续期请求
+- **THEN** 每个会话只发出一条上游刷新请求并仅使用自己的刷新结果
+
+#### Scenario: 上游身份不匹配
+
+- **WHEN** 刷新响应中的用户 ID 与会话身份不同
+- **THEN** BFF 删除该会话，返回 401，并丢弃返回的凭证
+
+#### Scenario: 退出先于续期完成
+
+- **WHEN** 等待刷新响应期间本地会话已退出
+- **THEN** BFF 丢弃新凭证并返回 401
 
 ### Requirement: 登录输入校验
 

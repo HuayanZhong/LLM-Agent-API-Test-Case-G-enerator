@@ -1,11 +1,11 @@
-import { createParamDecorator, Injectable, UnauthorizedException } from "@nestjs/common"
+import { createParamDecorator, Injectable } from "@nestjs/common"
 import type { CanActivate, ExecutionContext } from "@nestjs/common"
-import { SESSION_HEADER } from "../../../config/http.ts"
-import { SessionStore } from "../infrastructure/session-store.ts"
-import type { RequestSession } from "../../../types/auth.types.ts"
-
-/** 缺失、未知与过期共用同一句文案，避免把“这个 id 是否存在过”透给调用方。 */
-const SESSION_INVALID_MESSAGE = "会话已失效"
+import { Reflector } from "@nestjs/core"
+import { SESSION_HEADER } from "../../../config/headers.ts"
+import { PUBLIC_ROUTE } from "../../../common/decorators/public-route.decorator.ts"
+import { invalidSession } from "../mappers/auth-error.mapper.ts"
+import { SessionStore } from "../providers/session.store.ts"
+import type { RequestSession } from "../types/auth.types.ts"
 
 interface HttpRequestLike {
   headers: Record<string, string | string[] | undefined>
@@ -21,18 +21,29 @@ function readSessionId(request: HttpRequestLike): string | undefined {
 
 @Injectable()
 export class SessionGuard implements CanActivate {
-  constructor(private readonly sessions: SessionStore) {}
+  constructor(
+    private readonly sessions: SessionStore,
+    private readonly reflector: Reflector,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
+    if (
+      this.reflector.getAllAndOverride<boolean>(PUBLIC_ROUTE, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      return true
+    }
     const request = context.switchToHttp().getRequest<HttpRequestLike>()
     const sessionId = readSessionId(request)
     if (!sessionId) {
-      throw new UnauthorizedException(SESSION_INVALID_MESSAGE)
+      throw invalidSession()
     }
     // get 同时处理空闲超时：过期会话在这里被淘汰，与未知 id 表现一致。
     const session = this.sessions.get(sessionId)
     if (!session) {
-      throw new UnauthorizedException(SESSION_INVALID_MESSAGE)
+      throw invalidSession()
     }
     request.session = { sessionId, session }
     return true
@@ -41,12 +52,12 @@ export class SessionGuard implements CanActivate {
 
 /**
  * 只读取 guard 已经挂好的会话，不再查表；用于 protected handler 的参数注入。
- * 若 guard 漏挂（例如误删 @UseGuards），这里直接失败而不是把 undefined 传进业务。
+ * 意外在公开路由中使用时直接拒绝，避免把未鉴权身份传进业务。
  */
 export function resolveRequestSession(context: ExecutionContext): RequestSession {
   const request = context.switchToHttp().getRequest<HttpRequestLike>()
   if (!request.session) {
-    throw new UnauthorizedException(SESSION_INVALID_MESSAGE)
+    throw invalidSession()
   }
   return request.session
 }

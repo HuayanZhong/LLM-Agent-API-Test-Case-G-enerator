@@ -24,6 +24,8 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 
 Next 原生加载 `apps/frontend/.env.development` / `.env.production`；只有 `NEXT_PUBLIC_` 前缀会进入浏览器。变量声明以根 `.env.example` 为准。认证使用 `NEXT_PUBLIC_BFF_URL`，默认 `http://127.0.0.1:4000`。开发浏览器使用 `http://localhost:3000`，打包 Electron 从 `app://bundle` 访问，BFF 需单独启动。
 
+登录与注册按 BFF 的公开错误码和校验字段选择本地化提示。旧版响应或遇到未知错误码时，表单沿用 HTTP 状态回退。[BFF HTTP 契约](../bff/README.md)
+
 ## 目录
 
 ```text
