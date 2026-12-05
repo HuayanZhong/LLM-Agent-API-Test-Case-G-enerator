@@ -66,10 +66,12 @@ export class AuthService {
     return toTokens(data, email)
   }
 
-  /** 发起邮箱密码注册。上游返回的用户或凭证不进入 BFF 会话。 */
-  async register(email: string, password: string): Promise<void> {
-    const { error } = await this.createClient().auth.signUp({ email, password })
+  /** 发起邮箱密码注册；返回 true 表示上游把已确认账号伪装成了成功。 */
+  async register(email: string, password: string): Promise<boolean> {
+    const { data, error } = await this.createClient().auth.signUp({ email, password })
     if (error) throw error
+    // 邮箱确认开启时 GoTrue 用 identities 为空的混淆用户表示账号已存在。
+    return data?.user?.identities?.length === 0
   }
 
   /** 只重发待确认的注册邮件，避免重复提交密码。 */

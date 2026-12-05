@@ -14,6 +14,7 @@ const MESSAGES = {
   rateLimited: "请求过于频繁",
   upstreamUnavailable: "认证服务不可用",
   upstreamUnexpected: "认证服务返回异常",
+  duplicateSignup: "该邮箱已注册，请直接登录",
 } as const
 
 const RATE_LIMIT_CODES = new Set(["over_request_rate_limit", "over_email_send_rate_limit"])
@@ -23,8 +24,6 @@ const SESSION_CODES = new Set([
   "session_not_found",
   "session_expired",
 ])
-const SIGNUP_ENUMERATION_CODES = new Set(["user_already_exists", "email_exists"])
-const RESEND_ENUMERATION_CODES = new Set(["user_not_found", "email_already_confirmed"])
 const OTP_REJECTION_CODES = new Set([
   "otp_expired",
   "access_denied",
@@ -42,6 +41,8 @@ export function invalidSession(): PublicHttpError {
  * 未知错误一律 502，避免上游新增错误码时被误判成 400/401。
  */
 export function toHttpException(error: unknown): PublicHttpError {
+  // 已翻译过的公开错误原样返回，保证各 mapper 可重复调用。
+  if (error instanceof PublicHttpError) return error
   // fetch 在 DNS / 连接失败时抛 TypeError；超时中止会抛 AbortError。
   if (
     isAuthRetryableFetchError(error) ||
@@ -92,7 +93,16 @@ export function toHttpException(error: unknown): PublicHttpError {
   )
 }
 
-/** 将注册上游错误转换为稳定的公开代码，保留可操作提示所需的信息。 */
+/** 已确认账号的重复注册；Supabase 在邮箱确认开启时用混淆用户隐藏该状态。 */
+export function duplicateSignup(): PublicHttpError {
+  return new PublicHttpError(
+    HttpStatus.CONFLICT,
+    "email_already_registered",
+    MESSAGES.duplicateSignup,
+  )
+}
+
+/** 将重发等注册公共错误转换为稳定的公开代码，保留可操作提示所需的信息。 */
 export function toSignupSendException(error: unknown): PublicHttpError {
   if (isAuthApiError(error)) {
     switch (error.code) {
@@ -108,14 +118,15 @@ export function toSignupSendException(error: unknown): PublicHttpError {
   return toHttpException(error)
 }
 
-/** 发码时上游已存在账号：按统一受理返回，避免通过响应探测账号。 */
-export function isEnumerationSafeSignupError(error: unknown): boolean {
-  return isAuthApiError(error) && SIGNUP_ENUMERATION_CODES.has(error.code ?? "")
-}
-
-/** 重发时账号不存在或已确认：同样按统一受理返回。 */
-export function isEnumerationSafeResendError(error: unknown): boolean {
-  return isAuthApiError(error) && RESEND_ENUMERATION_CODES.has(error.code ?? "")
+/** 发码专属：关闭邮箱确认时上游会直接报已存在，统一成同一个公开码。 */
+export function toRegisterException(error: unknown): PublicHttpError {
+  if (
+    isAuthApiError(error) &&
+    (error.code === "user_already_exists" || error.code === "email_exists")
+  ) {
+    return duplicateSignup()
+  }
+  return toSignupSendException(error)
 }
 
 /** 验证码被上游拒绝：统一 400，不区分过期、已用或账号不存在。 */

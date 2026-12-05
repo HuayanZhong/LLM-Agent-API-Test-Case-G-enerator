@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@workspace/ui/components/alert"
 
 import {
   authInvalidFields,
@@ -20,6 +21,7 @@ import {
 import { saveSessionId } from "@/features/auth/api/session-storage"
 
 import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../../lib/auth-constants"
+import { saveRememberedEmail } from "../../lib/remembered-email"
 import {
   serverAuthErrors,
   validateLogin,
@@ -42,6 +44,7 @@ function RegisterForm() {
   const [code, setCode] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [codeSent, setCodeSent] = React.useState(false)
+  const [duplicateEmail, setDuplicateEmail] = React.useState(false)
   const [resendAt, setResendAt] = React.useState(0)
   const [resendIn, setResendIn] = React.useState(0)
   const {
@@ -82,8 +85,9 @@ function RegisterForm() {
 
   function handleEmailChange(value: string) {
     setEmail(value)
-    // 验证码和冷却都属于原邮箱，切换邮箱后一起清空。
+    // 验证码、冷却和重复邮箱提示都属于原邮箱，切换邮箱后一起清空。
     setCodeSent(false)
+    setDuplicateEmail(false)
     setCode("")
     setResendAt(0)
     setResendIn(0)
@@ -146,8 +150,15 @@ function RegisterForm() {
         return
       }
       const state = authStatus(error)
-      // 只使用 BFF 公开的错误码，账号存在性仍由统一受理提示处理。
+      // 账号状态使用稳定公开码分流；不再把重复注册伪装成已发送。
       switch (signupErrorCode(error)) {
+        case "email_already_registered":
+          setDuplicateEmail(true)
+          setCodeSent(false)
+          toast.error(t("emailAlreadyRegistered"), {
+            description: t("emailAlreadyRegisteredDescription"),
+          })
+          break
         case "weak_password":
           toast.error(t("weakPassword"))
           break
@@ -171,6 +182,11 @@ function RegisterForm() {
         setStatus("idle")
       }
     }
+  }
+
+  function handleGoToLogin() {
+    // 登录页通过该键回填邮箱；只保存邮箱，密码与验证码不落本地存储。
+    saveRememberedEmail(email)
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -267,9 +283,23 @@ function RegisterForm() {
           error={errorMessage(errors.code)}
           onSend={handleSendCode}
           sendLabel={sendLabel}
-          sendDisabled={resendIn > 0 || status !== "idle"}
+          sendDisabled={resendIn > 0 || status !== "idle" || duplicateEmail}
           inputRef={codeRef}
         />
+
+        {duplicateEmail ? (
+          <Alert>
+            <AlertTitle>{t("emailAlreadyRegistered")}</AlertTitle>
+            <AlertDescription>{t("emailAlreadyRegisteredDescription")}</AlertDescription>
+            <AlertAction>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/login/" onClick={handleGoToLogin}>
+                  {t("goToLogin")}
+                </Link>
+              </Button>
+            </AlertAction>
+          </Alert>
+        ) : null}
 
         <Button type="submit" className="w-full" disabled={status !== "idle"}>
           {status === "submitting" ? (

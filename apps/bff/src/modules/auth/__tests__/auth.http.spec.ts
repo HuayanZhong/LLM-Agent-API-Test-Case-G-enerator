@@ -77,7 +77,8 @@ it("通过真实 HTTP 路由注册、验证、恢复会话和退出", async () =
       .fn<AuthService["register"]>()
       .mockRejectedValueOnce(new AuthApiError("weak", 422, "weak_password"))
       .mockRejectedValueOnce(new AuthApiError("disabled", 403, "signup_disabled"))
-      .mockResolvedValue(undefined),
+      .mockResolvedValueOnce(true)
+      .mockResolvedValue(false),
     resendSignupCode: vi
       .fn<AuthService["resendSignupCode"]>()
       .mockRejectedValueOnce(new AuthApiError("rate limited", 429, "over_email_send_rate_limit"))
@@ -184,6 +185,12 @@ it("通过真实 HTTP 路由注册、验证、恢复会话和退出", async () =
     const disabled = await post("register", credentials)
     expect(disabled.status).toBe(403)
     expect(await disabled.json()).toMatchObject({ statusCode: 403, code: "signup_disabled" })
+    const duplicate = await post("register", credentials)
+    expect(duplicate.status).toBe(409)
+    expect(await duplicate.json()).toMatchObject({
+      statusCode: 409,
+      code: "email_already_registered",
+    })
     const signup = await post("register", credentials)
     expect(signup.status).toBe(204)
     expect(await signup.text()).toBe("")

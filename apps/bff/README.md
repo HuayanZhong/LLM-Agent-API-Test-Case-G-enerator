@@ -12,8 +12,8 @@
   - `POST /auth/login`：JSON `{ email, password }` → `AuthSession`
   - `GET /auth/session`：`x-session-id` → `AuthSession`，临近到期自动续期
   - `POST /auth/logout`：`x-session-id` → 204（幂等，仅退出当前会话）
-  - `POST /auth/register`：JSON `{ email, password }` → 204
-  - `POST /auth/register/resend`：JSON `{ email }` → 204
+  - `POST /auth/register`：JSON `{ email, password }` → 204；已确认邮箱重复注册 → 409 `email_already_registered`
+  - `POST /auth/register/resend`：JSON `{ email }` → 204（上游对未注册、已确认与未确认邮箱都返回成功，接口不暴露账号状态）
   - `POST /auth/register/verify`：JSON `{ email, code }` → `AuthSession`，`code` 为八位数字字符串
   - `GET /docs`：Swagger UI；`GET /docs-json`：OpenAPI 3.0 文档（schema 由同一套 Zod 生成）
 
@@ -41,13 +41,13 @@ CORS 只放行 `http://localhost:3000`（开发态渲染进程）与 `app://bund
 
 BFF 路由默认要求有效会话。健康检查、登录、注册发码、重发、验证和幂等退出是公开路由。响应头 `X-Request-Id` 可用于关联访问日志，日志记录方法、状态和耗时。
 
-成功 JSON 按端点 schema 返回，注册发码、重发与退出返回空体 204。失败响应包含 `statusCode`、`code`、`message` 和 `requestId`，字段校验错误另带 `fields`，可供双语表单定位错误字段。具体契约见 [OpenAPI](openapi.json)。
+成功 JSON 按端点 schema 返回，注册发码、重发与退出返回空体 204。失败响应包含 `statusCode`、`code`、`message` 和 `requestId`，字段校验错误另带 `fields`，可供双语表单定位错误字段。注册重复使用 409 公开码，前端按 `code` 分流；具体契约见 [OpenAPI](openapi.json)。
 
 ### 认证联调
 
 - `/health` 连不上时，先检查终端的环境校验错误。BFF 启动需要 Supabase URL、publishable key 与内部 token，变量名见 [根环境示例](../../.env.example)。
 - 浏览器从 `http://localhost:3000` 发起请求。用其他主机名或端口访问前端时，先核对 BFF 的来源白名单。
-- 注册发码返回 `204` 表示接口已受理。排查实际收件时，检查 Supabase Auth 的确认注册邮件模板、八位验证码设置、SMTP 和发送日志。已经收到验证码的用户可直接提交邮箱和验证码。
+- 注册发码返回 `204` 表示接口已受理。已确认邮箱重复注册返回 `409 email_already_registered`：邮箱确认开启时 Supabase 不报错，而是返回 `identities` 为空的混淆用户，BFF 据此判定为重复。重发对未注册、已确认与未确认邮箱都返回 `204`，这是上游行为，接口不暴露账号状态。排查实际收件时，检查 Supabase Auth 的确认注册邮件模板、八位验证码设置、SMTP 和发送日志。已经收到验证码的用户可直接提交邮箱和验证码。
 - `GET /auth/session` 返回 `401` 时，当前会话 ID 已不可用。重新登录后用新 ID 调试。
 
 ## 目录

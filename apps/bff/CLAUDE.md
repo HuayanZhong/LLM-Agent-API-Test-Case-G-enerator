@@ -51,7 +51,7 @@ pnpm --filter bff start:prod
 - 应用之间通过网络契约集成，应用源码不跨包 import。当前认证链路不调用 backend。
 - 认证入参校验走 `@Body({ schema })` + 全局 `StandardSchemaValidationPipe`；两者缺一不可，只有 schema 不会触发校验，只有全局 pipe 没有 schema 也不会校验。不要引入 `class-validator` / `class-transformer`。
 - 会话凭证是 `x-session-id` 请求头里的不透明 id，常量在 `src/config/headers.ts`。`GET /auth/session` 在剩余 60 秒内到期时用 refresh token 续期，续期逻辑在 `services/session.service.ts`。同一会话只发出一次并发续期请求，写回须匹配用户身份且会话仍存在，失败则返回 401。`POST /auth/logout` 幂等，先删除本地会话，再以上游 `scope=local` 吊销当前会话。
-- 注册接口位于 `/auth/register`、`/auth/register/resend` 和 `/auth/register/verify`。发码与重发返回 204，验证成功返回 200 和新建的 BFF 会话。Supabase 的 Confirm sign up 模板输出 `{{ .Token }}`。
+- 注册接口位于 `/auth/register`、`/auth/register/resend` 和 `/auth/register/verify`。新邮箱发码与重发返回 204，验证成功返回 200 和新建的 BFF 会话；已确认邮箱重复注册返回 409 `email_already_registered`。邮箱确认开启时 Supabase 不报错，而是返回 `identities` 为空的混淆用户，`AuthService.register` 据此判定重复；关闭邮箱确认时上游返回的 `user_already_exists` 也映射为同一公开码。重发对未注册、已确认与未确认邮箱都返回 204，不暴露账号状态。Supabase 的 Confirm sign up 模板输出 `{{ .Token }}`。
 - `openapi.json` 是生成物且提交进仓库：它由 `src/scripts/export-openapi.ts` 生成，是 Apifox 等工具的 Git 导入源。改动 controller、`dtos/*.schema.ts` 或响应注解后，必须执行 `pnpm --filter bff openapi:export` 并提交新文件；脚本只装配容器，不监听端口、不访问 Supabase，缺 env 时用占位值。
 - Lint / format 用根 `.oxlintrc.json` / `.oxfmtrc.json`，本包只提供 `lint` / `format` 脚本；Nest 源文件已统一为双引号、无分号。
 

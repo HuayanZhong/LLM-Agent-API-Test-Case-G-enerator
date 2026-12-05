@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { AuthSession } from "@workspace/types"
 
 import { RegisterForm } from "@/features/auth/components/forms/register-form"
-import { CODE_RESEND_SECONDS } from "@/features/auth/lib/auth-constants"
+import { CODE_RESEND_SECONDS, REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/auth-constants"
 
 import { renderWithIntl } from "./test-utils"
 
@@ -41,6 +41,15 @@ function fill(email: string, password: string, code: string) {
   fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: email } })
   fireEvent.change(screen.getByLabelText("设置密码"), { target: { value: password } })
   fireEvent.change(screen.getByLabelText("验证码"), { target: { value: code } })
+}
+
+/** 渲染并触发一次 409 重复邮箱，返回后可直接查询常驻提示。 */
+async function sendDuplicateEmail() {
+  api.requestSignupCode.mockRejectedValueOnce(new Error())
+  api.signupErrorCode.mockReturnValueOnce("email_already_registered")
+  renderWithIntl(<RegisterForm />)
+  fill("tester@example.com", "123456", "")
+  await sendCode()
 }
 
 beforeEach(() => {
@@ -289,6 +298,40 @@ describe("RegisterForm", () => {
     expect(toast.error).toHaveBeenCalledWith("请求过于频繁，请稍后重试。")
     expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
     expect(screen.getByLabelText("设置密码")).toBeEnabled()
+  })
+
+  it("重复邮箱时展示常驻提示并保持密码可编辑", async () => {
+    await sendDuplicateEmail()
+
+    expect(toast.error).toHaveBeenCalledWith("该邮箱已注册", {
+      description: "该邮箱已注册，请直接登录。",
+    })
+    expect(screen.getByRole("alert")).toHaveTextContent("该邮箱已注册")
+    expect(screen.getByRole("link", { name: "去登录" }).getAttribute("href")).toMatch(
+      /^\/login\/?$/,
+    )
+    expect(screen.getByLabelText("设置密码")).toBeEnabled()
+    expect(screen.getByRole("button", { name: "发送验证码" })).toBeDisabled()
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  it("重复邮箱去登录前保存邮箱供登录页回填", async () => {
+    await sendDuplicateEmail()
+
+    // 用修饰键绕过 Next Link 的客户端导航，只验证点击副作用。
+    fireEvent.click(screen.getByRole("link", { name: "去登录" }), { ctrlKey: true })
+
+    expect(window.localStorage.getItem(REMEMBERED_EMAIL_KEY)).toBe("tester@example.com")
+  })
+
+  it("修改邮箱清空重复邮箱提示", async () => {
+    await sendDuplicateEmail()
+    expect(screen.getByRole("alert")).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "other@example.com" } })
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled()
   })
 
   it("首次提交后修改输入会重新校验", async () => {

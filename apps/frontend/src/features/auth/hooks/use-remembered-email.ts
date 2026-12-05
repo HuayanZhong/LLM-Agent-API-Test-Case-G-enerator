@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { REMEMBERED_EMAIL_KEY } from "../lib/auth-constants"
+import { saveRememberedEmail } from "../lib/remembered-email"
 
 // 监听 storage 事件：同一浏览器的其他窗口修改邮箱时可同步过来。
 // 注意同一窗口自己写入不会触发 storage，所以组件内仍用本地 state 覆盖显示值。
@@ -38,7 +39,7 @@ export function useRememberedEmail() {
 
   function save(emailToSave: string) {
     // 只保存邮箱并去掉首尾空格；密码永远不会进入这里。
-    window.localStorage.setItem(REMEMBERED_EMAIL_KEY, emailToSave.trim())
+    saveRememberedEmail(emailToSave)
   }
 
   function clear() {

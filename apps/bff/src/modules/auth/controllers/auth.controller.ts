@@ -11,6 +11,7 @@ import {
 import {
   ApiBadGatewayResponse,
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiForbiddenResponse,
   ApiHeader,
   ApiInternalServerErrorResponse,
@@ -31,10 +32,10 @@ import {
   PublicHttpError,
 } from "../../../common/exceptions/public-http-error.exception.ts"
 import {
-  isEnumerationSafeResendError,
-  isEnumerationSafeSignupError,
+  duplicateSignup,
   isOtpRejection,
   toHttpException,
+  toRegisterException,
   toSignupSendException,
 } from "../mappers/auth-error.mapper.ts"
 import { authSessionSchema } from "../dtos/auth-session.schema.ts"
@@ -124,20 +125,19 @@ export class AuthController {
     return this.sessionService.createSession(tokens)
   }
 
-  /** 接受注册请求，响应中不包含账号状态或上游凭证。 */
+  /** 接受注册请求；重复邮箱返回稳定公开码，响应中不包含上游凭证。 */
   @Post("register")
   @PublicRoute()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: "bffRegister", summary: "申请注册验证码" })
   @ApiNoContentResponse({ description: "已受理注册请求" })
+  @ApiConflictResponse({ description: "邮箱已注册", standardSchema: httpErrorSchema })
   @ApiSignupErrors("请求体不合法，或邮箱与密码不满足注册要求")
   async register(@Body({ schema: loginBodySchema }) body: LoginBody): Promise<void> {
     try {
-      await this.auth.register(body.email, body.password)
+      if (await this.auth.register(body.email, body.password)) throw duplicateSignup()
     } catch (error) {
-      // 与 Supabase 的模糊成功响应一致，避免通过注册请求探测已有账号。
-      if (isEnumerationSafeSignupError(error)) return
-      throw toSignupSendException(error)
+      throw toRegisterException(error)
     }
   }
 
@@ -154,8 +154,6 @@ export class AuthController {
     try {
       await this.auth.resendSignupCode(body.email)
     } catch (error) {
-      // 对不存在或已确认的账号保持相同的公开响应。
-      if (isEnumerationSafeResendError(error)) return
       throw toSignupSendException(error)
     }
   }

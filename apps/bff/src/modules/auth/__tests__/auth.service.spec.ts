@@ -151,7 +151,10 @@ describe("AuthService", () => {
 })
 
 it("使用 Supabase 的注册、重发和验证码校验契约", async () => {
-  const signUp = vi.fn<AuthStubFn>().mockResolvedValue({ error: null })
+  const signUp = vi.fn<AuthStubFn>().mockResolvedValue({
+    data: { user: { identities: [{}] }, session: null },
+    error: null,
+  })
   const resend = vi.fn<AuthStubFn>().mockResolvedValue({ error: null })
   const verifyOtp = vi.fn<AuthStubFn>().mockResolvedValue({
     data: { user: { id: "new", email: "new@example.com" }, session: SESSION },
@@ -177,4 +180,24 @@ it("使用 Supabase 的注册、重发和验证码校验契约", async () => {
   await expect(service.register(email, "Secret-123")).rejects.toBe(error)
   await expect(service.resendSignupCode(email)).rejects.toBe(error)
   await expect(service.verifySignupCode(email, "00012345")).rejects.toBe(error)
+})
+
+it("signUp 返回空 identities 时识别为已确认账号的重复注册", async () => {
+  const signUp = vi.fn<AuthStubFn>().mockResolvedValue({
+    data: { user: { identities: [] }, session: null },
+    error: null,
+  })
+  const service = createService({ signUp })
+
+  await expect(service.register("dup@example.com", "Secret-123")).resolves.toBe(true)
+})
+
+it("缺少 identities 时不误判为重复注册", async () => {
+  const signUp = vi.fn<AuthStubFn>().mockResolvedValue({
+    data: { user: { id: "new" }, session: null },
+    error: null,
+  })
+  const service = createService({ signUp })
+
+  await expect(service.register("new@example.com", "Secret-123")).resolves.toBe(false)
 })

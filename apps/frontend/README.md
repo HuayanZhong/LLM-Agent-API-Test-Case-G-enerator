@@ -63,7 +63,7 @@ apps/frontend/
 - UI 组件、`cn()` 与 Tailwind 主题都在 `packages/ui`，本包不放 `components/ui`。
 - 新增 shadcn 组件必须在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`。
 - 静态导出不支持 SSR、动态 Route Handler、Server Actions、cookies、rewrites / redirects / headers、proxy、ISR、默认图片优化与无 `generateStaticParams` 的动态路由；需要这些能力时应先和桌面托管方案一起评估。
-- 登录通过 `src/lib/bff-client.ts` 的共享客户端调用 BFF；BFF 地址来自 `src/config/env.ts`（构建期读取 `NEXT_PUBLIC_BFF_URL`）。生产构建在 `next.config.ts` 用 `@workspace/config` 校验该变量，缺少或非法时构建失败。当前窗口在 `sessionStorage` 保存不透明会话 ID。BFF 返回 401 时清除 ID 并回到登录页。首次申请验证码需要邮箱和密码；已收到验证码时，可用邮箱和验证码继续注册。验证成功后保存会话并直接进入工作台。
+- 登录通过 `src/lib/bff-client.ts` 的共享客户端调用 BFF；BFF 地址来自 `src/config/env.ts`（构建期读取 `NEXT_PUBLIC_BFF_URL`）。生产构建在 `next.config.ts` 用 `@workspace/config` 校验该变量，缺少或非法时构建失败。当前窗口在 `sessionStorage` 保存不透明会话 ID。BFF 返回 401 时清除 ID 并回到登录页。首次申请验证码需要邮箱和密码；已确认邮箱重复注册时提示去登录；已收到验证码时，可用邮箱和验证码继续注册。验证成功后保存会话并直接进入工作台。
 - 工作台页只组合三种视图；会话恢复、401 清理、失败重试与退出在 `src/features/auth/hooks/use-session.ts`。
 - 认证代码放在 `src/features/auth/components/{brand,forms,fields}`、`hooks/`、`lib/` 与 `api/`；`app/(auth)` 只保留布局与页面，路由组目录不参与 URL。跨页面复用的组件才放 `src/components`，并按 `layout/` 与 `controls/` 分层。
 - 语言与主题入口由全局标题栏 `src/components/layout/app-titlebar.tsx` 提供：固定在窗口顶部、透明融入背景、不显示标题或图标，右侧为系统窗口按钮留位；控件容器取消拖拽，保证可点击。`ThemeProvider` 不再注册全局键盘快捷键。

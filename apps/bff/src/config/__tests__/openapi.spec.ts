@@ -98,6 +98,9 @@ describe("OpenAPI document", () => {
     }
     expect(signup?.responses?.["204"]).toBeDefined()
     expect(signup?.responses?.["204"]?.content).toBeUndefined()
+    expect(
+      signup?.responses?.["409"]?.content?.["application/json"]?.schema?.properties,
+    ).toHaveProperty("code")
     expect(resend?.responses?.["204"]).toBeDefined()
     const verificationRequest = verify?.requestBody?.content?.["application/json"]?.schema
     expect(verificationRequest?.required).toEqual(["email", "code"])

@@ -174,13 +174,22 @@ describe("注册控制器", () => {
     expect(createSession).toHaveBeenCalledWith(TOKENS)
   })
 
-  it("避免通过发码和重发响应暴露账号状态", async () => {
-    const { controller, register, resendSignupCode } = await setup()
+  it("重复注册映射为 409 公开码", async () => {
+    const { controller, register } = await setup()
     register.mockRejectedValue(new AuthApiError("exists", 422, "user_already_exists"))
-    resendSignupCode.mockRejectedValue(new AuthApiError("unknown", 404, "user_not_found"))
 
-    await expect(controller.register(body)).resolves.toBeUndefined()
-    await expect(controller.resendSignupCode({ email })).resolves.toBeUndefined()
+    const duplicate = await captureError(() => controller.register(body))
+    expect(duplicate.getStatus()).toBe(409)
+    expect(duplicate.getResponse()).toMatchObject({ code: "email_already_registered" })
+  })
+
+  it("服务层返回重复信号时返回 409", async () => {
+    const { controller, register } = await setup()
+    register.mockResolvedValue(true)
+
+    const duplicate = await captureError(() => controller.register(body))
+    expect(duplicate.getStatus()).toBe(409)
+    expect(duplicate.getResponse()).toMatchObject({ code: "email_already_registered" })
   })
 
   it("映射弱密码、限流、无效验证码和上游故障", async () => {

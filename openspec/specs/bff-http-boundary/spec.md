@@ -41,6 +41,12 @@ BFF 的 HTTP API 错误 SHALL 返回 `statusCode`、`code`、`message` 和 `requ
 - **THEN** BFF 分别返回 400 与 `weak_password`，或 403 与 `signup_disabled`
 - **AND** 前端使用这些公开错误码给出当前语言的提示
 
+#### Scenario: 注册重复状态可分流
+
+- **WHEN** 注册邮箱已确认存在
+- **THEN** BFF 返回 409 与 `email_already_registered`
+- **AND** 前端按公开错误码展示当前语言提示与去登录动作
+
 #### Scenario: 前端收到未识别的字段或错误码
 
 - **WHEN** BFF 返回当前前端版本不认识的字段或错误码

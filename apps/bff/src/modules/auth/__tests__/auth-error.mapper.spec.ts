@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js"
-import { toHttpException } from "../mappers/auth-error.mapper.ts"
+import {
+  duplicateSignup,
+  toHttpException,
+  toRegisterException,
+} from "../mappers/auth-error.mapper.ts"
 
 const UPSTREAM_SECRET = "https://secret-project.supabase.co"
 
@@ -45,5 +49,41 @@ describe("toHttpException", () => {
 
     expect(exception.message).toBe("邮箱或密码错误")
     expect(exception.message).not.toContain(UPSTREAM_SECRET)
+  })
+})
+
+describe("toRegisterException", () => {
+  it.each([
+    [
+      "账号已存在",
+      new AuthApiError("User already registered", 422, "user_already_exists"),
+      409,
+      "email_already_registered",
+    ],
+    [
+      "邮箱已存在",
+      new AuthApiError("Email exists", 422, "email_exists"),
+      409,
+      "email_already_registered",
+    ],
+  ])("%s 映射为 %i 与 %s", (_name, error, status, code) => {
+    const exception = toRegisterException(error)
+
+    expect(exception.getStatus()).toBe(status)
+    expect(exception.body.code).toBe(code)
+  })
+
+  it("已识别的公开错误原样返回", () => {
+    const error = duplicateSignup()
+
+    expect(toRegisterException(error)).toBe(error)
+  })
+
+  it("响应消息不回显上游原文", () => {
+    const exception = toRegisterException(
+      new AuthApiError(`User already registered at ${UPSTREAM_SECRET}`, 422, "user_already_exists"),
+    )
+
+    expect(JSON.stringify(exception.body)).not.toContain(UPSTREAM_SECRET)
   })
 })
