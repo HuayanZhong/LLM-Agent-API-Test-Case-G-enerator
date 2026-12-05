@@ -13,6 +13,11 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Node 与 pnpm 版本在 package.json / .nvmrc / 文档中人工维护，升级先进入 Dependency Dashboard 审批",
+      "matchPackageNames": ["node", "pnpm"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "React、Next 与类型包同批评估，避免运行时和类型版本错位",
       "matchPackageNames": [
         "next",

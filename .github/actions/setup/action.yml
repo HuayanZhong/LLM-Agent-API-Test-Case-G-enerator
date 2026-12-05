@@ -5,9 +5,8 @@ runs:
   using: composite
   steps:
     # 必须先装 pnpm，setup-node 的 cache: pnpm 才能找到它
+    # 版本从 package.json 的 packageManager 读取，避免和 CI 配置出现两个 pnpm 版本
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      with:
-        version: 12.18.0
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version-file: .nvmrc
