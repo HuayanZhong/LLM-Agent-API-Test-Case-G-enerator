@@ -28,7 +28,7 @@ catalogs:
     sherif: ^1.13.0
     turbo: ^2.11.11
     oxlint: ^1.93.0
-    oxfmt: ^0.78.0
+    oxfmt: ^0.81.0
     typescript: ^6.0.3
     "@types/node": ^26.6.6
     shadcn: ^4.23.0
