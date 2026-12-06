@@ -23,11 +23,17 @@ jobs:
           persist-credentials: false
       # GitHub 自仓库语法；不要改回 ./（zizmor self-repository）
       - uses: $/.github/actions/setup
+      # 廉价的 Changeset 兼容检查与脚本测试先跑，失败时不必等完整质量任务
+      - run: pnpm check:changesets
+      - run: pnpm test:scripts
       # 四个命令共用一次 install；拆 job 会重复安装
       - run: pnpm lint
       - run: pnpm format
       - run: pnpm format:root
       - run: pnpm check-types
+        env:
+          # 前端 next typegen 会加载生产配置；与 Build 使用同一回环默认值。
+          NEXT_PUBLIC_BFF_URL: ${{ vars.NEXT_PUBLIC_BFF_URL || 'http://127.0.0.1:4000' }}
       # 依赖一致性（sherif）与死依赖 / 死引用（knip）
       - run: pnpm sherif
       - run: pnpm knip

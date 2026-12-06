@@ -12,8 +12,9 @@ nodeLinker: hoisted
 
 # 上游进入安全版本范围后移除对应覆盖。
 overrides:
-  # skills 和 node-gyp 仍声明 tar 7，当前修复要求 tar 8.0.2 或更高的 8.x。
-  "skills>tar@<8.0.2": ^8.0.5 # GHSA-72fp-85cc-g945
+  # skills 和 node-gyp 仍声明 tar 7；8.0.0 已修复 GHSA-72fp-85cc-g945，
+  # 8.0.2 才修复 GHSA-7c32-79xj-j3jp，因此门槛取 8.0.2。
+  "skills>tar@<8.0.2": ^8.0.5
   "node-gyp>tar@<8.0.2": ^8.0.5
 
 # 依赖版本统一在这里管理；包内用 "pkg": "catalog:分类名" 引用
@@ -22,7 +23,10 @@ catalogs:
   # 工具链：Turbo、TypeScript、Vite、CLI 等
   tooling:
     "@changesets/cli": ^3.0.3
-    "@changesets/changelog-github": ^2.0.0
+    # changelog 模板是上游实验性选项，补丁版也可能改语法，按上游建议精确锁定。
+    "@changesets/changelog-github": 2.0.1
+    # 发布兼容检查直接读取 Changeset 解析结果；复用锁文件已有版本，不引入新解析器。
+    "@changesets/read": 1.1.0
     "@fission-ai/openspec": ^2.3.0
     knip: ^6.45.1
     sherif: ^1.13.0
@@ -119,20 +123,3 @@ allowBuilds:
 # pnpm 供应链策略：新版本发布后至少等待 1 天才可安装，降低投毒风险。
 # 显式写出官方默认值，避免不同 pnpm 版本默认值漂移。
 minimumReleaseAge: 1440
-
-# 上面的例外清单。Turbo 平台二进制由安装时自动写入；
-# Nest 三件套与 jsdom 为手动放行，升级时复核是否仍必要。
-minimumReleaseAgeExclude:
-  - "@turbo/darwin-64@2.11.11"
-  - "@turbo/darwin-arm64@2.11.11"
-  - "@turbo/linux-64@2.11.11"
-  - "@turbo/linux-arm64@2.11.11"
-  - "@turbo/windows-64@2.11.11"
-  - "@turbo/windows-arm64@2.11.11"
-  - turbo@2.11.11
-  # 安全升级提前放行；北京时间 2026-12-04 07:50:11 后可删除。
-  - "@fission-ai/openspec@2.3.0"
-  - "@nestjs/common@12.5.0"
-  - "@nestjs/core@12.5.0"
-  - "@nestjs/platform-express@12.5.0"
-  - jsdom@31.0.1

@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
-    "check-types": "tsc --noEmit",
+    "check-types": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest --watch",
     "lint": "oxlint . --no-error-on-unmatched-pattern",

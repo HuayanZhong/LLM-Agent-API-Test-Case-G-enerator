@@ -39,6 +39,8 @@
     "lint:fix": "turbo run lint:fix",
     "knip": "knip",
     "knip:fix": "knip --fix",
+    "check:changesets": "node scripts/check-changesets.mjs",
+    "test:scripts": "node --test scripts/__tests__",
     "sherif": "sherif",
     "sherif:fix": "sherif --fix",
     "format": "turbo run format",
@@ -50,6 +52,7 @@
   "devDependencies": {
     "@changesets/changelog-github": "catalog:tooling",
     "@changesets/cli": "catalog:tooling",
+    "@changesets/read": "catalog:tooling",
     "@commitlint/cli": "catalog:tooling",
     "@commitlint/config-conventional": "catalog:tooling",
     "@fission-ai/openspec": "catalog:tooling",

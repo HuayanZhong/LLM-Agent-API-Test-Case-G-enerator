@@ -52,7 +52,7 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 - 不要在 `src/app` 里直接改主题色；颜色用语义 token（`bg-background`、`text-muted-foreground` 等），主题变量在 `packages/ui/src/styles/globals.css`。
 - 不使用 `next/font/google`；字体栈在 `globals.css` 的 `@theme inline` 里，避免构建时访问 Google Fonts。
 - `AGENTS.md` 的 `<!-- BEGIN:nextjs-agent-rules -->` 块由 `next dev` 重写；我们的内容放在标记上方，不要编辑标记内部。
-- `next-env.d.ts` 由 Next 生成，不要手改。
+- `next-env.d.ts` 由 Next 生成且已加入 `.gitignore`，不要手改也不要提交；`check-types` 先跑 `next typegen`，需要合法的 `NEXT_PUBLIC_BFF_URL`（`apps/frontend/.env.production` 或命令环境）。
 - 环境变量：`apps/frontend/.env.development` / `.env.production` 由 Next 原生加载，放 `NEXT_PUBLIC_*`；变量声明见根 `.env.example`，不要提交真实值。生产构建缺少或非法 `NEXT_PUBLIC_BFF_URL` 会因 `next.config.ts` 的 `@workspace/config` 校验失败。
 - 测试配置继承 `@workspace/vitest-config/react`，用 `@vitejs/plugin-react` + Vite 8 原生 `resolve.tsconfigPaths`；`setupFiles` 指向 `__tests__/setup.ts`。
 - 用户可见文案只能来自 `@workspace/i18n`；组件、Toast、`aria-label` 与 metadata 不得再写中英文字面量。新增文案先在 `zh-CN.json` 定键，再补 `en-US.json`。眉标、范围、版本前缀这类结构性标签同样走 `t()`。

@@ -11,13 +11,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 安装、启动、检查和发布命令见[开发与联调](doc/development.md)。
 
 - 工作区命令：`pnpm --filter <workspace-name> <script>`。
-- `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`，同样声明四个 BFF 认证变量）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`）、`test`（`outputs: ["coverage/**"]`，同样声明四个变量）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
+- `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`，同样声明四个 BFF 认证变量）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`；`frontend#check-types` 额外声明 `NEXT_PUBLIC_BFF_URL`、先跑 `next typegen`、暂不缓存）、`test`（`outputs: ["coverage/**"]`，同样声明四个变量）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
 - 依赖版本统一放 `pnpm-workspace.yaml` 的 `catalogs`：`tooling`（Turbo、TypeScript、OpenSpec、shadcn、Oxlint、Oxfmt）、`frontend`（Next、React、Tailwind 与 UI 依赖）、`desktop`（Electron、Forge、`@electron/fuses`、Node 24 类型）、`backend`（NestJS、`@supabase/supabase-js` 与 `@nestjs/swagger`）、`shared`（ky 等跨端运行时依赖）。包内用 `catalog:<name>` 引用。
 - 传递依赖的安全版本覆盖记录在 `pnpm-workspace.yaml` 的 `overrides`，上游更新后复核并移除。复现 Security 工作流的依赖审计用 `pnpm audit --audit-level=high`。
 - `pnpm-workspace.yaml` 的 `engineStrict: true` 会让 Node/pnpm 版本不符时直接失败，而不是只发警告；`nodeLinker: hoisted` 是 Electron Forge 8 的硬性要求，pnpm 12 只从该文件读取，不能写回 `.npmrc`。
 - 四个 app 都定义了 `dev`；根 `pnpm dev` 通过 Turbo 并行启动 frontend（3000）、bff（`BFF_PORT`，默认 4000）、backend（`BACKEND_PORT`，默认 5000）与 desktop（Electron 加载 3000）。`dev` / `test` / `test:watch` 先用 Node 依次加载 `.env` 与 `.env.development`，`build` 加载 `.env` 与 `.env.production`，再由 Turbo 按 strict 模式把声明的变量传给任务。
 - 前端组件安装：在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件写入 `packages/ui`，不要手动放到 `apps/frontend`。
-- Storybook：`pnpm --filter @workspace/ui storybook`（6006）；MCP 端点 `http://127.0.0.1:6006/mcp` 仅 dev 运行时可用，当前为 docs + development 工具集。
+- Storybook：`pnpm --filter @workspace/ui storybook`（6006；Storybook 11 默认不自动打开浏览器，启动后手动访问）；MCP 端点 `http://127.0.0.1:6006/mcp` 仅 dev 运行时可用，工具集含 docs / stories / review，不含 test-run。
 - 测试框架是 Vitest 5。根 `pnpm test` 运行各包的测试任务，行覆盖率门槛 95%。文件约定、共享配置及覆盖率产物见 [Vitest 配置包](packages/vitest-config/README.md)。
 - Lint 与格式化是 Oxc：根 `.oxlintrc.json` / `.oxfmtrc.json` 是唯一配置，十一个包各提供 `lint` / `format` 脚本，根 `pnpm lint` / `pnpm format` 经 Turbo 一次跑完；单包用 `pnpm --filter <pkg> lint` / `format`。根配置文件由 `pnpm format:root` 检查：`package.json`、`pnpm-workspace.yaml`、`turbo.json`、两个 Oxc 配置、`.mcp.json`、`skills-lock.json`、`.github/`、`renovate.json`、`knip.jsonc`。
 - 依赖与死代码：`pnpm sherif` 校验依赖版本、依赖类型与 workspace 协议一致性；`pnpm knip` 检查未使用 / 未声明依赖、死文件与死导出，配置在根 `knip.jsonc`。两者都进 `quality` workflow；`knip:fix` / `sherif:fix` 只在本地人工确认后使用，不要自动运行。CLI-only 依赖（`@fission-ai/openspec`）与技能资产（各 agent 目录 `.agents/**` / `.claude/**`，配置写成 `**/.claude/**`）在配置里显式豁免并注明原因。
@@ -36,6 +36,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 不要让开发者手改各包 `version` 或手写 CHANGELOG。CHANGELOG 由 `.changeset/changelog.mjs` 生成：链接解析走 `@changesets/changelog-github`，行格式收敛成「摘要 + 一个 PR/提交引用」；分节标题的图标（💥 / ✨ / 🩹）由 `scripts/format-changelog.mjs` 在 `changeset version` 之后补齐，因为 Changesets 把标题写死在 `apply-release-plan` 里，生成器改不了。
 - `changesets/action` 用 `## x.y.z` 精确匹配版本标题来抓 Version Packages PR 正文，不要给版本标题加日期或前缀；分节标题带图标不影响匹配（它只按 `major|minor|patch` 关键字判断级别）。
 - 该生成器在 `changeset version` 时调用 GitHub API，必须提供 `GITHUB_TOKEN`：CI 由 `release.yml` 注入；本地执行 `pnpm changeset:version` 前先导出，或写进已被忽略的 `.env`（生成器会读）。缺 token 时版本命令直接失败，不是退化成短哈希。不要关闭 changelog，否则 `changesets/action` 会因找不到文件而失败。
+- Changeset 只用标准 frontmatter 和 Markdown 摘要；`pnpm check:changesets` 在 Quality 与 Release 运行 Action 之前拦截当前 Action 不支持的 `_` 元数据，原因与启用条件见[提交和发布](doc/development.md#提交和发布)。
 
 **环境变量**见 [.env.example](.env.example) 和[开发与联调](doc/development.md#环境变量)。新增变量时，核对消费应用的启动校验和 `turbo.json` 对应任务的转发。Next 的 `NEXT_PUBLIC_*` 可由 Turbo 的框架推断识别。
 
@@ -65,7 +66,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## CI 与自动化
 
-- `.github/workflows/` 按职责拆成 `quality`、`test`、`build`、`security`、`labeler`、`release`、`renovate`；安装逻辑统一走 `.github/actions/setup/action.yml`（pnpm 版本取自 `package.json` 的 `packageManager` + `.nvmrc` + `--frozen-lockfile`）。
+- `.github/workflows/` 按职责拆成 `quality`、`test`、`build`、`security`、`labeler`、`release`、`renovate`；安装逻辑统一走 `.github/actions/setup/action.yml`（不传 `version`：pnpm/action-setup 先读 `devEngines.packageManager`、再读 `packageManager`，两者都在根 `package.json`；Node 取自 `.nvmrc`；安装用 `--frozen-lockfile`）。
 - 所有 action 按 SHA 固定，`permissions` 默认 `contents: read`，checkout 统一 `persist-credentials: false`。仓库内的复合 action 用 `$/` 自仓库语法引用（`uses: $/.github/actions/setup`），不要改回 `./`；zizmor 的 `self-repository` 规则会告警。
 - `release.yml` 只响应 `main` 上限定路径的 push，用 `changesets/action@v2.1.2` 开/更新 Version Packages PR；v2 通过 GitHub API 推送提交，因此 checkout 不需要保留凭据，workflow 单独声明 `contents: write` / `pull-requests: write`。没有 `publish` 步骤，`create-github-releases` 与 `push-git-tags` 都关闭。
 - 不接 AI PR 审查。`anthropics/claude-code-action` 只认官方 `ANTHROPIC_API_KEY` 或 Bedrock / Vertex，第三方中转在 CI 里不可用；而这类审查只评论、不阻断合并，单人仓库的维护成本高于收益。需要时用仓库 Rulesets 的 Copilot code review（零 secret、零 workflow），`.github/copilot-instructions.md` 供它和手动审查参考。`labeler.yml` 用 `pull_request` 触发、只跑 `actions/labeler`，不 checkout、不执行 PR 代码；`pull_request_target` 在本仓库会 startup_failure。

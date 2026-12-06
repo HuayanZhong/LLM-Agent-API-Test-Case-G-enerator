@@ -29,14 +29,14 @@
 
 ## Storybook
 
-- 命令：`pnpm --filter @workspace/ui storybook`（6006）、`pnpm --filter @workspace/ui build-storybook`。
+- 命令：`pnpm --filter @workspace/ui storybook`（6006，启动后手动打开页面）、`pnpm --filter @workspace/ui build-storybook`。Storybook 11 默认不自动打开浏览器，也不恢复旧版 `--no-open` 参数。
 - story 放 `stories/`，不要放回 `src/`；`src/` 只保留会被 app 引用的发布源码。
 - 用 CSF 3：`Meta` / `StoryObj` / `export default meta`。export 标识符保持英文（`Primary`），展示名与 docs 描述用中文（`name: "主要"`、`parameters.docs.description`）。
 - stories 的 Tailwind 扫描由 `.storybook/storybook.css` 的 `@source "../stories/**/*.{ts,tsx}"` 负责；不要把这条塞进 `globals.css`，否则 app 构建也会扫 story。
-- MCP 端点 `http://127.0.0.1:6006/mcp`，只在 Storybook dev 运行时可用；工具集为 docs + development，暂不含 `test-run`。
+- MCP 端点 `http://127.0.0.1:6006/mcp`，只在 Storybook dev 运行时可用；工具集含 `docs-list`、`docs-show`、`stories-preview` 与 `review-create`，不含 `test-run`。`review-create` 只更新当前预览的审查状态，不写项目文件；CLI 操作示例用 `storybook tools` / `storybook skills`，不要用旧版 `storybook ai`。
 - 测试已接入：`pnpm --filter @workspace/ui test`（`vitest run --coverage`，行覆盖率 ≥ 95%）、`pnpm --filter @workspace/ui test:watch`；测试放 `__tests__/`，`src/` 只留发布源码。
 - Lint / format：`pnpm --filter @workspace/ui lint` / `format`，配置用根 `.oxlintrc.json` / `.oxfmtrc.json`；Next.js 规则不适用于本包，已在配置里 override。
-- 仍不引入 `@storybook/addon-vitest`、Playwright；MCP 工具集保持 docs + development。
+- 仍不引入 `@storybook/addon-vitest`、Playwright。
 
 ## 测试
 

@@ -56,9 +56,12 @@
 | 类型和静态检查 | `pnpm check-types`、`pnpm lint`、`pnpm format`、`pnpm format:root` |
 | 全量测试或本地 watch | `pnpm test`、`pnpm test:watch` |
 | 依赖一致性、死依赖、安全审计 | `pnpm sherif`、`pnpm knip`、`pnpm audit --audit-level=high` |
+| Changeset 兼容检查 / 根脚本测试 | `pnpm check:changesets`、`pnpm test:scripts` |
 | OpenSpec 结构校验 | `pnpm exec openspec validate --all --strict` |
 | 构建应用 | `pnpm build` |
 | 重新生成 BFF HTTP 契约 | `pnpm --filter bff openapi:export` |
+
+前端类型检查先执行 `next typegen`，会加载生产配置，需要合法的 `NEXT_PUBLIC_BFF_URL`：本地可放在 `apps/frontend/.env.production`，或临时执行 `NEXT_PUBLIC_BFF_URL=http://127.0.0.1:4000 pnpm --filter frontend check-types`。`next-env.d.ts` 由 Next 生成并被 Git 忽略，不要提交。CI 的 Quality 工作流用仓库变量 `NEXT_PUBLIC_BFF_URL`，未配置时回退到 `http://127.0.0.1:4000`。
 
 打包 Windows 桌面应用时，先执行 `pnpm build` 产出静态前端，再执行 `pnpm --filter desktop make`。ZIP 路径和打包后验证方式见[桌面端文档](../apps/desktop/README.md#打包验证)。
 
@@ -66,13 +69,17 @@
 
 安装依赖时，Husky 配置提交钩子。提交前对暂存的代码和配置运行 lint-staged，提交信息由 Commitlint 校验。全仓检查看 [GitHub Actions 配置](../.github/workflows/)。
 
+CI 的 pnpm 版本不显式传入：`pnpm/action-setup` 先读根 `package.json` 的 `devEngines.packageManager`，没有再读 `packageManager`。升级 pnpm 时两处一起改，Node 版本仍取自 `.nvmrc`。
+
 | 工作流 | 验证内容 |
 | --- | --- |
-| [Quality](../.github/workflows/quality.yml) | 静态检查、类型检查和依赖一致性 |
+| [Quality](../.github/workflows/quality.yml) | 静态检查、类型检查、Changeset 兼容与依赖一致性 |
 | [Test](../.github/workflows/test.yml) | 测试和覆盖率产物 |
 | [Build](../.github/workflows/build.yml) | 前端静态产物、桌面渲染资源和服务端构建 |
 | [Security](../.github/workflows/security.yml) | Actions 安全检查和高危依赖审计 |
 
 功能 PR 按仓库约定带 Changeset。合并到 `main` 后，发布工作流创建或刷新版本 PR，同步包版本、CHANGELOG 和 BFF OpenAPI 快照。本仓库交付私有工作区包及桌面构建产物。发布行为以 [release.yml](../.github/workflows/release.yml) 为准。
+
+Changeset 只写标准 frontmatter（包名 + `major` / `minor` / `patch`）和 Markdown 摘要；不要使用 changelog-github v2 的顶层 `_` 元数据。当前 Release Action v2.1.2 会在运行版本脚本前用旧解析器读取 Changeset，`_` 会被当成包名并失败，因此 Quality 与 Release 都会先运行 `pnpm check:changesets` 拦截。等升级 Release Action 并单独验证解析器后再启用 `_:`，不要恢复已被插件 v2 移除的旧正文覆盖语法。
 
 Renovate 由 [renovate.yml](../.github/workflows/renovate.yml) 自托管运行：北京时间每周六 03:00 触发，也可在 Actions 里手动运行。依赖发布满 24 小时由它提 PR，锁文件维护在同一窗口内随每周运行执行（北京时间 00:00–06:00）。major 更新不直接开 PR，先出现在 Dependency Dashboard，人工勾选后才创建；patch/minor 直接开 PR；Node 与 pnpm 的升级也走 Dashboard 审批。需要在仓库 secret 里配置 `RENOVATE_TOKEN`（细粒度 PAT，仅授权本仓库，Contents / Pull requests / Issues / Workflows 读写）；用 PAT 而不是 `GITHUB_TOKEN`，否则 Renovate 创建的 PR 不会触发 CI。依赖 PR 走现有 CI 和人工合并，策略见 [renovate.json](../renovate.json)。

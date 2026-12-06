@@ -12,6 +12,9 @@ storybook-static/
 coverage/
 *.tsbuildinfo
 
+# Next 生成的路由类型声明；dev / build / typegen 会改写，不跟踪
+apps/frontend/next-env.d.ts
+
 # Turborepo
 .turbo
 

@@ -55,16 +55,16 @@ import "@workspace/ui/globals.css"
 ## Storybook
 
 ```bash
-pnpm --filter @workspace/ui storybook        # http://127.0.0.1:6006
+pnpm --filter @workspace/ui storybook        # 启动后手动打开 http://127.0.0.1:6006
 pnpm --filter @workspace/ui build-storybook  # 静态产物 storybook-static/
 pnpm --filter @workspace/ui lint             # oxlint .，根配置
 pnpm --filter @workspace/ui format           # oxfmt --check .，根配置
 ```
 
-- Storybook 10.6 使用 `@storybook/react-vite`，只读源码，不额外构建 UI 包。
+- Storybook 11 使用 `@storybook/react-vite`，只读源码，不额外构建 UI 包；`storybook dev` 默认不自动打开浏览器，启动后手动访问 `http://127.0.0.1:6006`。
 - story 放在 `stories/`，与发布源码 `src/` 分离；Tailwind 扫描由 `.storybook/storybook.css` 的 `@source` 负责。
 - story 的 export 标识符保持英文（如 `Primary`），展示名与 docs 描述用中文（`name: "主要"`）。
-- MCP 服务随 Storybook dev 启动，端点为 `http://127.0.0.1:6006/mcp`；仅 dev 运行时可连，工具集是 docs + development，暂不含 `test-run`。
+- MCP 服务随 Storybook dev 启动，端点为 `http://127.0.0.1:6006/mcp`；仅 dev 运行时可连，工具集含 `docs-list`、`docs-show`、`stories-preview` 与 `review-create`，不含 `test-run`。`review-create` 只更新当前预览的审查状态，不写项目文件。
 
 ## 依赖与边界
 

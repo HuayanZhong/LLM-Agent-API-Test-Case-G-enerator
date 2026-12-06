@@ -19,7 +19,7 @@ context: |
   会话 ID 保存在当前窗口的 sessionStorage），apps/desktop 是 Electron 45 + Forge 8 桌面壳
   （开发态加载 3000，生产态 app:// 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，
   窗口最小 800×600，Windows x64 ZIP），
-  packages/ui 提供 shadcn radix-nova 组件、共享样式与 Storybook 10.6（6006）；
+  packages/ui 提供 shadcn radix-nova 组件、共享样式与 Storybook 11（6006，启动后手动打开）；
   packages/i18n 提供中英双语文案目录、语言配置与键集合校验（@workspace/i18n；
   源码包、无构建；只放 JSON 与纯 TS，不依赖 React/Next；所有用户可见文案以 zh-CN 为事实来源）；
   packages/types 提供跨应用只读类型契约（@workspace/types；纯类型、无运行时产物，
@@ -79,13 +79,15 @@ context: |
 
   技术栈（部分已落地）：Electron 45 + Electron Forge 8 + Next.js 16 / React 19 / Tailwind v4 / shadcn 桌面端（3000；生产态静态导出）；
   NestJS 12 的 BFF（4000）与本地服务（5000）；LangGraph.js + LangChain.js + Zod；
-  Storybook 10.6（@storybook/react-vite）与 @storybook/addon-mcp（docs + development 工具集）；
+  Storybook 11（@storybook/react-vite）与 @storybook/addon-mcp（docs / stories / review 工具集，不含 test-run）；
   ky + Vitest（已接入，行覆盖率门槛 95%）；Oxlint + Oxfmt（已接入）；chrome-devtools MCP；
   Supabase（Postgres / pgvector / Auth / Storage）+ MikroORM；A2A。
 
   文档约定：根 README / CLAUDE / AGENTS 是全局索引；每个 workspace 包另有
   README.md / CLAUDE.md / AGENTS.md，包本地事实（命令、端口、边界）以包 README 为准。
   Storybook 的 MCP 端点 http://127.0.0.1:6006/mcp 只在 dev 时可用，暂不含 test-run。
+  前端类型检查先跑 next typegen，需要合法的 NEXT_PUBLIC_BFF_URL；next-env.d.ts 由 Next 生成并被忽略。
+  Changeset 只用标准 frontmatter；`_` 元数据由 `pnpm check:changesets` 在发布 Action 之前拦截。
 
 # 按产物类型的规则（可选）
 # 为特定产物添加自定义规则。

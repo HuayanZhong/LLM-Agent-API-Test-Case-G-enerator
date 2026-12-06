@@ -15,7 +15,7 @@ Codex 和其他编码代理在修改源码前必须读取下列注释和文档�
 - 环境变量：[.env.example](.env.example) 声明变量名和默认值，根脚本的加载顺序与 Turbo 转发见[开发与联调](doc/development.md#环境变量)。应用启动时由 `@workspace/config` 校验。
 - 编辑器：`.vscode/extensions.json` 推荐 `oxc.oxc-vscode`，`.vscode/settings.json` 配置默认格式化器与 `ui.shadcn.com` schema 信任域
 - 每个 workspace 包有 `README.md`、`CLAUDE.md` 与 `AGENTS.md`。具体入口见[包级文档索引](README.md#包级文档)。
-- Storybook 与 MCP：`packages/ui`（6006），端点为 `http://127.0.0.1:6006/mcp`，仅 dev 时可用；见 [packages/ui/CLAUDE.md](packages/ui/CLAUDE.md)
+- Storybook 与 MCP：`packages/ui`（6006，启动后手动打开），端点为 `http://127.0.0.1:6006/mcp`，仅 dev 时可用；见 [packages/ui/CLAUDE.md](packages/ui/CLAUDE.md)
 - 类型检查：`pnpm check-types`（Turbo）；profile 与约束见 [packages/typescript-config/CLAUDE.md](packages/typescript-config/CLAUDE.md)，共享类型包边界见 [packages/types/CLAUDE.md](packages/types/CLAUDE.md)
 - 测试：`pnpm test`（Turbo，行覆盖率 ≥ 95%）、`pnpm test:watch`；profile 与测试文件约定见 [packages/vitest-config/CLAUDE.md](packages/vitest-config/CLAUDE.md)
 - 版本与发布：Changesets 固定组统一十一个包版本；功能 PR 带 `pnpm changeset`，合并 main 后机器人开 Version Packages PR；根版本由 `scripts/sync-version.mjs` 同步，见 [CLAUDE.md](CLAUDE.md)

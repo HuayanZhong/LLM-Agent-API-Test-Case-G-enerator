@@ -16,9 +16,12 @@
 ```bash
 pnpm --filter frontend dev     # next dev -p 3000
 pnpm --filter frontend build   # next build，产出 out/
+pnpm --filter frontend check-types  # next typegen 后运行 tsc --noEmit
 pnpm --filter frontend lint    # oxlint .，根配置
 pnpm --filter frontend format  # oxfmt --check .，根配置
 ```
+
+`check-types` 会先执行 `next typegen`，该命令加载生产阶段的 `next.config.ts`，因此需要合法的 `NEXT_PUBLIC_BFF_URL`：本地可放在 `apps/frontend/.env.production`，或临时执行 `NEXT_PUBLIC_BFF_URL=http://127.0.0.1:4000 pnpm --filter frontend check-types`。`next-env.d.ts` 由 Next 生成并被 Git 忽略，不要提交。
 
 `build` 使用 `output: "export"`，产物是 `apps/frontend/out/` 静态文件；`next start` 与静态导出不兼容，已从脚本移除。生产桌面端由 `apps/desktop` 通过 `app://` 协议加载这些文件。
 
