@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { EnvError } from "@workspace/config"
-import { loadConfig } from "./config.js"
+import { loadConfig } from "../config.js"
 
 describe("loadConfig", () => {
   it("缺失端口时使用 5000", () => {

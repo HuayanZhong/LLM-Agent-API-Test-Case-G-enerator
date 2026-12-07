@@ -9,7 +9,7 @@
 | [Frontend](../../apps/frontend/README.md) | 开发态由 Next 提供页面。打包后作为静态文件交给 Electron | 登录、注册、工作台与浏览器会话 ID |
 | [Desktop](../../apps/desktop/README.md) | 开发态打开 Next 地址。打包态加载 `app://bundle/` | 窗口、静态资源和最小 preload 桥 |
 | [BFF](../../apps/bff/README.md) | 独立 NestJS 进程，默认监听 `127.0.0.1:4000` | 认证、会话存储、续期、退出和 HTTP 契约 |
-| [Backend](../../apps/backend/README.md) | 独立 NestJS 进程，默认端口 5000 | 提供 `GET /health` |
+| [Backend](../../apps/backend/README.md) | 独立 NestJS 进程，默认端口 5000 | 提供 `GET /health`、内部 HTTP 边界骨架（请求 ID、统一错误、校验入口）与 Swagger 文档（`/docs`、`/docs-json`）；业务模块尚未接入 |
 | Supabase Auth | 项目配置的外部服务 | 邮箱密码验证、发验证码和凭证签发 |
 
 ```mermaid
@@ -19,7 +19,7 @@ flowchart LR
   bff -->|"登录、验证码和续期"| auth["Supabase Auth"]
 ```
 
-浏览器和 Electron 的渲染进程使用同一套页面与 BFF API。桌面打包仅托管静态页面，联调时独立启动 BFF。认证链路经过 Supabase Auth，backend 独立提供健康检查。
+浏览器和 Electron 的渲染进程使用同一套页面与 BFF API。桌面打包仅托管静态页面，联调时独立启动 BFF。认证链路经过 Supabase Auth，backend 独立提供健康检查、内部 HTTP 边界骨架与 Swagger 文档。
 
 ## 登录与会话恢复
 

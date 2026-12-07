@@ -80,7 +80,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 apps/frontend/   Next.js 16 + React 19 + Tailwind v4 静态导出前端（3000，src/）
 apps/desktop/    Electron Forge 8 桌面壳（开发态加载 3000；生产态 app:// 托管静态导出）
 apps/bff/        NestJS 12 BFF（4000，GET /health 与 /auth/login、/auth/session、/auth/logout；/docs 与 /docs-json；config/、types/、modules/{health,auth}，Supabase Auth 会话 + `x-session-id` + Zod 校验 + 两源 CORS + Swagger）
-apps/backend/    NestJS 12 本地服务骨架（5000，GET /health）
+apps/backend/    NestJS 12 本地服务骨架（5000，GET /health、/docs 与 /docs-json；HTTP 边界与 Swagger）
 packages/ui/     共享 shadcn 组件、cn() 与 Tailwind 样式（@workspace/ui）
 packages/types/  跨应用只读类型契约（@workspace/types；纯类型、无运行时产物）
 packages/config/ 环境变量解析与校验（@workspace/config；运行时工具、无构建）
@@ -103,7 +103,7 @@ doc/             当前设计的事实来源
 - `apps/frontend/CLAUDE.md`：Next App Router、静态导出约束、shadcn 安装位置、字体与主题、`AGENTS.md` 托管块。
 - `apps/desktop/CLAUDE.md`：Electron 主进程/preload、`app://` 协议、安全边界、Forge 打包与 pnpm hoisted 约束。
 - `apps/bff/CLAUDE.md`：BFF 边界、ESM 导入后缀、`BFF_PORT`（默认 4000）、`config/` / `types/` / `modules/` 分层、不连库/不带 ORM、Supabase Auth 端点（`x-session-id`、续期、Zod 校验、两源 CORS）。
-- `apps/backend/CLAUDE.md`：领域服务边界、ESM 导入后缀、`BACKEND_PORT`（默认 5000）。
+- `apps/backend/CLAUDE.md`：领域服务边界、ESM 导入后缀、`BACKEND_PORT`（默认 5000）、HTTP 边界与 Swagger。
 - `packages/ui/CLAUDE.md`：源码包、`exports`、`@source`、Storybook 与 MCP、组件只能从 app 目录添加。
 - `packages/types/CLAUDE.md`：共享类型准入边界、只允许 `import type`、controller 入参不进包。
 - `packages/config/CLAUDE.md`：env 解析与工厂语义、app schema 留在各自包、包内不写相对 import。

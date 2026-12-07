@@ -6,7 +6,7 @@
 
 - 承载接口 / 契约 / 用例 / 比对 / 知识 / 报告等业务能力（后续实现）。
 - 由 BFF 通过 HTTP 调用；不直接面向浏览器。
-- 当前只有 `GET /health`，返回 `{"status":"ok","service":"backend"}`。
+- 当前提供 `GET /health`、`GET /docs` 与 `GET /docs-json`；用例生成等业务尚未接入。
 
 ## 运行
 
@@ -29,11 +29,29 @@ pnpm --filter backend format     # oxfmt --check .，根配置
 apps/backend/
 +-- src/
 |   +-- main.ts          # NestFactory；listen(BACKEND_PORT ?? 5000)
-|   +-- app.module.ts    # 根模块
-|   +-- app.controller.ts# GET /health
+|   +-- bootstrap.ts     # 生产与测试共用的 HTTP 装配
+|   +-- app.module.ts    # 根模块，只做装配
+|   +-- config/          # env schema、请求头常量与 OpenAPI 文档
+|   +-- common/          # middleware / filters / exceptions
+|   +-- __tests__/       # HTTP 测试装配 helper 与边界测试
+|   +-- modules/
+|   |   +-- health/      # GET /health（controllers/、dtos/、__tests__/）
+|   |   +-- generation/  # 生成模块占位
 +-- nest-cli.json        # sourceRoot: src，deleteOutDir
 +-- tsconfig.json        # nodenext + types: ["node"]
 ```
+
+## HTTP 边界
+
+- 每个响应带 `X-Request-Id`：调用方传入非空值时原样复用，否则生成 UUID。
+- 访问日志记录同一请求 ID、方法、路由、状态码与耗时；不记录请求体。
+- 错误响应统一为 `{ statusCode, code, message, requestId }`；校验失败额外带 `fields`。
+- 声明 `@Body({ schema })` 的路由由全局 `StandardSchemaValidationPipe` 校验。
+
+## API 文档
+
+- `GET /docs`：Swagger UI。
+- `GET /docs-json`：OpenAPI 3 文档，先覆盖 `GET /health`。
 
 ## 依赖与边界
 

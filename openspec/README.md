@@ -5,7 +5,7 @@
 
 ## 当前活跃变更
 
-当前没有活跃变更。登录、注册、会话与 BFF HTTP 边界的行为已合并进主规格；历史差量与验收记录见 [`changes/archive/`](changes/archive/)。2026-12-06 的工具链加固与待验记录见 [`archive/2026-12-06-harden-workspace-toolchain/`](changes/archive/2026-12-06-harden-workspace-toolchain/proposal.md)。
+当前没有活跃变更。登录、注册、会话、BFF HTTP 边界与 backend HTTP 边界的行为已合并进主规格；历史差量与验收记录见 [`changes/archive/`](changes/archive/)。2026-12-07 的 backend 骨架与 Swagger 记录见 [`archive/2026-12-07-add-backend-skeleton/`](changes/archive/2026-12-07-add-backend-skeleton/proposal.md)；2026-12-06 的工具链加固与待验记录见 [`archive/2026-12-06-harden-workspace-toolchain/`](changes/archive/2026-12-06-harden-workspace-toolchain/proposal.md)。
 
 主规格描述现有实现。端点、请求体和响应见 [BFF OpenAPI](../apps/bff/openapi.json)。
 

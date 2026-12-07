@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`apps/backend` 是本地领域服务（NestJS 12 + ESM），监听 5000，只有 `GET /health`。
+`apps/backend` 是本地领域服务（NestJS 12 + ESM），监听 5000，现有 `GET /health`、`/docs` 与 `/docs-json`，模块目录在 `src/modules/`。
 
 - 本包说明：[README.md](README.md)
 - 本包 AI 规则：[CLAUDE.md](CLAUDE.md)
