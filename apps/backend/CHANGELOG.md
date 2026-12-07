@@ -1,5 +1,16 @@
 # backend
 
+## 0.5.0
+
+### ✨ Minor Changes
+
+- 补齐 backend HTTP 边界骨架：统一装配、请求 ID、统一错误体、全局校验入口与 Swagger 文档。 ([`2bce393`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/2bce393e4bc30a29f64a09964fb911a4a876fca5))
+
+### 🩹 Patch Changes
+
+- Updated dependencies []:
+  - @workspace/config@0.5.0
+
 ## 0.4.1
 
 ### 🩹 Patch Changes
