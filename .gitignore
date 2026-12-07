@@ -49,3 +49,6 @@ Thumbs.db
 *.tmp
 *.swp
 .cache/
+
+# 本地材质试验与教程参考图，不随仓库分发
+/scratch/
