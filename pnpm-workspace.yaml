@@ -81,6 +81,9 @@ catalogs:
     "@storybook/addon-a11y": ^11.0.0
     "@storybook/addon-themes": ^11.0.0
     "@storybook/addon-mcp": ^11.0.0
+    # peer 绑定 storybook 小版本（11.0.3 要求 storybook ^11.0.3），
+    # 精确锁定并随 storybook 同组升级，避免 addon 单独漂移。
+    "@storybook/addon-vitest": 11.0.2
 
   # 跨端共享运行时依赖：frontend 现用、backend 规划使用；ky 为 HTTP 客户端
   shared:
@@ -104,6 +107,11 @@ catalogs:
   testing:
     vitest: ^5.1.0
     "@vitest/coverage-v8": ^5.1.0
+    # 浏览器模式的 provider 与浏览器驱动；Chromium 由本地
+    # `pnpm exec playwright install chromium` 按需下载，不进安装脚本。
+    "@vitest/browser": ^5.1.0
+    "@vitest/browser-playwright": ^5.1.0
+    playwright: ^1.65.2
     jsdom: ^31.0.1
     "@testing-library/react": ^16.3.3
     "@testing-library/dom": ^10.4.2

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, userEvent, within } from "storybook/test"
 
 import { Checkbox } from "../src/components/checkbox"
 import { Label } from "../src/components/label"
@@ -49,6 +50,18 @@ export const WithLabel: Story = {
       </Label>
     </div>
   ),
+  // 点击标签应转发到复选框：验证 Label htmlFor 关联与 Radix 的切换行为。
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const checkbox = canvas.getByRole("checkbox", { name: "记住账号" })
+    const label = canvas.getByText("记住账号")
+
+    await userEvent.click(label)
+    await expect(checkbox).toBeChecked()
+
+    await userEvent.click(label)
+    await expect(checkbox).not.toBeChecked()
+  },
   parameters: {
     docs: { description: { story: "复选框与标签组合，点击标签可切换。" } },
   },

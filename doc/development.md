@@ -12,6 +12,13 @@
    ```
 
    安装成功后，可以运行根目录的 `pnpm test`。如果 Windows 报路径过长，检查 Git for Windows 的长路径设置，或缩短仓库路径。Electron 打包使用 pnpm 的 hoisted 布局。
+3. 需要运行 Storybook 浏览器测试时，再安装 Playwright 的 Chromium：
+
+   ```sh
+   pnpm exec playwright install chromium
+   ```
+
+   官方 CDN 不可达时用 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright pnpm exec playwright install chromium`。它只下载到本机缓存，不进入 `pnpm install`。
 
 ## 启动浏览器和 BFF
 
@@ -55,6 +62,7 @@
 | --- | --- |
 | 类型和静态检查 | `pnpm check-types`、`pnpm lint`、`pnpm format`、`pnpm format:root` |
 | 全量测试或本地 watch | `pnpm test`、`pnpm test:watch` |
+| Storybook 组件测试 | `pnpm --filter @workspace/ui test:storybook` |
 | 依赖一致性、死依赖、安全审计 | `pnpm sherif`、`pnpm knip`、`pnpm audit --audit-level=high` |
 | Changeset 兼容检查 / 根脚本测试 | `pnpm check:changesets`、`pnpm test:scripts` |
 | OpenSpec 结构校验 | `pnpm exec openspec validate --all --strict` |

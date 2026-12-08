@@ -11,5 +11,4 @@
 | 查 HTTP 请求、响应与错误码 | [BFF OpenAPI](../apps/bff/openapi.json) |
 | 查功能的规格基线、活跃变更和验收记录 | [OpenSpec 索引](../openspec/README.md) |
 | 改认证页面的布局、主题或文案 | [界面设计](ui-design.md) |
-| 按流光磨砂玻璃风格改造组件 | [流光磨砂玻璃样式](liquid-glass.md) |
 | 新写开发指南、架构页、ADR 或代理说明 | [文档写法与示例](writing.md) |

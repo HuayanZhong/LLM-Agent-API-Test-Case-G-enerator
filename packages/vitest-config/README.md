@@ -39,6 +39,8 @@ export default defineConfig({
 
 `coverage.enabled` 保持 `false`，由各包 `test` 脚本的 `--coverage` 打开。需要可视化报告时用 `--coverage.reporter=html`。
 
+`packages/ui` 另有 `storybook` 浏览器 project：它在包内移除 profile 的 `thresholds`，由 `test` 脚本传 `--coverage.thresholds.lines=95`，避免 story 覆盖率运行被 95% 门槛拦截。共享 profile 的默认门槛与其他包的行为不变。
+
 ## 目录
 
 ```text
@@ -56,7 +58,7 @@ packages/vitest-config/
 - `vitest` 只用于类型（`import type { ViteUserConfig }`）；运行时零依赖。
 - 只放无路径语义的 `test` 选项。`include` / `setupFiles` / `coverage.include` / `coverage.exclude` 必须留在消费包：Vitest 按包根解析这些路径，放进本包会指错位置。
 - 本包以 `.ts` 源码直接给 Node 加载，依赖 Node 26 的类型剥离与 pnpm 的 workspace 符号链接（`engines` 已锁 `>=26.12.1`）；不要把本包目录复制进 `node_modules`。
-- Oxlint / Oxfmt 配置在仓库根，本包只提供 `lint` / `format` 脚本；不负责 Storybook `addon-vitest` 与 Playwright。
+- Oxlint / Oxfmt 配置在仓库根，本包只提供 `lint` / `format` 脚本；不提供 Storybook `addon-vitest` 与 Playwright 配置，浏览器测试留在 `packages/ui`。
 
 ## 相关文档
 

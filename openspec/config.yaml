@@ -19,7 +19,8 @@ context: |
   会话 ID 保存在当前窗口的 sessionStorage），apps/desktop 是 Electron 45 + Forge 8 桌面壳
   （开发态加载 3000，生产态 app:// 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，
   窗口最小 800×600，Windows x64 ZIP），
-  packages/ui 提供 shadcn radix-nova 组件、共享样式与 Storybook 11（6006，启动后手动打开）；
+  packages/ui 提供 shadcn radix-nova 组件、共享样式与 Storybook 11（6006，启动后手动打开；
+  test:storybook 在 Playwright Chromium 中把 stories 作为组件测试运行）；
   packages/i18n 提供中英双语文案目录、语言配置与键集合校验（@workspace/i18n；
   源码包、无构建；只放 JSON 与纯 TS，不依赖 React/Next；所有用户可见文案以 zh-CN 为事实来源）；
   packages/types 提供跨应用只读类型契约（@workspace/types；纯类型、无运行时产物，
@@ -34,6 +35,7 @@ context: |
   packages/typescript-config 提供 base / nextjs / react-library / nestjs 四个共享 tsconfig profile，
   根 pnpm check-types 经 Turbo 并行执行；packages/vitest-config 提供 base / react 两个 Vitest profile，
   覆盖率 reporter 为 text / lcov / json-summary，根 pnpm test 经 Turbo 并行执行并卡 95% 行覆盖率；
+  packages/ui 的 storybook project 在包内移除共享门槛，由 test 脚本传 --coverage.thresholds.lines=95；
   apps/backend 与 apps/bff 是 NestJS 12 + ESM 骨架，分别监听 BACKEND_PORT（默认 5000）
   与 BFF_PORT（默认 4000，BFF 只绑定 127.0.0.1）；backend 提供 GET /health 与 HTTP 边界骨架
   （X-Request-Id、统一错误体、StandardSchemaValidationPipe 入口）以及 /docs 与 /docs-json Swagger 文档，
@@ -81,13 +83,13 @@ context: |
 
   技术栈（部分已落地）：Electron 45 + Electron Forge 8 + Next.js 16 / React 19 / Tailwind v4 / shadcn 桌面端（3000；生产态静态导出）；
   NestJS 12 的 BFF（4000）与本地服务（5000）；LangGraph.js + LangChain.js + Zod；
-  Storybook 11（@storybook/react-vite）与 @storybook/addon-mcp（docs / stories / review 工具集，不含 test-run）；
-  ky + Vitest（已接入，行覆盖率门槛 95%）；Oxlint + Oxfmt（已接入）；chrome-devtools MCP；
+  Storybook 11（@storybook/react-vite + @storybook/addon-vitest 浏览器组件测试）与 @storybook/addon-mcp（docs / stories / review / test-run 工具集）；
+  ky + Vitest（已接入，行覆盖率门槛 95%；Storybook stories 可作浏览器组件测试）；Oxlint + Oxfmt（已接入）；chrome-devtools MCP；
   Supabase（Postgres / pgvector / Auth / Storage）+ MikroORM；A2A。
 
   文档约定：根 README / CLAUDE / AGENTS 是全局索引；每个 workspace 包另有
   README.md / CLAUDE.md / AGENTS.md，包本地事实（命令、端口、边界）以包 README 为准。
-  Storybook 的 MCP 端点 http://127.0.0.1:6006/mcp 只在 dev 时可用，暂不含 test-run。
+  Storybook 的 MCP 端点 http://127.0.0.1:6006/mcp 只在 dev 时可用，含 run-story-tests。
   前端类型检查先跑 next typegen，需要合法的 NEXT_PUBLIC_BFF_URL；next-env.d.ts 由 Next 生成并被忽略。
   Changeset 只用标准 frontmatter；`_` 元数据由 `pnpm check:changesets` 在发布 Action 之前拦截。
 
