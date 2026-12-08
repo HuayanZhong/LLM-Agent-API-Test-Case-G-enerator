@@ -2159,7 +2159,7 @@
   "info": {
     "title": "BFF API",
     "description": "渲染进程与 BFF 之间的认证与会话契约。Supabase token 只存在于 BFF 进程内，渲染进程持有不透明会话 id，并通过 `x-session-id` 请求头携带。BFF 在响应头 `X-Request-Id` 中返回请求追踪标识。",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "contact": {}
   },
   "tags": [],

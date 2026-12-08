@@ -1,5 +1,11 @@
 # @workspace/ui
 
+## 0.6.0
+
+### ✨ Minor Changes
+
+- Storybook 接入 Vitest 浏览器组件测试（`test:storybook`），补齐全部组件 stories 与交互示例，并修复可访问性告警 ([`e8eae90`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/e8eae90524707818ea55192d33911627b3ee0e36))
+
 ## 0.5.0
 
 No changes in this release.
