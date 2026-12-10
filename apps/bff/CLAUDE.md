@@ -54,6 +54,7 @@ pnpm --filter bff start:prod
 - 注册接口位于 `/auth/register`、`/auth/register/resend` 和 `/auth/register/verify`。新邮箱发码与重发返回 204，验证成功返回 200 和新建的 BFF 会话；已确认邮箱重复注册返回 409 `email_already_registered`。邮箱确认开启时 Supabase 不报错，而是返回 `identities` 为空的混淆用户，`AuthService.register` 据此判定重复；关闭邮箱确认时上游返回的 `user_already_exists` 也映射为同一公开码。重发对未注册、已确认与未确认邮箱都返回 204，不暴露账号状态。Supabase 的 Confirm sign up 模板输出 `{{ .Token }}`。
 - `openapi.json` 是生成物且提交进仓库：它由 `src/scripts/export-openapi.ts` 生成，是 Apifox 等工具的 Git 导入源。改动 controller、`dtos/*.schema.ts` 或响应注解后，必须执行 `pnpm --filter bff openapi:export` 并提交新文件；脚本只装配容器，不监听端口、不访问 Supabase，缺 env 时用占位值。
 - Lint / format 用根 `.oxlintrc.json` / `.oxfmtrc.json`，本包只提供 `lint` / `format` 脚本；Nest 源文件已统一为双引号、无分号。
+- 包内技能：`.claude/skills/` 是 Nest 官方 `@nestjs/skills`（`nestjs`、`nestjs-feature`、`nestjs-testing`、`nestjs-production`，未装 `nestjs-data`），只在 `apps/bff` 子树会话按需加载。通用配方与包级规则冲突时以本文件为准：相对 import 写 `.ts` 后缀（技能里是 `.js`）、校验只用 `@Body({ schema })` 且不许引入 `class-validator`、配置只用 `BFF_CONFIG` 而非 `@nestjs/config`、认证已由 Supabase Auth 承担而非 `@nestjs/authentication`。
 
 ## 改动前读什么
 
@@ -61,6 +62,7 @@ pnpm --filter bff start:prod
 - 后端边界：[../backend/CLAUDE.md](../backend/CLAUDE.md)
 - 文档同步：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
 - 注释规则：[../../.claude/rules/code-comments.md](../../.claude/rules/code-comments.md)
+- Nest 官方技能：`.claude/skills/`（见「本包约束」最后一条）
 
 ## 验证
 

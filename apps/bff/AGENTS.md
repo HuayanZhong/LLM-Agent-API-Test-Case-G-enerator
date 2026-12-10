@@ -4,6 +4,7 @@
 
 - 本包说明：[README.md](README.md)
 - 本包 AI 规则：[CLAUDE.md](CLAUDE.md)
+- 包内技能：`.claude/skills/`（Nest 官方 `@nestjs/skills`，升级用 `pnpm dlx @nestjs/skills add --dir apps/bff/.claude/skills`）；与包级规则冲突时以 [CLAUDE.md](CLAUDE.md) 为准
 - 本地服务：[../backend/AGENTS.md](../backend/AGENTS.md)
 - HTTP 契约：[openapi.json](openapi.json)
 - 根规则：[../../AGENTS.md](../../AGENTS.md)、[../../CLAUDE.md](../../CLAUDE.md)

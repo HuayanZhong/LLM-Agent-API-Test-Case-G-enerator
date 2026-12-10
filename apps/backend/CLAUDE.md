@@ -43,6 +43,7 @@ pnpm --filter backend start:prod
 - 跨应用共享类型只从 `@workspace/types` 用 `import type` 引用；controller 入参 DTO、`class-validator` 规则与装饰器类一律留在本包，不进共享包。
 - 当前没有数据库与 Agent；测试与 lint / format 已接入，覆盖 health、请求追踪、错误边界与 Swagger 文档。新增能力先走 OpenSpec 提案。
 - Lint / format 用根 `.oxlintrc.json` / `.oxfmtrc.json`，本包只提供 `lint` / `format` 脚本；Nest 源文件已统一为双引号、无分号。
+- 包内技能：`.claude/skills/` 是 Nest 官方 `@nestjs/skills`（`nestjs`、`nestjs-feature`、`nestjs-testing`、`nestjs-data`、`nestjs-production`），只在 `apps/backend` 子树会话按需加载。它们是通用配方，与本节或根 `CLAUDE.md` 冲突时以包级规则为准；`nestjs-data` 只在本包接入数据库时参考（当前无数据库），`nestjs-production` 的 `@nestjs/config` / `@nestjs/terminus` 方案与 `@workspace/config` 的 `loadConfig()` 并存前先评估，不要直接引入。
 
 ## 改动前读什么
 
@@ -50,6 +51,7 @@ pnpm --filter backend start:prod
 - BFF 边界：[../bff/CLAUDE.md](../bff/CLAUDE.md)
 - 文档同步：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
 - 注释规则：[../../.claude/rules/code-comments.md](../../.claude/rules/code-comments.md)
+- Nest 官方技能：`.claude/skills/`（见「本包约束」最后一条）
 
 ## 验证
 

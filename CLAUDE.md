@@ -60,9 +60,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 不配置项目级 `.claude/settings.json`，权限沿用默认模式与全局设置。
 - `.claude/rules/` 的两个规则带 `paths:` 前置元数据，路径清单以规则文件为准。两份规则通过 [AGENTS.md](AGENTS.md) 供各工具共用。编辑 `turbo.json` 等未命中路径过滤的文件时，仍按本文件「文档同步」节处理。
 - `shadcn` 与 `migrate-radix-to-base` 两个 skill 下沉在 `packages/ui/.claude/skills/`，只在 `packages/ui` 子树会话按需加载，根会话不可见；二者已从 `skills-lock.json` 与 `.agents/skills/` 移除。升级流程：`pnpm exec skills add shadcn-ui/ui`（重装到 `.agents/skills/`）→ 手动把新版目录搬到 `packages/ui/.claude/skills/` → `pnpm exec skills remove <skill>` 清掉 `.agents` 副本与锁条目。
+- Nest 官方技能（`@nestjs/skills@0.1.4`）下沉在 `apps/backend/.claude/skills/`（`nestjs`、`nestjs-feature`、`nestjs-testing`、`nestjs-data`、`nestjs-production`）与 `apps/bff/.claude/skills/`（同上，无 `nestjs-data`），只在对应 app 子树会话加载。用官方安装器 `pnpm dlx @nestjs/skills add <skill...> --dir apps/<app>/.claude/skills` 安装或更新，`remove` 卸载；每个技能目录内的 `.nestjs-skills` 标记带版本，不要手删。它们不进 `skills-lock.json`。技能是通用配方，与包级 `CLAUDE.md` 冲突时以包级为准（例如 BFF 相对 import 用 `.ts` 后缀、校验走 `@Body({ schema })`）。
 - `find-skills`（`vercel-labs/skills`）装在 `.agents/skills/` 并在 `.claude/skills/` 保留普通文件副本，用于按需求发现可安装 skill。
 - `frontend-design`（`anthropics/skills`）提供视觉层次、间距、排版与动效的设计方法论，与 `shadcn` 的组件用法互补；两处都保留普通文件副本。
-- 安装 skill 一律用 `pnpm exec skills add <owner/repo>@<skill> --agent claude-code`：必须带 `@<skill>`，不带后缀会把整仓 skill 全部装进来；必须带 `--agent claude-code`，默认行为会给 Claude Code 建符号链接，而 Windows `core.symlinks=false` 的干净克隆会把链接退化成文本文件。装完检查 `.agents/skills/` 与 `.claude/skills/` 是否各有一份副本，缺哪边就补。
+- 安装 skill 一律用 `pnpm exec skills add <owner/repo>@<skill> --agent claude-code`（自带官方安装器的包除外，见上面 `@nestjs/skills` 一条）：必须带 `@<skill>`，不带后缀会把整仓 skill 全部装进来；必须带 `--agent claude-code`，默认行为会给 Claude Code 建符号链接，而 Windows `core.symlinks=false` 的干净克隆会把链接退化成文本文件。装完检查 `.agents/skills/` 与 `.claude/skills/` 是否各有一份副本，缺哪边就补。
 
 ## CI 与自动化
 

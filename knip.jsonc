@@ -6,6 +6,7 @@
   "ignoreDependencies": ["@fission-ai/openspec"],
   "workspaces": {
     // Nest 的入口不经 import 引用；导出脚本由 package.json 的 openapi:export 调用。
+    // 包内 .claude/skills 已由根 ignore 覆盖。
     "apps/bff": {
       "entry": ["src/main.ts", "src/scripts/export-openapi.ts"],
     },
