@@ -36,8 +36,8 @@ packages/request/
 ├── tsconfig.json                  # 继承 @workspace/typescript-config/base.json
 ├── vitest.config.ts               # 继承 @workspace/vitest-config/base
 ├── README.md
-├── CLAUDE.md
-└── AGENTS.md
+├── CLAUDE.md   # 仅 @AGENTS.md 导入
+└── AGENTS.md   # 包级规则正文
 ```
 
 ## 用法
@@ -84,7 +84,7 @@ try {
 
 ## 相关文档
 
-- 根入口:[../../README.md](../../README.md)、[../../CLAUDE.md](../../CLAUDE.md)、[../../AGENTS.md](../../AGENTS.md)
+- 根入口:[../../README.md](../../README.md)、[../../AGENTS.md](../../AGENTS.md)
 - 行为规格:`shared-request` 能力,归档后位于 `openspec/specs/shared-request/spec.md`;索引见 [openspec/specs/](../../openspec/specs/)
-- 同类源码包约束:[../config/CLAUDE.md](../config/CLAUDE.md)
+- 同类源码包约束:[../config/AGENTS.md](../config/AGENTS.md)
 - 文档同步规则:[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)

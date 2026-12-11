@@ -61,7 +61,7 @@ apps/backend/
 
 ## 相关文档
 
-- 包级 AI 规则：[CLAUDE.md](CLAUDE.md)
+- 包级 AI 规则：[AGENTS.md](AGENTS.md)
 - 跨工具入口：[AGENTS.md](AGENTS.md)
 - 项目总览：[../../README.md](../../README.md)
 - BFF：[../bff/README.md](../bff/README.md)

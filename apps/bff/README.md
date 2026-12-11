@@ -117,7 +117,7 @@ apps/bff/
 
 ## 相关文档
 
-- 包级 AI 规则：[CLAUDE.md](CLAUDE.md)
+- 包级 AI 规则：[AGENTS.md](AGENTS.md)
 - 跨工具入口：[AGENTS.md](AGENTS.md)
 - 项目总览：[../../README.md](../../README.md)
 - 本地服务：[../backend/README.md](../backend/README.md)

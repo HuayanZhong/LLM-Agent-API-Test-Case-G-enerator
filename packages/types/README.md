@@ -43,8 +43,8 @@ packages/types/
 ├── package.json        # exports 指向 ./src/index.ts，无 build
 ├── tsconfig.json       继承 @workspace/typescript-config/base.json
 ├── README.md
-├── CLAUDE.md
-└── AGENTS.md
+├── CLAUDE.md   # 仅 @AGENTS.md 导入
+└── AGENTS.md   # 包级规则正文
 ```
 
 ## 依赖与边界
@@ -57,7 +57,7 @@ packages/types/
 
 ## 相关文档
 
-- 根入口：[../../README.md](../../README.md)、[../../CLAUDE.md](../../CLAUDE.md)、[../../AGENTS.md](../../AGENTS.md)
+- 根入口：[../../README.md](../../README.md)、[../../AGENTS.md](../../AGENTS.md)
 - 文档同步规则：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
 - 共享 tsconfig 包：[../typescript-config/README.md](../typescript-config/README.md)
 - 行为规格：`shared-types` 能力，归档后位于 `openspec/specs/shared-types/spec.md`；索引见 [openspec/specs/](../../openspec/specs/)

@@ -34,8 +34,8 @@ packages/i18n/
 ├── tsconfig.json          # 继承 base，Bundler 解析以读取 JSON
 ├── vitest.config.ts
 ├── README.md
-├── CLAUDE.md
-└── AGENTS.md
+├── CLAUDE.md   # 仅 @AGENTS.md 导入
+└── AGENTS.md   # 包级规则正文
 ```
 
 ## 依赖与边界
@@ -47,6 +47,6 @@ packages/i18n/
 
 ## 相关文档
 
-- 根入口：[../../README.md](../../README.md)、[../../CLAUDE.md](../../CLAUDE.md)、[../../AGENTS.md](../../AGENTS.md)
+- 根入口：[../../README.md](../../README.md)、[../../AGENTS.md](../../AGENTS.md)
 - 文档同步规则：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
-- 前端接入：[../../apps/frontend/CLAUDE.md](../../apps/frontend/CLAUDE.md)
+- 前端接入：[../../apps/frontend/AGENTS.md](../../apps/frontend/AGENTS.md)

@@ -176,7 +176,7 @@ lg (1024+)    ：grid-cols-2           完整品牌栏 + 表单
 - 不使用 `next/font/google` 或任何 webfont。
 - 不手工新建 shadcn 组件；组件由 CLI 拉入 `packages/ui`，本包只保留适配层。
 - 不改 registry 组件内部逻辑，只做必要的严格模式修复。
-- 风格改动同步更新本文件与 `apps/frontend/CLAUDE.md`；行为变化走 OpenSpec。
+- 风格改动同步更新本文件与 `apps/frontend/AGENTS.md`；行为变化走 OpenSpec。
 - 例外（尚未纳入词表）：Electron 主进程的窗口标题常量与开发态诊断页仍是中文硬编码。它们运行在无 React 的主进程、且本包保持零运行时依赖，跟随界面语言需要另立 IPC 变更。
 
 ## 10. 文件索引

@@ -12,7 +12,7 @@
 | 目标架构 | 目标与边界 → 组件分工 → 拟议链路 → 对应设计图 | [目标架构](architecture/target.md) |
 | 架构决策 ADR | 状态 → 背景和约束 → 备选方案 → 决策 → 后果 | [保留独立 BFF](architecture/decisions/0001-keep-independent-bff.md) |
 | 规格与验收 | 可观察的行为 → 条件与结果 → 验证环境、结果及证据 | [OpenSpec 索引](../openspec/README.md) |
-| `AGENTS.md` / `CLAUDE.md` | `AGENTS.md` 给入口与必读项，`CLAUDE.md` 给实现约束和容易踩的坑 | [根 AGENTS](../AGENTS.md) · [BFF CLAUDE](../apps/bff/CLAUDE.md) |
+| `AGENTS.md` / `CLAUDE.md` | `AGENTS.md` 是唯一规则正文；`CLAUDE.md` 只写 `@AGENTS.md` 一行 | [根 AGENTS](../AGENTS.md) · [BFF AGENTS](../apps/bff/AGENTS.md) |
 
 ## 写步骤和预期结果
 

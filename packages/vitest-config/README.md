@@ -49,8 +49,8 @@ packages/vitest-config/
 ├── package.json
 ├── tsconfig.json
 ├── README.md
-├── CLAUDE.md
-└── AGENTS.md
+├── CLAUDE.md   # 仅 @AGENTS.md 导入
+└── AGENTS.md   # 包级规则正文
 ```
 
 ## 依赖与边界
@@ -62,6 +62,6 @@ packages/vitest-config/
 
 ## 相关文档
 
-- 根入口：[../../README.md](../../README.md)、[../../CLAUDE.md](../../CLAUDE.md)、[../../AGENTS.md](../../AGENTS.md)
+- 根入口：[../../README.md](../../README.md)、[../../AGENTS.md](../../AGENTS.md)
 - 文档同步规则：[../../.claude/rules/doc-sync.md](../../.claude/rules/doc-sync.md)
 - 共享 tsconfig 包：[../typescript-config/README.md](../typescript-config/README.md)

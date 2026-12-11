@@ -1,2 +1,2 @@
-# 有 AGENTS.md 的目录仍以 AGENTS.md 为入口；只有缺少入口时才回退到 CLAUDE.md。
+# AGENTS.md 是唯一规则正文；CLAUDE.md 只有 @AGENTS.md 一行，作为别的工具的兜底入口。
 project_doc_fallback_filenames = ["CLAUDE.md"]

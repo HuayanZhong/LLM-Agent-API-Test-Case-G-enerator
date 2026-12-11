@@ -87,8 +87,8 @@ context: |
   ky + Vitest（已接入，行覆盖率门槛 95%；Storybook stories 可作浏览器组件测试）；Oxlint + Oxfmt（已接入）；chrome-devtools MCP；
   Supabase（Postgres / pgvector / Auth / Storage）+ MikroORM；A2A。
 
-  文档约定：根 README / CLAUDE / AGENTS 是全局索引；每个 workspace 包另有
-  README.md / CLAUDE.md / AGENTS.md，包本地事实（命令、端口、边界）以包 README 为准。
+  文档约定：根 AGENTS.md 是唯一规则正文与全局索引，根 CLAUDE.md 只有 `@AGENTS.md`；每个 workspace 包另有
+  README.md / AGENTS.md 与只做导入的 CLAUDE.md，包级规则在 AGENTS.md，包本地事实（命令、端口、边界）以包 README 为准。
   Storybook 的 MCP 端点 http://127.0.0.1:6006/mcp 只在 dev 时可用，含 run-story-tests。
   前端类型检查先跑 next typegen，需要合法的 NEXT_PUBLIC_BFF_URL；next-env.d.ts 由 Next 生成并被忽略。
   Changeset 只用标准 frontmatter；`_` 元数据由 `pnpm check:changesets` 在发布 Action 之前拦截。
