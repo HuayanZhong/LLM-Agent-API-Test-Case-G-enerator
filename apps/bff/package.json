@@ -1,6 +1,6 @@
 {
   "name": "bff",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "NestJS 12 BFF（127.0.0.1:4000，认证会话与 OpenAPI 文档）",
