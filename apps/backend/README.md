@@ -5,7 +5,7 @@
 ## 职责
 
 - 承载接口 / 契约 / 用例 / 比对 / 知识 / 报告等业务能力（后续实现）。
-- 由 BFF 通过 HTTP 调用；不直接面向浏览器。
+- 面向 BFF 提供内部服务，不直接面向浏览器。当前 BFF 尚未调用本服务。
 - 当前提供 `GET /health`、`GET /docs` 与 `GET /docs-json`；用例生成等业务尚未接入。
 
 ## 运行
@@ -56,12 +56,12 @@ apps/backend/
 ## 依赖与边界
 
 - 依赖走 `pnpm-workspace.yaml` 的 `backend` catalog；`typescript`、`@types/node` 走 `tooling`。
-- 不直接 import `apps/bff` 或前端源码；跨进程只走 HTTP / A2A。
+- 不直接 import `apps/bff` 或前端源码。当前服务提供 HTTP 入口，后续跨进程调用按对应变更约定的契约接入。
 - 当前没有数据库、Agent；测试与 lint / format 已接入。
 
 ## 相关文档
 
 - 包级 AI 规则：[AGENTS.md](AGENTS.md)
-- 跨工具入口：[AGENTS.md](AGENTS.md)
+- 跨工具入口：[根 AGENTS.md](../../AGENTS.md)
 - 项目总览：[../../README.md](../../README.md)
 - BFF：[../bff/README.md](../bff/README.md)

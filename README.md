@@ -29,8 +29,9 @@
 | --- | --- |
 | 项目各类文档放在哪里 | [文档索引](doc/README.md) |
 | 各进程现在怎么启动、认证经过哪里 | [系统现状](doc/architecture/current.md) |
-| 论文目标架构及各张设计图 | [目标架构](doc/architecture/target.md) |
+| 系统要解决的问题、业务流程与技术分工 | [目标架构](doc/architecture/target.md) |
 | 为什么保留独立 BFF | [架构决策 0001](doc/architecture/decisions/0001-keep-independent-bff.md) |
+| 早期方案和图件证据 | [历史资料](doc/archive/README.md) |
 | HTTP 接口如何调用、行为验收到哪一步 | [OpenAPI](apps/bff/openapi.json) · [OpenSpec 索引](openspec/README.md) |
 | 怎样贡献代码与维护文档 | [开发与联调](doc/development.md#提交和发布) · [文档写法](doc/writing.md) · [代理协作入口](AGENTS.md) |
 

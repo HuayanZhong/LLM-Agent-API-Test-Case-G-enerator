@@ -4,7 +4,7 @@
 
 ## 仓库现状
 
-当前可运行的应用、进程边界和业务规划见[系统现状](doc/architecture/current.md)与[目标架构](doc/architecture/target.md)。
+查当前可运行的功能和进程边界见[系统现状](doc/architecture/current.md)。讨论后续业务先看[目标架构](doc/architecture/target.md)的两张总图。已采纳的取舍见[架构决策](doc/architecture/decisions/)，行为约定见[规格索引](openspec/README.md)。[历史资料](doc/archive/README.md)只用于追溯当时的讨论。
 
 ## 常用命令
 
@@ -80,9 +80,10 @@
 ```text
 apps/frontend/   Next.js 16 + React 19 + Tailwind v4 静态导出前端（3000，src/）
 apps/desktop/    Electron Forge 8 桌面壳（开发态加载 3000；生产态 app:// 托管静态导出）
-apps/bff/        NestJS 12 BFF（4000，GET /health 与 /auth/login、/auth/session、/auth/logout；/docs 与 /docs-json；config/、types/、modules/{health,auth}，Supabase Auth 会话 + `x-session-id` + Zod 校验 + 两源 CORS + Swagger）
+apps/bff/        NestJS 12 BFF（4000，健康检查、登录、注册、会话与 HTTP 契约）
 apps/backend/    NestJS 12 本地服务骨架（5000，GET /health、/docs 与 /docs-json；HTTP 边界与 Swagger）
 packages/ui/     共享 shadcn 组件、cn() 与 Tailwind 样式（@workspace/ui）
+packages/i18n/   中英文案与语言配置（@workspace/i18n）
 packages/types/  跨应用只读类型契约（@workspace/types；纯类型、无运行时产物）
 packages/config/ 环境变量解析与校验（@workspace/config；运行时工具、无构建）
 packages/request/ ky 请求基础设施（@workspace/request；实例工厂 + 浏览器 preset，无构建）
@@ -92,7 +93,7 @@ packages/vitest-config/      共享 Vitest profile（@workspace/vitest-config）
 renovate.json    依赖升级与 GitHub Actions digest 固定
 .oxlintrc.json   共享 Oxlint 配置（不用 packages 包化）
 .oxfmtrc.json    共享 Oxfmt 配置
-doc/             当前设计的事实来源
+doc/             运行现状、设计方向、开发指南与历史资料
 ```
 
 图件用途、可编辑来源与生成证据见 [设计文档索引](doc/README.md)。
@@ -106,6 +107,7 @@ doc/             当前设计的事实来源
 - `apps/bff/AGENTS.md`：BFF 边界、ESM 导入后缀、`BFF_PORT`（默认 4000）、`config/` / `types/` / `modules/` 分层、不连库/不带 ORM、Supabase Auth 端点（`x-session-id`、续期、Zod 校验、两源 CORS）。
 - `apps/backend/AGENTS.md`：领域服务边界、ESM 导入后缀、`BACKEND_PORT`（默认 5000）、HTTP 边界与 Swagger。
 - `packages/ui/AGENTS.md`：源码包、`exports`、`@source`、Storybook 与 MCP、组件只能从 app 目录添加。
+- `packages/i18n/AGENTS.md`：中英文案、语言配置与词条一致性检查。
 - `packages/types/AGENTS.md`：共享类型准入边界、只允许 `import type`、controller 入参不进包。
 - `packages/config/AGENTS.md`：env 解析与工厂语义、app schema 留在各自包、包内不写相对 import。
 - `packages/request/AGENTS.md`：单文件自包含、不读环境变量、baseURL 用 ky 的 `prefix` 语义、ky 2 与 1.x 差异注意点。
@@ -114,14 +116,11 @@ doc/             当前设计的事实来源
 
 每个包同时有 `README.md`、`AGENTS.md` 与只做导入的 `CLAUDE.md`；三份文件的分工与章节要求见 [.claude/rules/doc-sync.md](.claude/rules/doc-sync.md)。
 
-## 技术栈与当前实现
+## 当前实现与后续选型
 
-- 当前实现和端口见[系统现状](doc/architecture/current.md)。认证路由位于 [BFF 认证模块](apps/bff/src/modules/auth/)，行为验收进度见 [OpenSpec 索引](openspec/README.md)。
-- 桌面端：Electron 主进程负责窗口（Windows WCO 标题栏、系统按钮与主题同步）、`app://` 协议与安全边界；渲染进程只跑 Next 静态导出。BFF / backend / MCP 的进程托管仍是后续变更。
-- 后端：NestJS 本地运行；LangGraph.js 编排 Agent，LangChain.js 接模型，Zod 定义 Case IR 与结构化输出。
-- 执行：`ky` 发请求 + Vitest 断言；`chrome-devtools` MCP 只做页面采集，不承担批量接口执行。
-- 数据：Supabase（Postgres、pgvector、Auth、Storage）经 MikroORM 访问；GraphRAG 用邻接表 + 递归 CTE 配合 pgvector；OKF 文档放 Storage。
-- 协同：A2A 负责任务派发与状态回传；Deep Agents 是可选增强，不进主架构。
+- Electron 主进程管理窗口和 `app://` 静态资源。浏览器与桌面共用前端和独立 BFF。BFF 对接 Supabase Auth，认证验收见[记录](openspec/README.md#认证验收)。Backend 当前提供内部 HTTP 边界和健康检查。
+- 后续工作按[职责分工](doc/architecture/bff.md)展开。页面采集用于补充上下文，批量接口执行由执行器承担。检索提供线索，领域规则结合测试预期和证据作出判定。
+- 早期讨论过的智能体框架、业务存储、通信协议及图中的模块划分是设计参考。按具体变更评估实现方式，避免从历史示例推导出固定的目录、表结构或接口路径。
 
 ## 文档同步
 
@@ -152,7 +151,7 @@ doc/             当前设计的事实来源
 
 ## 重新生成图
 
-图件源文件、生成产物和再生成命令见[架构图维护](doc/architecture/diagrams/README.md)。
+图件源文件、生成产物和再生成命令见[架构图维护](doc/architecture/diagrams/README.md)。修改当前设计时使用该页指向的图源，归档版本保留原貌。
 
 ## 入口与索引
 

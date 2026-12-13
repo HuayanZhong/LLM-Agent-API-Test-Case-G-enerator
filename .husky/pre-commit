@@ -1,2 +1,4 @@
 # 只处理暂存文件；全量检查由 CI 的 quality workflow 负责
-pnpm exec lint-staged
+# Windows 下 lint-staged 默认按 8191 字符切分，但实际经 cmd.exe 时每个路径还要加引号并
+# 转义元字符，切出来的命令仍会超长（"命令行太长"）。降到 4096 让两种长度都不超。
+pnpm exec lint-staged --max-arg-length 4096

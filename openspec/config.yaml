@@ -4,94 +4,27 @@ context: |
   语言：zh-CN
   所有 OpenSpec 产物必须用中文撰写；结构化标题与 SHALL/MUST 关键词保留英文。
 
-  项目：基于大模型智能体的接口测试用例辅助生成系统（本科毕设）。
-  目标：别人交付已做好的功能 / 组件后，AI 按接口生成用例与测试数据，Agent 执行测试，
-  再与正常现场记忆 / GraphRAG / OKF 比对；不一致时重放复现并出测试报告，一致时沉淀知识。
-  红线：系统只诊断与复验，不改代码；测试报告是唯一交付物；关键节点由人确认。
+  项目为本科毕设「基于大模型智能体的接口测试用例辅助生成系统」。
+  开发或测试人员提供已实现的功能和接口线索。系统按需采集页面、请求及业务状态，
+  辅助生成用例和测试数据，执行后按场景预期与实际证据判定。知识检索提供线索，
+  经确认的正常现场可供重放复验。系统只诊断与复验，不改被测代码、不给修复方案。
+  测试报告是唯一对外交付物，关键节点由人确认。
 
-  当前状态：pnpm monorepo；apps/frontend 是 Next.js 16 + React 19 + Tailwind v4 前端
-  （3000，src/，output: "export" 静态导出到 out/；当前 `/` 客户端跳转 `/login/`，
-  `/login/` 与 `/workspace/` 经 BFF 完成登录、会话确认与退出，`/register/` 经 BFF 完成邮箱验证码注册，
-  支持中英双语切换（语言偏好本地持久化，URL 不变，不启用 [locale] 路由），
-  根 layout 挂全局点击火花特效（@workspace/ui/components/click-spark，颜色随主题令牌切换）
-  与全局窗口标题栏（src/components/layout/app-titlebar：透明 WCO、无标题/图标，
-  语言/主题入口位于系统按钮左侧；系统按钮符号色随主题同步），
-  会话 ID 保存在当前窗口的 sessionStorage），apps/desktop 是 Electron 45 + Forge 8 桌面壳
-  （开发态加载 3000，生产态 app:// 托管静态导出，Windows 下 WCO 透明标题栏保留系统按钮，
-  窗口最小 800×600，Windows x64 ZIP），
-  packages/ui 提供 shadcn radix-nova 组件、共享样式与 Storybook 11（6006，启动后手动打开；
-  test:storybook 在 Playwright Chromium 中把 stories 作为组件测试运行）；
-  packages/i18n 提供中英双语文案目录、语言配置与键集合校验（@workspace/i18n；
-  源码包、无构建；只放 JSON 与纯 TS，不依赖 React/Next；所有用户可见文案以 zh-CN 为事实来源）；
-  packages/types 提供跨应用只读类型契约（@workspace/types；纯类型、无运行时产物，
-  消费方只用 import type；当前含 DesktopPlatform、TitleBarTheme、DesktopBridge、AuthUser、AuthSession、FieldError 与 HttpErrorBody；
-  controller 入参 DTO 与主进程内部契约不上移）；
-  packages/config 提供环境变量解析与校验（@workspace/config；运行时工具、无构建，
-  各应用在自己的 config 模块定义 schema 并调用 loadConfig（BFF 与 backend 为 src/config/config.ts），非法值启动即失败；
-  .env 加载仍由根脚本负责）；
-  packages/request 提供 HTTP 请求基础设施（@workspace/request；ky 2 实例工厂 + 浏览器 preset，
-  源码包、无构建，baseURL 由调用方传入，包内不读环境变量，错误类型直接暴露 ky 2 原生类，
-  不含业务接口封装）；
-  packages/typescript-config 提供 base / nextjs / react-library / nestjs 四个共享 tsconfig profile，
-  根 pnpm check-types 经 Turbo 并行执行；packages/vitest-config 提供 base / react 两个 Vitest profile，
-  覆盖率 reporter 为 text / lcov / json-summary，根 pnpm test 经 Turbo 并行执行并卡 95% 行覆盖率；
-  packages/ui 的 storybook project 在包内移除共享门槛，由 test 脚本传 --coverage.thresholds.lines=95；
-  apps/backend 与 apps/bff 是 NestJS 12 + ESM 骨架，分别监听 BACKEND_PORT（默认 5000）
-  与 BFF_PORT（默认 4000，BFF 只绑定 127.0.0.1）；backend 提供 GET /health 与 HTTP 边界骨架
-  （X-Request-Id、统一错误体、StandardSchemaValidationPipe 入口）以及 /docs 与 /docs-json Swagger 文档，
-  业务模块尚未接入；BFF 按 config/、common/ 与
-  modules/{health,auth}/{controllers,services,dtos,guards,mappers,providers,types}/ 分层，auth 提供 Supabase Auth 客户端、
-  内存会话与 POST /auth/login、GET /auth/session、
-  POST /auth/logout 及注册发码、重发和验证端点：渲染进程用 x-session-id 头携带不透明会话 id，会话临近到期时用
-  refresh token 续期，入参用 zod + Nest 12 StandardSchemaValidationPipe 校验，CORS 只放行
-  http://localhost:3000 与 app://bundle；/docs 提供 Swagger UI、/docs-json 提供 OpenAPI 3.0
-  （schema 由同一套 zod 生成）；应用路由默认验证会话，错误响应与访问日志可通过 X-Request-Id 关联；
-  JSON 成功响应复用 Zod schema 序列化，认证表单按公开错误码与字段反馈；业务模块尚未接入；
-  根 pnpm build 经 Turbo 构建四个 app（desktop 先复制前端 out 到 renderer）；
-  pnpm-workspace.yaml 设 nodeLinker: hoisted（Forge 8 要求）；
-  lint / format 已接入 Oxlint / Oxfmt（根配置 + 十一个包脚本），根配置文件由 format:root 检查。
-  前端按 feature 切片：app/ 只做路由装配，认证域在 features/auth/{api,components,hooks,lib}；
-  共享层分 providers/（全局上下文）、components/（窗口 chrome 与切换控件）、config/（构建期配置；
-  生产构建在 next.config.ts 校验 BFF 地址）、lib/（共享客户端与纯逻辑）与 types/；
-  packages/ui 组件保持 shadcn CLI 的平铺结构。
-  项目文档入口在 doc/README.md。运行现状和目标架构分别在 doc/architecture/current.md 与 target.md。
-  OpenSpec 主规格和活跃差量的阅读顺序见 openspec/README.md。
+  当前是 pnpm 和 Turbo 管理的工作区。浏览器与 Electron 共用 Next.js 静态前端。
+  NestJS BFF 负责 Supabase Auth 登录、注册和会话，窗口只持有不透明会话 ID。
+  Backend 是独立的 NestJS 服务骨架，现有健康检查、内部 HTTP 边界与接口文档。
+  用例生成、执行、判定、知识沉淀和报告属于后续能力。
 
-  环境变量：根 .env.example 是唯一声明入口，实际值放 .env / .env.development / .env.production；
-  dev / test / test:watch 按 .env → .env.development 顺序加载，build 按 .env → .env.production 加载，
-  再由 Turbo 启动任务；前端 NEXT_PUBLIC_* 的实际值放 apps/frontend/.env.development / .env.production，
-  由 Next 原生加载；ELECTRON_RENDERER_URL 控制桌面壳开发态加载地址（默认 http://localhost:3000）；
-  BFF 认证需要 SUPABASE_URL、SUPABASE_PUBLISHABLE_KEY、BFF_INTERNAL_TOKEN（至少 32 字符）
-  与 BACKEND_URL（默认 http://127.0.0.1:5000）；
-  变量必须同时写进 turbo.json 对应任务的 env，
-  否则 Turbo 默认 strict 模式不会传给任务；.env*、apps/frontend/.env* 与 .nvmrc 在 globalDependencies 中。
+  判断现状请查 doc/architecture/current.md、相关包的 README.md、源码和测试。
+  已采纳的架构取舍在 doc/architecture/decisions/。行为约定查 openspec/specs/，
+  同时核对 openspec/changes/ 中尚未归档的差量。验收记录入口在 openspec/README.md。
+  doc/architecture/target.md 用两张图说明业务方向和职责。后续的协议、数据结构、
+  模型与工具按具体变更评估。doc/archive/ 中的审查、旧图与实现示例只作历史参考。
 
-  CI：.github/workflows 按 quality / test / build / security / labeler / release / renovate 拆分，
-  共用 .github/actions/setup；action 按 SHA 固定，permissions 默认 contents: read；
-  不接 AI PR 审查（claude-code-action 只认官方 key 或 Bedrock / Vertex，第三方中转在 CI 不可用；
-  需要时用仓库 Rulesets 的 Copilot code review）；Renovate 由 renovate workflow 自托管，
-  major 先进入 Dependency Dashboard 审批，patch/minor 为符合发布等待期的版本直接发升级 PR，
-  并按每周运行维护锁文件，合并走仓库现有审批。
-
-  提交门禁：husky 经 prepare 安装，pre-commit 用 lint-staged 只对暂存文件跑 oxlint --fix 与 oxfmt，
-  commit-msg 用 commitlint 校验 conventional 提交信息；全量检查仍由 CI 负责，跳过用 git commit --no-verify。
-  质量检查新增 sherif（依赖版本 / 依赖类型 / workspace 一致性）与 knip（死依赖、死引用、死文件、死导出，
-  配置在根 knip.jsonc），两者都进 quality workflow；knip:fix / sherif:fix 只在本地人工确认后使用。
-  版本管理：Changesets 固定组统一十一个 workspace 包版本，配置在 .changeset/config.json；
-  功能 PR 带 changeset，合并 main 后 release workflow 用 changesets/action 开/更新 Version Packages PR；
-  不发布 npm、不打 tag；根 package.json 由 scripts/sync-version.mjs 同步。
-
-  技术栈（部分已落地）：Electron 45 + Electron Forge 8 + Next.js 16 / React 19 / Tailwind v4 / shadcn 桌面端（3000；生产态静态导出）；
-  NestJS 12 的 BFF（4000）与本地服务（5000）；LangGraph.js + LangChain.js + Zod；
-  Storybook 11（@storybook/react-vite + @storybook/addon-vitest 浏览器组件测试）与 @storybook/addon-mcp（docs / stories / review / test-run 工具集）；
-  ky + Vitest（已接入，行覆盖率门槛 95%；Storybook stories 可作浏览器组件测试）；Oxlint + Oxfmt（已接入）；chrome-devtools MCP；
-  Supabase（Postgres / pgvector / Auth / Storage）+ MikroORM；A2A。
-
-  文档约定：根 AGENTS.md 是唯一规则正文与全局索引，根 CLAUDE.md 只有 `@AGENTS.md`；每个 workspace 包另有
-  README.md / AGENTS.md 与只做导入的 CLAUDE.md，包级规则在 AGENTS.md，包本地事实（命令、端口、边界）以包 README 为准。
-  Storybook 的 MCP 端点 http://127.0.0.1:6006/mcp 只在 dev 时可用，含 run-story-tests。
-  前端类型检查先跑 next typegen，需要合法的 NEXT_PUBLIC_BFF_URL；next-env.d.ts 由 Next 生成并被忽略。
-  Changeset 只用标准 frontmatter；`_` 元数据由 `pnpm check:changesets` 在发布 Action 之前拦截。
+  协作规则见根目录和相关包的 AGENTS.md。环境变量、联调与发布查 doc/development.md，
+  UI 方向见 doc/ui-design.md，BFF 公开 HTTP 契约见 apps/bff/openapi.json。
+  检查使用 Oxc、TypeScript 和 Vitest，根测试行覆盖率门槛为 95%，Storybook 组件测试单独运行。
+  新功能或行为变更先提案，人工确认计划后再实现，归档前校验。文档按实际影响同步。
 
 # 按产物类型的规则（可选）
 # 为特定产物添加自定义规则。

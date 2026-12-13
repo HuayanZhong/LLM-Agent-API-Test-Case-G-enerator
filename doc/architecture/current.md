@@ -1,6 +1,6 @@
 # 系统现状
 
-这页用于理解当前代码怎样运行，以及认证故障应该从哪里查。用例生成、执行和进度流的设计见[目标架构](target.md)。
+这页说明各进程怎样运行，以及认证故障应该从哪里查。目前可以登录、注册、恢复会话和退出。用例生成、执行、判定和报告仍处于[目标架构](target.md)阶段。
 
 ## 运行边界
 
@@ -19,13 +19,13 @@ flowchart LR
   bff -->|"登录、验证码和续期"| auth["Supabase Auth"]
 ```
 
-浏览器和 Electron 的渲染进程使用同一套页面与 BFF API。桌面打包仅托管静态页面，联调时独立启动 BFF。认证链路经过 Supabase Auth，backend 独立提供健康检查、内部 HTTP 边界骨架与 Swagger 文档。
+浏览器和 Electron 使用同一套页面与 BFF API。打包版桌面壳只托管静态页面，认证需要独立运行 BFF。当前认证链路不经过 Backend。
 
 ## 登录与会话恢复
 
 1. 登录页将邮箱和密码提交给 BFF。BFF 调用 Supabase Auth，把上游凭证留在进程内，向前端返回会话 ID 和用户信息。
 2. 前端保存会话 ID 到当前窗口的 `sessionStorage`，转到 `/workspace/`。工作台加载时用 `GET /auth/session` 确认身份，成功后显示用户信息。
-3. BFF 在上游凭证临近到期时执行续期。同一会话的并发续期共用一次刷新，写回前核对返回的用户 ID，并确认原会话仍然有效。
+3. BFF 查询会话时，若上游凭证临近到期就执行续期。同一会话的并发续期共用一次刷新，写回前核对返回的用户 ID，并确认原会话仍然有效。
 4. 用户退出时，BFF 先删除本地会话，再尝试在 Supabase 吊销当前会话。工作台收到退出成功后清除窗口里的 ID。
 
 关键代码位于 [前端认证请求](../../apps/frontend/src/features/auth/api/auth-api.ts)、[会话门禁](../../apps/frontend/src/features/auth/hooks/use-session.ts)与[工作台](../../apps/frontend/src/app/workspace/page.tsx)，以及 [BFF 认证模块](../../apps/bff/src/modules/auth/)。
@@ -48,4 +48,4 @@ BFF 的开发浏览器来源为 `http://localhost:3000`，打包渲染来源为 
 
 ## 验收入口
 
-[认证 HTTP 测试](../../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)复用生产 HTTP 装配，以模拟的 Supabase 响应覆盖登录、发码、验证、查询和退出。新邮箱实际投递及打包版 Electron 实际认证的验收记录见[当前认证变更](../../openspec/README.md#当前认证变更)。
+[认证 HTTP 测试](../../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)复用生产 HTTP 装配，以模拟的 Supabase 响应覆盖登录、发码、验证、查询和退出。新邮箱实际投递和打包版 Electron 的联调结果见[认证验收](../../openspec/README.md#认证验收)。

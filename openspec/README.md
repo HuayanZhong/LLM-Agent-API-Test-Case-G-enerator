@@ -1,17 +1,27 @@
 # OpenSpec 规格索引
 
-- [已归档的规格基线](specs/)记录已经完成归档的行为。判断当前代码时以主规格为准；存在活跃变更时，再对照[活跃变更](changes/)里的差量规格和验收清单。
-- 每个变更的 `proposal.md` 记录范围，`design.md` 记录技术决策，`specs/` 记录预期行为，`tasks.md` 记录实现与验收。[`changes/archive/`](changes/archive/)是历史记录。
+了解系统方向见[目标架构](../doc/architecture/target.md)。核对某项功能时，先看[已归档的行为规格](specs/)，再查[尚未归档的变更](changes/)是否有相关差量。当前 BFF 请求和响应见 [OpenAPI](../apps/bff/openapi.json)。
 
 ## 当前活跃变更
 
-当前没有活跃变更。登录、注册、会话、BFF HTTP 边界与 backend HTTP 边界的行为已合并进主规格；历史差量与验收记录见 [`changes/archive/`](changes/archive/)。2026-12-07 的 backend 骨架与 Swagger 记录见 [`archive/2026-12-07-add-backend-skeleton/`](changes/archive/2026-12-07-add-backend-skeleton/proposal.md)；2026-12-06 的工具链加固与待验记录见 [`archive/2026-12-06-harden-workspace-toolchain/`](changes/archive/2026-12-06-harden-workspace-toolchain/proposal.md)。
-
-主规格描述现有实现。端点、请求体和响应见 [BFF OpenAPI](../apps/bff/openapi.json)。
+在仓库根目录运行以下命令，查看未归档的变更及任务进度。已完成任务的变更在归档前仍会出现在列表里。
 
 ```sh
 pnpm exec openspec list
+```
+
+变更目录中的 `proposal.md` 说明范围，`design.md` 记录取舍，`specs/` 描述行为差量，`tasks.md` 记录实施与验收。归档后可在[历史变更](changes/archive/)查阅原始记录。
+
+## 认证验收
+
+- [登录与会话恢复](changes/archive/2026-12-05-connect-frontend-auth/tasks.md#验证记录)分别记录了开发浏览器和开发版 Electron 的联调结果。
+- [邮箱验证码注册](changes/archive/2026-12-05-connect-frontend-registration/tasks.md)区分接口测试与新邮箱实收验证。
+- [发布候选验收](changes/archive/2026-12-06-harden-workspace-toolchain/tasks.md#验证记录)记录了 Windows 打包验证结果及真实邮件、打包版认证的待验项。
+
+## 校验规格
+
+```sh
 pnpm exec openspec validate --all --strict
 ```
 
-结构校验通过说明规格文件符合约定。真实邮件和桌面端联调进度记录在各自的验收清单里。
+该命令检查规格结构。真实服务、邮件投递和桌面端是否通过验收，以对应变更中的验证记录为准。

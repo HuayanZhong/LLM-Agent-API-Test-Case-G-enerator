@@ -4,7 +4,7 @@
 
 ## 本包职责
 
-独立 BFF 目前提供认证、会话和健康检查。SSE 进度与接口聚合属于后续规划，领域逻辑放在 `apps/backend`。Supabase token 存在 BFF 进程内，渲染进程持有不透明会话 ID。
+独立 BFF 目前提供认证、会话和健康检查。Supabase token 存在 BFF 进程内，渲染进程持有不透明会话 ID。进度反馈与接口聚合属于后续规划，领域逻辑放在 `apps/backend`。见 [BFF 与后端的分工](../../doc/architecture/bff.md)。
 
 ## 命令与端口
 

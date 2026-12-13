@@ -9,22 +9,24 @@
     "views": [
       {
         "id": "mainline",
-        "label": "主流程",
+        "label": "任务与判定",
         "focus": [
-          "feature",
           "people",
+          "feature",
           "gen",
           "exec",
           "judge",
-          "keep",
+          "rules",
+          "memory",
+          "review",
           "report",
-          "knowledge"
+          "outcomes"
         ],
-        "note": "被测对象 → 用例生成 → 测试执行 → 结果比对 → 记录与分流"
+        "note": "开发与测试人员提供接口或页面线索。系统辅助生成用例和测试数据，执行后依据预期与证据判定。"
       },
       {
         "id": "capability",
-        "label": "核心能力层",
+        "label": "用例生成放大图",
         "focus": [
           "p_input",
           "p_scrape",
@@ -33,358 +35,226 @@
           "p_verdict",
           "p_output"
         ],
-        "note": "用例生成模块的内部链路：从接口信息到可判定的测试数据与用例"
+        "note": "右侧展开用例生成环节。已有接口信息可直接使用，必要时结合页面操作补充真实请求和业务上下文。"
       },
       {
         "id": "split",
         "label": "结果分流",
         "focus": [
           "judge",
-          "mismatch",
+          "review",
           "report",
           "external",
-          "consistent",
-          "knowledge",
-          "reflow"
+          "keep",
+          "memory",
+          "okf",
+          "graphrag",
+          "outcomes"
         ],
-        "note": "判定不一致时输出报告并派发；判定一致时沉淀知识并回流"
+        "note": "审核后的测试报告用于交付。经确认的正常现场沉淀为内部知识。需要复验时，按原场景重放并核实处理结果。"
       }
-    ]
+    ],
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "业务处理"
+        },
+        "external": {
+          "label": "人员、输入与外部协作"
+        },
+        "database": {
+          "label": "依据与知识"
+        },
+        "security": {
+          "label": "确认与审核"
+        },
+        "frontend": {
+          "label": "结果与记录"
+        }
+      }
+    }
   },
   "components": [
     {
-      "id": "feature",
-      "type": "external",
-      "label": "被测对象：外部交付的已实现功能 / 组件",
-      "sublabel": "按接口位置与字段 / 类型 / 约束开展测试",
-      "tag": "输入",
-      "icon": "briefcase",
-      "pos": [
-        60,
-        60
-      ],
-      "size": [
-        620,
-        84
-      ]
-    },
-    {
       "id": "people",
       "type": "external",
-      "label": "开发 / 测试人员",
-      "sublabel": "提供测试线索、确认正常基线、审核测试结果（不进行人工整理）",
-      "tag": "参与角色",
-      "icon": "person",
-      "pos": [
-        720,
-        60
-      ],
-      "size": [
-        380,
-        84
-      ]
+      "label": "开发与测试人员",
+      "sublabel": "提供测试线索，确认关键结果",
+      "tag": "人工参与",
+      "pos": [50, 55],
+      "size": [360, 82]
+    },
+    {
+      "id": "feature",
+      "type": "external",
+      "label": "已交付的功能与组件",
+      "sublabel": "接口信息、请求示例与关联页面",
+      "tag": "测试对象",
+      "pos": [560, 55],
+      "size": [535, 82]
     },
     {
       "id": "gen",
       "type": "backend",
       "label": "测试用例与数据生成",
-      "sublabel": "按字段 / 约束生成正常、边界、异常值；页面采集",
-      "tag": "流程起点 · 详见能力层",
-      "icon": "start",
-      "pos": [
-        60,
-        230
-      ],
-      "size": [
-        280,
-        100
-      ]
+      "sublabel": "结合接口约束与业务场景",
+      "tag": "右侧为生成环节的展开",
+      "pos": [50, 230],
+      "size": [225, 92],
+      "href": "technical-architecture.html"
     },
     {
       "id": "exec",
       "type": "backend",
       "label": "测试执行",
-      "sublabel": "用例交由 Agent 执行",
-      "tag": "Agent 执行",
-      "icon": "active",
-      "pos": [
-        380,
-        230
-      ],
-      "size": [
-        180,
-        100
-      ]
+      "sublabel": "执行用例，记录实际结果",
+      "tag": "获准范围内执行",
+      "pos": [302, 230],
+      "size": [185, 92]
     },
     {
       "id": "judge",
       "type": "backend",
       "label": "结果比对与判定",
-      "sublabel": "对照正常现场；必要时按记忆重放复现",
-      "tag": "测试后判定",
-      "icon": "decision",
-      "pos": [
-        600,
-        230
-      ],
-      "size": [
-        280,
-        100
-      ]
+      "sublabel": "检查预期与实际行为",
+      "tag": "证据不足时保留疑问",
+      "pos": [570, 230],
+      "size": [215, 92]
     },
     {
       "id": "keep",
-      "type": "backend",
+      "type": "frontend",
       "label": "正常现场记录",
       "sublabel": "接口、测试数据与正常状态",
-      "tag": "知识回流",
-      "icon": "success",
-      "pos": [
-        920,
-        230
-      ],
-      "size": [
-        260,
-        100
-      ]
+      "tag": "候选现场",
+      "pos": [885, 230],
+      "size": [210, 92]
     },
     {
-      "id": "memory",
+      "id": "rules",
       "type": "database",
-      "label": "正常现场记忆",
-      "sublabel": "判定基准：接口、测试数据与正常状态",
-      "tag": "核心基准",
-      "icon": "database",
-      "pos": [
-        60,
-        410
-      ],
-      "size": [
-        300,
-        96
-      ]
+      "label": "接口契约与业务规则",
+      "sublabel": "明确当前场景的预期行为",
+      "tag": "判定依据",
+      "pos": [365, 420],
+      "size": [234, 92]
     },
     {
       "id": "graphrag",
       "type": "database",
       "label": "GraphRAG 检索",
-      "sublabel": "按需检索相似用例与业务规则，不做总览",
-      "tag": "仅检索",
-      "icon": "database",
-      "pos": [
-        420,
-        410
-      ],
-      "size": [
-        300,
-        96
-      ]
+      "sublabel": "提供关联知识线索",
+      "tag": "辅助检索",
+      "pos": [688, 420],
+      "size": [170, 92]
     },
     {
-      "id": "okf",
+      "id": "memory",
       "type": "database",
-      "label": "OKF 项目总览",
-      "sublabel": "持久、可审查的知识总览",
-      "tag": "全貌入口",
-      "icon": "flag",
-      "pos": [
-        780,
-        410
-      ],
-      "size": [
-        380,
-        96
-      ]
+      "label": "正常现场记忆",
+      "sublabel": "复用已确认的场景与数据",
+      "tag": "重放依据",
+      "pos": [885, 420],
+      "size": [210, 92]
     },
     {
-      "id": "mismatch",
+      "id": "outcomes",
       "type": "backend",
-      "label": "判定不一致",
-      "tag": "异常路径",
-      "icon": "failure",
-      "pos": [
-        60,
-        580
-      ],
-      "size": [
-        300,
-        56
-      ]
+      "label": "结果汇总",
+      "sublabel": "整理证据、差异与待复核项",
+      "tag": "保留不确定性",
+      "pos": [540, 615],
+      "size": [245, 92]
+    },
+    {
+      "id": "review",
+      "type": "security",
+      "label": "人工审核",
+      "sublabel": "核实结论与复现证据",
+      "tag": "由人确认",
+      "pos": [540, 790],
+      "size": [245, 92]
     },
     {
       "id": "report",
-      "type": "backend",
-      "label": "测试报告（唯一交付物）",
-      "sublabel": "复现步骤、差异对照与证据",
-      "tag": "人工审核",
-      "icon": "flag",
-      "pos": [
-        60,
-        670
-      ],
-      "size": [
-        300,
-        96
-      ]
+      "type": "frontend",
+      "label": "测试报告",
+      "sublabel": "测试结论与复验结果",
+      "tag": "对外交付",
+      "pos": [50, 790],
+      "size": [215, 92]
     },
     {
       "id": "external",
       "type": "external",
-      "label": "A2A 任务派发（Claude Code 等）",
-      "sublabel": "读取报告、修复代码、回传状态",
-      "tag": "外部编码助手",
-      "icon": "external",
-      "pos": [
-        60,
-        840
-      ],
-      "size": [
-        300,
-        88
-      ]
+      "label": "外部协作",
+      "sublabel": "接收问题并反馈处理进展",
+      "tag": "协作边界",
+      "pos": [50, 615],
+      "size": [215, 92]
     },
     {
-      "id": "consistent",
-      "type": "backend",
-      "label": "判定一致",
-      "tag": "正常路径",
-      "icon": "success",
-      "pos": [
-        800,
-        580
-      ],
-      "size": [
-        380,
-        56
-      ]
-    },
-    {
-      "id": "knowledge",
-      "type": "backend",
-      "label": "知识沉淀",
-      "sublabel": "正常现场与数据一并归档",
-      "tag": "复用",
-      "icon": "success",
-      "pos": [
-        800,
-        670
-      ],
-      "size": [
-        380,
-        96
-      ]
-    },
-    {
-      "id": "reflow",
-      "type": "backend",
-      "label": "回流至 OKF / GraphRAG",
-      "sublabel": "知识回流至总览与检索",
-      "tag": "闭环",
-      "icon": "active",
-      "pos": [
-        800,
-        840
-      ],
-      "size": [
-        380,
-        88
-      ]
+      "id": "okf",
+      "type": "database",
+      "label": "OKF 知识总览",
+      "sublabel": "沉淀可审查的项目知识",
+      "tag": "内部复用",
+      "pos": [885, 615],
+      "size": [210, 92]
     },
     {
       "id": "p_input",
       "type": "external",
-      "label": "接口信息输入",
-      "sublabel": "接口位置、字段 / 类型 / 约束；支持 curl、示例、自然语言",
-      "tag": "输入",
-      "icon": "external",
-      "pos": [
-        1260,
-        230
-      ],
-      "size": [
-        320,
-        84
-      ]
+      "label": "接口与场景线索",
+      "sublabel": "接口说明、示例或业务描述",
+      "tag": "已有信息",
+      "pos": [1190, 55],
+      "size": [186, 82]
     },
     {
       "id": "p_scrape",
       "type": "backend",
       "label": "页面信息采集",
-      "sublabel": "在页面完整执行一次，同步采集页面状态与真实请求",
-      "tag": "信息补全",
-      "icon": "active",
-      "pos": [
-        1260,
-        340
-      ],
-      "size": [
-        320,
-        84
-      ]
+      "sublabel": "实际操作、请求与页面状态",
+      "tag": "按需补充",
+      "pos": [1460, 55],
+      "size": [192, 82]
     },
     {
       "id": "p_contract",
       "type": "backend",
-      "label": "契约解析与补全",
-      "sublabel": "完整 schema 确定性解析；残缺输入由模型补全",
-      "tag": "LLM 补全",
-      "icon": "backend",
-      "pos": [
-        1260,
-        450
-      ],
-      "size": [
-        320,
-        84
-      ]
+      "label": "理解接口契约",
+      "sublabel": "识别字段、约束与业务前提",
+      "tag": "标明尚待确认的信息",
+      "pos": [1256, 230],
+      "size": [330, 92]
     },
     {
       "id": "p_points",
       "type": "backend",
-      "label": "测试点与数据推导",
-      "sublabel": "正常值 / 边界值 / 异常值；补充库存不足、重复下单等业务点",
-      "tag": "LLM 生成",
-      "icon": "backend",
-      "pos": [
-        1260,
-        560
-      ],
-      "size": [
-        320,
-        84
-      ]
+      "label": "推导测试场景",
+      "sublabel": "覆盖正常、边界与异常情况",
+      "tag": "结合业务上下文",
+      "pos": [1256, 420],
+      "size": [330, 92]
     },
     {
       "id": "p_verdict",
-      "type": "backend",
-      "label": "可判定性裁决",
-      "sublabel": "规则引擎裁决 ACCEPT / DOWNGRADE / REJECT；LLM 仅给置信度",
-      "tag": "规则裁决",
-      "icon": "decision",
-      "pos": [
-        1260,
-        670
-      ],
-      "size": [
-        320,
-        84
-      ]
+      "type": "security",
+      "label": "核对判定依据",
+      "sublabel": "明确每个场景需要验证的行为",
+      "tag": "证据缺口交由人核实",
+      "pos": [1256, 615],
+      "size": [330, 92]
     },
     {
       "id": "p_output",
       "type": "backend",
-      "label": "用例与数据交付",
-      "sublabel": "输出测试数据与用例（Case IR），交由执行测试 Agent",
-      "tag": "仅提供输入",
-      "icon": "backend",
-      "pos": [
-        1260,
-        780
-      ],
-      "size": [
-        320,
-        84
-      ]
+      "label": "候选用例与测试数据",
+      "sublabel": "供主流程审核与执行",
+      "tag": "生成环节的输出",
+      "pos": [1256, 790],
+      "size": [330, 92]
     }
   ],
   "boundaries": [
@@ -392,55 +262,54 @@
       "kind": "region",
       "label": "参与角色与输入",
       "wraps": [
-        "feature",
-        "people"
+        "people",
+        "feature"
       ],
-      "pad": 20
+      "pad": 18
     },
     {
       "kind": "region",
-      "label": "智能体处理 · 多 Agent 协同，AI 辅助执行，人工确认关键节点",
+      "label": "智能体处理 · 关键节点人工确认",
       "wraps": [
         "gen",
         "exec",
         "judge",
         "keep"
       ],
-      "pad": 20
+      "pad": 18
     },
     {
       "kind": "region",
-      "label": "判定依据",
+      "label": "判定依据 · 检索只提供线索",
       "wraps": [
-        "memory",
+        "rules",
         "graphrag",
+        "memory"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "结果分流 · 报告交付与复验",
+      "wraps": [
+        "review",
+        "report",
+        "external",
+        "outcomes"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "结果分流 · 知识沉淀",
+      "wraps": [
         "okf"
       ],
-      "pad": 20
+      "pad": 18
     },
     {
       "kind": "region",
-      "label": "结果分流 · 判定不一致",
-      "wraps": [
-        "mismatch",
-        "report",
-        "external"
-      ],
-      "pad": 20
-    },
-    {
-      "kind": "region",
-      "label": "结果分流 · 判定一致",
-      "wraps": [
-        "consistent",
-        "knowledge",
-        "reflow"
-      ],
-      "pad": 20
-    },
-    {
-      "kind": "region",
-      "label": "核心能力层 · 用例生成模块（放大视图）",
+      "label": "用例生成环节 · 放大视图",
       "wraps": [
         "p_input",
         "p_scrape",
@@ -449,178 +318,207 @@
         "p_verdict",
         "p_output"
       ],
-      "pad": 24
+      "pad": 18
     }
   ],
   "connections": [
     {
-      "id": "deliver-feature",
+      "id": "people-feature",
+      "from": "people",
+      "to": "feature",
+      "label": "明确范围",
+      "variant": "emphasis"
+    },
+    {
+      "id": "people-gen",
+      "from": "people",
+      "to": "gen",
+      "label": "发起测试",
+      "variant": "emphasis"
+    },
+    {
+      "id": "feature-gen",
       "from": "feature",
       "to": "gen",
+      "label": "提供线索",
       "variant": "emphasis",
       "fromSide": "bottom",
       "toSide": "top"
     },
     {
-      "id": "confirm-normal",
-      "from": "people",
-      "to": "keep",
-      "label": "确认正常",
-      "variant": "security",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "gen-to-exec",
+      "id": "gen-exec",
       "from": "gen",
       "to": "exec",
       "variant": "emphasis"
     },
     {
-      "id": "exec-to-judge",
+      "id": "exec-judge",
       "from": "exec",
       "to": "judge",
       "variant": "emphasis"
     },
     {
-      "id": "judge-to-keep",
-      "from": "judge",
-      "to": "keep"
+      "id": "rules-judge",
+      "from": "rules",
+      "to": "judge",
+      "label": "预期行为",
+      "variant": "default",
+      "fromSide": "right",
+      "toSide": "bottom"
     },
     {
-      "id": "judge-memory",
+      "id": "graphrag-judge",
+      "from": "graphrag",
+      "to": "judge",
+      "label": "提供线索",
+      "variant": "default"
+    },
+    {
+      "id": "memory-judge",
+      "from": "memory",
+      "to": "judge",
+      "label": "适用基线",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "bottom"
+    },
+    {
+      "id": "judge-keep",
       "from": "judge",
+      "to": "keep",
+      "label": "记录正常行为",
+      "variant": "security"
+    },
+    {
+      "id": "keep-memory",
+      "from": "keep",
       "to": "memory",
-      "label": "对照基准",
-      "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "label": "人工确认",
+      "variant": "security"
     },
     {
-      "id": "judge-graphrag",
-      "from": "judge",
+      "id": "memory-okf",
+      "from": "memory",
+      "to": "okf",
+      "label": "沉淀知识",
+      "variant": "dashed"
+    },
+    {
+      "id": "okf-graphrag",
+      "from": "okf",
       "to": "graphrag",
-      "label": "检索",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "mismatch-to-report",
-      "from": "mismatch",
-      "to": "report",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "report-to-external",
-      "from": "report",
-      "to": "external",
-      "label": "A2A 派发",
-      "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "consistent-to-knowledge",
-      "from": "consistent",
-      "to": "knowledge",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "knowledge-to-reflow",
-      "from": "knowledge",
-      "to": "reflow",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "reflow-to-graphrag",
-      "from": "reflow",
-      "to": "graphrag",
-      "label": "回流",
+      "label": "供检索",
       "variant": "dashed",
       "fromSide": "left",
-      "toSide": "bottom",
-      "via": [
-        [
-          750,
-          884
-        ],
-        [
-          750,
-          520
-        ],
-        [
-          570,
-          520
-        ]
-      ]
+      "toSide": "bottom"
     },
     {
-      "id": "p-input-scrape",
+      "id": "judge-outcomes",
+      "from": "judge",
+      "to": "outcomes",
+      "label": "汇总结果",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "review-report",
+      "from": "review",
+      "to": "report",
+      "label": "审核确认",
+      "variant": "emphasis"
+    },
+    {
+      "id": "report-external",
+      "from": "report",
+      "to": "external",
+      "label": "按需协作",
+      "variant": "security"
+    },
+    {
+      "id": "p_input-p_scrape",
       "from": "p_input",
       "to": "p_scrape",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "label": "按需采集",
+      "variant": "default"
     },
     {
-      "id": "p-scrape-contract",
+      "id": "p_input-p_contract",
+      "from": "p_input",
+      "to": "p_contract",
+      "label": "解析",
+      "variant": "emphasis"
+    },
+    {
+      "id": "p_scrape-p_contract",
       "from": "p_scrape",
       "to": "p_contract",
+      "label": "补充现场",
+      "variant": "default",
       "fromSide": "bottom",
       "toSide": "top"
     },
     {
-      "id": "p-contract-points",
+      "id": "p_contract-p_points",
       "from": "p_contract",
       "to": "p_points",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "variant": "emphasis"
     },
     {
-      "id": "p-points-verdict",
+      "id": "p_points-p_verdict",
       "from": "p_points",
       "to": "p_verdict",
+      "variant": "emphasis"
+    },
+    {
+      "id": "p_verdict-p_output",
+      "from": "p_verdict",
+      "to": "p_output",
+      "label": "形成用例",
+      "variant": "emphasis",
       "fromSide": "bottom",
       "toSide": "top"
     },
     {
-      "id": "p-verdict-output",
-      "from": "p_verdict",
-      "to": "p_output",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "id": "outcomes-review",
+      "from": "outcomes",
+      "to": "review",
+      "label": "提交审核",
+      "variant": "emphasis"
+    },
+    {
+      "id": "external-exec",
+      "from": "external",
+      "to": "exec",
+      "label": "确认后重放复验",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
     }
   ],
   "cards": [
     {
+      "dot": "cyan",
+      "title": "生成与执行",
+      "items": [
+        "生成环节提出测试场景、用例和数据。执行环节保留真实请求和实际结果。",
+        "右侧是生成环节的展开。点击主流程中的“测试用例与数据生成”查看技术架构。"
+      ]
+    },
+    {
       "dot": "violet",
-      "title": "核心能力层说明",
+      "title": "判定与复验",
       "items": [
-        "题目对应测试阶段内的用例生成模块：输入接口位置与字段 / 类型 / 约束，输出可直接使用的测试数据与用例",
-        "支持残缺输入：curl、示例请求、自然语言描述与页面采集均可补全为可用契约",
-        "LLM 仅生成可判定的关系与置信度，不生成预期数值；由规则引擎裁决并默认降级",
-        "模块边界：仅提供测试输入，不执行测试、不判定结果、不生成报告、不修改代码"
+        "不同场景有各自的预期。检索提供线索，判定回到确认过的规则与可核实的证据。",
+        "证据不足时保留疑问。必要时结合正常现场重放复验。"
       ]
     },
     {
-      "dot": "rose",
-      "title": "约束与边界",
+      "dot": "emerald",
+      "title": "交付与复用",
       "items": [
-        "AI 辅助执行，人工确认关键节点（AI 干活、人拍板）",
-        "系统仅诊断与复验，不修改代码、不提供修复方案",
-        "测试报告是唯一交付物；推测性原因仅标注为「待查线索」"
-      ]
-    },
-    {
-      "dot": "amber",
-      "title": "范围与定位",
-      "items": [
-        "题目命名范围：测试用例生成模块",
-        "流程位置：测试阶段第一环",
-        "系统范围：信息准备、测试、问题处理、知识沉淀四个阶段",
-        "多 Agent、GraphRAG、OKF、A2A 属于系统级能力，不属于该模块内部"
+        "测试报告是唯一对外交付物。经确认的正常现场用于后续检索和复验。",
+        "系统只负责诊断与复验。代码修改由外部团队处理。"
       ]
     }
   ]

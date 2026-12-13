@@ -4,7 +4,7 @@
 
 ## 职责
 
-- 面向前端聚合后端接口，承担会话与响应裁剪；SSE 进度为后续能力。
+- 当前负责认证、会话和公开响应。后续按页面需要聚合业务数据、反馈任务进展。
 - 认证侧持有 Supabase 会话：BFF 是唯一调用 Supabase Auth 的进程，Supabase token 留在进程内，渲染进程只拿不透明会话 id，并通过 `x-session-id` 请求头带回。
 - 不承载领域规则；接口契约、用例、比对等逻辑属于 `apps/backend`。
 - 对外端点：
@@ -112,13 +112,13 @@ apps/bff/
 - API 文档用 `@nestjs/swagger@12`：它原生支持 Standard Schema，`@Body({ schema })` 与 `@ApiOkResponse({ standardSchema })` 会自动生成请求 / 响应 schema，不需要额外 DTO 类；成功响应由 `src/common/decorators/api-json-response.decorator.ts` 的 `@ApiJsonResponse(description, schema)` 同时声明序列化与文档。UI 资源由包内 `swagger-ui-dist` 提供，不装 `swagger-ui-express`。
 - `@supabase/supabase-js` 只用于 Supabase Auth；不装 `@supabase/ssr`、不装 ORM、不连 Postgres。
 - 业务表和未来的数据库接入归 `apps/backend`。当前两个进程都没有业务数据库接入。
-- 当前认证链路直接调用 Supabase Auth，backend 只提供健康检查。后续应用间通过网络契约集成，BFF 不导入 backend 源码。
+- 当前认证链路直接调用 Supabase Auth，尚未调用 backend。后续应用间通过网络契约集成，BFF 不导入 backend 源码。
 - `POST /auth/register`、`POST /auth/register/resend` 与 `POST /auth/register/verify` 负责注册发码、重发和验证。验证接口在成功时建立 BFF 会话，响应形状与登录一致。
 
 ## 相关文档
 
 - 包级 AI 规则：[AGENTS.md](AGENTS.md)
-- 跨工具入口：[AGENTS.md](AGENTS.md)
+- 跨工具入口：[根 AGENTS.md](../../AGENTS.md)
 - 项目总览：[../../README.md](../../README.md)
 - 本地服务：[../backend/README.md](../backend/README.md)
-- 架构审查与后续开发：[BFF 架构审查与演进](../../doc/architecture/bff.md)
+- 服务边界：[BFF 与后端的分工](../../doc/architecture/bff.md)

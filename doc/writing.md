@@ -1,31 +1,24 @@
 # 文档写法与示例
 
-每份文档开头用一两句话说明读者能完成什么、适用哪个环境或状态。标题写具体任务或主题，命令、端口和契约从各自的事实来源引用。维护范围见[文档同步规则](../.claude/rules/doc-sync.md)。
+先看读者想解决什么问题，再选择合适的入口。日常更新通常只需要改动相关段落。哪些文件需要一起改，见[文档同步规则](../.claude/rules/doc-sync.md)。
 
-## 各类文件的最小结构
+## 现状、方向和决定怎么区分
 
-| 文件 | 写作顺序 | 仓库示例 |
-| --- | --- | --- |
-| 项目 `README.md` | 项目解决什么问题 → 目前可体验的内容 → 快速开始 → 深入阅读 | [根 README](../README.md) |
-| 开发或排障指南 | 目标和前置条件 → 编号步骤 → 预期结果 → 常见错误 | [启动前端与 BFF](development.md#启动浏览器和-bff) |
-| 当前架构 | 运行边界 → 关键流程 → 失败时的行为 → 代码和验证入口 | [系统现状](architecture/current.md) |
-| 目标架构 | 目标与边界 → 组件分工 → 拟议链路 → 对应设计图 | [目标架构](architecture/target.md) |
-| 架构决策 ADR | 状态 → 背景和约束 → 备选方案 → 决策 → 后果 | [保留独立 BFF](architecture/decisions/0001-keep-independent-bff.md) |
-| 规格与验收 | 可观察的行为 → 条件与结果 → 验证环境、结果及证据 | [OpenSpec 索引](../openspec/README.md) |
-| `AGENTS.md` / `CLAUDE.md` | `AGENTS.md` 是唯一规则正文；`CLAUDE.md` 只写 `@AGENTS.md` 一行 | [根 AGENTS](../AGENTS.md) · [BFF AGENTS](../apps/bff/AGENTS.md) |
+以工作台为例，同一件事在不同阶段可以这样写。
 
-## 写步骤和预期结果
+- **现状**写今天能验证的行为。[系统现状](architecture/current.md)说明登录后工作台怎样恢复会话，失败时用户会看到什么。
+- **方向**写希望达成的结果和职责分工。[目标架构](architecture/target.md)可以说明工作台展示测试进度，接入服务转发进度，后端管理任务。具体通信方式留到联调时评估。
+- **已采纳的决定**写当时有哪些选择、为什么这样选、接受哪些代价。比如[独立 BFF 的决策记录](architecture/decisions/0001-keep-independent-bff.md)解释了浏览器和桌面端共用认证服务的原因。
+- **讨论记录**保留当时的问题、备选方案和审查基线。回看[历史审查](archive/reviews/)时，按记录中的版本理解旧图和示例。已采纳的结论另指向相应决定或规格。
 
-步骤用动词开头。先写命令在哪个目录运行，再给可复制的命令。紧接着写成功时看到的结果，以及失败时首先检查哪里。示例中的项目地址、账号和密钥使用占位值。
+架构图用箭头表达调用方向或业务动作。可替换的技术选项留在讨论里。涉及具体行为时，从 [OpenSpec](../openspec/README.md) 查主规格、变更和验收记录。
 
-例如写「从仓库根启动前端和 BFF」比写「启动项目」更容易照做。读者执行命令后，应能通过 `/health` 看到 `status: "ok"` 及对应服务名。参考 [Playwright 上手文档原稿](https://github.com/microsoft/playwright/blob/main/docs/src/intro-js.md)和 [Google 步骤写作指南](https://developers.google.com/style/procedures)。
+## 操作说明与验收
 
-## 写架构、选型和验收
+写操作说明时，给出执行位置、命令、成功信号和最先排查的地方。例如[浏览器联调](development.md#启动浏览器和-bff)提供了健康检查地址和预期响应。变量名引用 [.env.example](../.env.example)，示例使用占位值。
 
-- **架构图**说明视角与阶段。节点写职责或部署进程，连线写方向、协议或业务动作。用短段落解释图上最重要的交互，再链接源码。参考 [Backstage 架构原稿](https://github.com/backstage/backstage/blob/master/docs/overview/architecture-overview.md)和 [C4 图示规范](https://c4model.com/diagrams/notation)。
-- **ADR**一个编号文件只写一项决策。给出实际考虑过的方案、约束和所接受的代价。新决策替换旧决策时，在两处记录中互相链接。参考 [Backstage ADR 011 原稿](https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr011-plugin-package-structure.md)和 [MADR 模板](https://github.com/adr/madr/blob/develop/template/adr-template.md)。
-- **验收记录**写实际环境、操作、结果和证据链接。模拟上游的接口测试、真实邮件投递和打包版验证各自记录。验收未完成时保留待办。参考 [Kubernetes KEP 的测试与分级验收](https://github.com/kubernetes/enhancements/blob/master/keps/NNNN-kep-template/README.md#test-plan)。
+写验收记录时，注明环境、实际操作和观察结果，链接对应证据。认证 HTTP 测试可以验证模拟上游返回后如何建立会话。真实邮件是否送达、打包桌面端能否完成登录，需要各自的[验收记录](../openspec/README.md#认证验收)。未验证的部分标明待验。
 
-同一项行为可以有几条不同的证据。以邮箱验证码为例，HTTP 测试记录 BFF 对八位码的校验和建会话结果，真实收件验收记录 SMTP 投递和注册跳转。两者分别链接到[测试代码](../apps/bff/src/modules/auth/__tests__/auth.http.spec.ts)与[变更清单](../openspec/changes/archive/2026-12-05-connect-frontend-registration/tasks.md)。
+## 可参考的写法
 
-提交前从入口逐个点开新增链接，执行新写的命令，并检查「当前」「规划」「待验收」和对应证据是否一致。
+按需要查阅 [Google 的步骤写作指南](https://developers.google.com/style/procedures)、[C4 图示说明](https://c4model.com/diagrams/notation)或 [Backstage 的架构决策示例](https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr011-plugin-package-structure.md)。
