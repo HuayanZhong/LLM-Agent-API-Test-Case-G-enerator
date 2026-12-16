@@ -35,18 +35,17 @@ Next 原生加载 `apps/frontend/.env.development` / `.env.production`；只有 
 apps/frontend/
 +-- .env.development         # 开发值，Next 自动加载（gitignored）
 +-- .env.production          # 生产构建值，Next 自动加载（gitignored）
++-- __tests__/               # 平铺测试、setup 与 source-scan 辅助
 +-- src/
 |   +-- app/                 # App Router：layout.tsx、page.tsx（跳转 /login/）、(auth)/
 |   |   +-- (auth)/          # 认证路由组：layout.tsx、login/page.tsx、register/page.tsx
 |   |   +-- workspace/      # 工作台视图；会话恢复/退出在 features/auth/hooks/use-session.ts
-|   +-- features/auth/      # 认证垂直切片：api/、components/{brand,forms,fields}、hooks/、lib/
-|   +-- providers/           # 全局上下文：theme-provider、locale-provider、click-spark-provider
-|   +-- components/
-|   |   +-- layout/          # 窗口 chrome：app-titlebar
-|   |   +-- controls/        # 可交互控件：theme-toggle、locale-toggle
-|   +-- config/              # 构建期配置：env.ts（BFF 地址）、app.ts（应用版本）
+|   +-- features/auth/      # 认证垂直切片：api/、components/（9 个组件平铺）、hooks/、lib/
+|   +-- components/          # 全局壳组件平铺：app-titlebar、click-spark-layer、locale-toggle、theme-toggle
+|   +-- providers/           # 只放上下文 Provider：theme-provider、locale-provider
+|   +-- config/              # 构建期配置：index.ts（BFF 地址、应用版本）
 |   +-- lib/                 # 共享逻辑：bff-client.ts（BFF 请求单例）、spark-color.ts
-|   +-- hooks/               # 预留：跨 feature hooks（按需创建）
+|   +-- hooks/               # 按需创建：跨 feature hooks（当前无此目录）
 |   +-- types/
 |   |   +-- global.d.ts      # 前端侧 Window.desktop（可选，契约来自 @workspace/types）
 |   |   +-- i18n.d.ts        # next-intl 的 AppConfig 类型扩充
@@ -66,12 +65,13 @@ apps/frontend/
 - UI 组件、`cn()` 与 Tailwind 主题都在 `packages/ui`，本包不放 `components/ui`。
 - 新增 shadcn 组件必须在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`。
 - 静态导出不支持 SSR、动态 Route Handler、Server Actions、cookies、rewrites / redirects / headers、proxy、ISR、默认图片优化与无 `generateStaticParams` 的动态路由；需要这些能力时应先和桌面托管方案一起评估。
-- 登录通过 `src/lib/bff-client.ts` 的共享客户端调用 BFF；BFF 地址来自 `src/config/env.ts`（构建期读取 `NEXT_PUBLIC_BFF_URL`）。生产构建在 `next.config.ts` 用 `@workspace/config` 校验该变量，缺少或非法时构建失败。当前窗口在 `sessionStorage` 保存不透明会话 ID。BFF 返回 401 时清除 ID 并回到登录页。首次申请验证码需要邮箱和密码；已确认邮箱重复注册时提示去登录；已收到验证码时，可用邮箱和验证码继续注册。验证成功后保存会话并直接进入工作台。
+- 登录通过 `src/lib/bff-client.ts` 的共享客户端调用 BFF；BFF 地址来自 `src/config/index.ts`（构建期读取 `NEXT_PUBLIC_BFF_URL`）。生产构建在 `next.config.ts` 用 `@workspace/config` 校验该变量，缺少或非法时构建失败。当前窗口在 `sessionStorage` 保存不透明会话 ID。BFF 返回 401 时清除 ID 并回到登录页。首次申请验证码需要邮箱和密码；已确认邮箱重复注册时提示去登录；已收到验证码时，可用邮箱和验证码继续注册。验证成功后保存会话并直接进入工作台。
 - 工作台页只组合三种视图；会话恢复、401 清理、失败重试与退出在 `src/features/auth/hooks/use-session.ts`。
-- 认证代码放在 `src/features/auth/components/{brand,forms,fields}`、`hooks/`、`lib/` 与 `api/`；`app/(auth)` 只保留布局与页面，路由组目录不参与 URL。跨页面复用的组件才放 `src/components`，并按 `layout/` 与 `controls/` 分层。
-- 语言与主题入口由全局标题栏 `src/components/layout/app-titlebar.tsx` 提供：固定在窗口顶部、透明融入背景、不显示标题或图标，右侧为系统窗口按钮留位；控件容器取消拖拽，保证可点击。`ThemeProvider` 不再注册全局键盘快捷键。
-- 全局点击火花：根 layout 挂 `ClickSparkProvider`（`src/providers/click-spark-provider.tsx`），组件本体是 CLI 拉入的 `@workspace/ui/components/click-spark`（canvas 渲染）。火花颜色经 `src/lib/spark-color.ts` 把 `--primary` / `--foreground` 令牌解析成 rgb 色值并随主题切换跟随；默认参数在适配层集中定义（sparkCount=9、duration=350、spring 缓动、star 形等），调用方可整体覆盖。
-- 测试在 `__tests__/`，覆盖登录、注册、验证码冷却、记住邮箱、主题切换、语言切换与持久化、标题栏、布局与根路径跳转；组件测试用 `test-utils` 的 `renderWithIntl` 提供文案上下文。Electron 桌面壳在 `apps/desktop`，本包不直接依赖 Electron。
+- 认证代码放在 `src/features/auth/components/`（平铺）、`hooks/`、`lib/` 与 `api/`；`app/(auth)` 只保留布局与页面，路由组目录不参与 URL。feature 内部用相对 import（含 `../api/*`），跨层用 `@/`；记住邮箱的读取、保存、清除与存储键集中在 `src/features/auth/lib/remembered-email.ts`，`auth-constants.ts` 只放密码长度、验证码长度与冷却秒数。跨页面复用的组件才放 `src/components`（平铺，不按 `layout/`、`controls/` 建角色子目录）；`src/providers/` 只放上下文 Provider。
+- 语言与主题入口由全局标题栏 `src/components/app-titlebar.tsx` 提供：固定在窗口顶部、透明融入背景、不显示标题或图标，右侧为系统窗口按钮留位；控件容器取消拖拽，保证可点击。`ThemeProvider` 不再注册全局键盘快捷键。
+- 全局点击火花：根 layout 挂 `ClickSparkLayer`（`src/components/click-spark-layer.tsx`），组件本体是 CLI 拉入的 `@workspace/ui/components/click-spark`（canvas 渲染）。火花颜色经 `src/lib/spark-color.ts` 把 `--primary` / `--foreground` 令牌解析成 rgb 色值并随主题切换跟随；默认参数在适配层集中定义（sparkCount=9、duration=350、spring 缓动、star 形等），调用方可整体覆盖。
+- 组件按引用范围放置：单页/单流程私有的容器与组件放 `features/<domain>/<页面或流程>/`，`app/` 路由页只做装配；同域多个页面共用的留 `features/<domain>/components/`；跨域或根布局共用的提升到 `src/components/`；无业务 UI 原语留在 `packages/ui/`。单个组件目录超过约 7–10 个文件或出现第二个独立页面/流程时按页面/流程拆，不按 `brand/`、`fields/`、`forms/`、`layout/`、`controls/` 等视觉角色拆；例如以后用例生成域的列表页可放 `features/cases/case-list/`（页面容器与私有组件），域内多页面共用件留在 `features/cases/components/`，`app/cases/page.tsx` 只导入页面容器。
+- 测试在 `__tests__/`，覆盖登录、注册、验证码冷却、记住邮箱、主题切换、语言切换与持久化、标题栏、布局与根路径跳转；`layer-boundaries.test.ts` 扫描 `src/` 的 import，校验 `app → features → shared` 单向依赖、跨 feature 隔离与 feature 内相对 import，随 `pnpm --filter frontend test` 运行；组件测试用 `test-utils` 的 `renderWithIntl` 提供文案上下文。Electron 桌面壳在 `apps/desktop`，本包不直接依赖 Electron。
 
 ## 相关文档
 

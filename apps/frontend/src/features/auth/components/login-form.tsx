@@ -11,15 +11,15 @@ import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Label } from "@workspace/ui/components/label"
 
-import { authInvalidFields, authStatus, login } from "@/features/auth/api/auth-api"
-import { saveSessionId } from "@/features/auth/api/session-storage"
+import { authInvalidFields, authStatus, login } from "../api/auth-api"
+import { saveSessionId } from "../api/session-storage"
 
-import { useAuthErrorMessage } from "../../hooks/use-auth-error-message"
-import { useAuthFieldErrors } from "../../hooks/use-auth-field-errors"
-import { useRememberedEmail } from "../../hooks/use-remembered-email"
-import { serverAuthErrors, validateLogin } from "../../lib/validate-auth"
-import { EmailField } from "../fields/email-field"
-import { PasswordField } from "../fields/password-field"
+import { useAuthErrorMessage } from "../hooks/use-auth-error-message"
+import { useAuthFieldErrors } from "../hooks/use-auth-field-errors"
+import { useRememberedEmail } from "../hooks/use-remembered-email"
+import { serverAuthErrors, validateLogin } from "../lib/validate-auth"
+import { EmailField } from "./email-field"
+import { PasswordField } from "./password-field"
 
 const loginErrors = {
   401: "invalidCredentials",

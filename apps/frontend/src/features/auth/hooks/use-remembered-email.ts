@@ -2,19 +2,17 @@
 
 import * as React from "react"
 
-import { REMEMBERED_EMAIL_KEY } from "../lib/auth-constants"
-import { saveRememberedEmail } from "../lib/remembered-email"
+import {
+  clearRememberedEmail,
+  readRememberedEmail,
+  saveRememberedEmail,
+} from "../lib/remembered-email"
 
 // 监听 storage 事件：同一浏览器的其他窗口修改邮箱时可同步过来。
 // 注意同一窗口自己写入不会触发 storage，所以组件内仍用本地 state 覆盖显示值。
 function subscribeToRememberedEmail(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange)
   return () => window.removeEventListener("storage", onStoreChange)
-}
-
-// 没有保存过邮箱时返回空串，与“未记住邮箱”的初始值保持一致。
-function getRememberedEmail() {
-  return window.localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? ""
 }
 
 // 静态导出的服务端首屏没有 localStorage；快照必须是稳定空值，客户端挂载后再读真实值。
@@ -31,21 +29,11 @@ export function useRememberedEmail() {
   // 避免在 effect 里同步 setState 造成二次渲染。
   const storedEmail = React.useSyncExternalStore(
     subscribeToRememberedEmail,
-    getRememberedEmail,
+    readRememberedEmail,
     getServerRememberedEmail,
   )
   const [email, setEmail] = React.useState<string | null>(null)
   const [remember, setRemember] = React.useState<boolean | null>(null)
-
-  function save(emailToSave: string) {
-    // 只保存邮箱并去掉首尾空格；密码永远不会进入这里。
-    saveRememberedEmail(emailToSave)
-  }
-
-  function clear() {
-    // 只删除本功能的 key，不清空其他本地数据。
-    window.localStorage.removeItem(REMEMBERED_EMAIL_KEY)
-  }
 
   return {
     // 用户输入过的值优先；没有输入过才回落到本地保存的邮箱。
@@ -54,7 +42,7 @@ export function useRememberedEmail() {
     remember: remember ?? Boolean(storedEmail),
     setEmail,
     setRemember,
-    save,
-    clear,
+    save: saveRememberedEmail,
+    clear: clearRememberedEmail,
   }
 }

@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { LOCALE_STORAGE_KEY } from "@workspace/i18n"
 
-import { LoginForm } from "@/features/auth/components/forms/login-form"
+import { LoginForm } from "@/features/auth/components/login-form"
 import { LocaleProvider } from "@/providers/locale-provider"
-import { LocaleToggle } from "@/components/controls/locale-toggle"
+import { LocaleToggle } from "@/components/locale-toggle"
 
 import { chooseLocale } from "./test-utils"
 

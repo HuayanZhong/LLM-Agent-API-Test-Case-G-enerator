@@ -3,8 +3,8 @@
 import { useEffect } from "react"
 import { useTheme } from "next-themes"
 
-import { LocaleToggle } from "@/components/controls/locale-toggle"
-import { ThemeToggle } from "@/components/controls/theme-toggle"
+import { LocaleToggle } from "./locale-toggle"
+import { ThemeToggle } from "./theme-toggle"
 
 /**
  * 全局窗口标题栏：不显示产品名或图标，整条透明地融入页面背景。

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { LOCALE_STORAGE_KEY } from "@workspace/i18n"
 
 import { LocaleProvider } from "@/providers/locale-provider"
-import { LocaleToggle } from "@/components/controls/locale-toggle"
+import { LocaleToggle } from "@/components/locale-toggle"
 
 import { chooseLocale } from "./test-utils"
 

@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url"
 /** 前端源码根目录；这两个扫描型测试只读文件，不参与覆盖率统计。 */
 const SOURCE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src")
 
+export interface SourceEntry {
+  file: string
+  source: string
+}
+
 function collectSources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name)
@@ -89,14 +94,21 @@ function stripComments(source: string): string {
   return output
 }
 
+/** 读取 src 下全部 TS/TSX 并去注释；路径统一为 POSIX 相对路径，供扫描型测试共用。 */
+export function readSources(): SourceEntry[] {
+  return collectSources(SOURCE_ROOT).map((file) => ({
+    file: path.relative(SOURCE_ROOT, file).split(path.sep).join("/"),
+    source: stripComments(readFileSync(file, "utf8")),
+  }))
+}
+
 /** 按违规内容收集文件名，供断言直接打印相对路径。 */
 export function findOffenders(pattern: RegExp): string[] {
-  return collectSources(SOURCE_ROOT)
-    .filter((file) => {
-      const source = stripComments(readFileSync(file, "utf8"))
+  return readSources()
+    .filter(({ source }) => {
       // 全局标志的正则有 lastIndex 状态，每次先重置。
       pattern.lastIndex = 0
       return pattern.test(source)
     })
-    .map((file) => path.relative(SOURCE_ROOT, file))
+    .map(({ file }) => file)
 }

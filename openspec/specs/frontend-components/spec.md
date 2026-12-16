@@ -6,48 +6,48 @@
 
 ## Requirements
 
-### Requirement: 全局组件按职责分层
+### Requirement: 全局组件平铺与 Provider 边界
 
-`apps/frontend/src/components` SHALL 只放跨 feature 复用的 UI：全局窗口 chrome MUST 放在 `layout/`；可交互的主题、语言等切换控件 MUST 放在 `controls/`。全局 Provider MUST 放在 `apps/frontend/src/providers/`，不得再放 `components/layout/` 或 `app/`。`layout/` MAY 组合 `controls/`；`controls/` MAY 依赖 `providers/` 的共享上下文 hook（如语言偏好）；`layout/`、`controls/`、`providers/` 之间 MUST 不形成循环。全局目录 MUST NOT 放置页面专属业务组件。
+`apps/frontend/src/components` SHALL 平铺存放跨 feature 复用的 app 级 UI（窗口 chrome、主题与语言切换控件、全站特效包装等），在出现明确复用或规模需要前 MUST NOT 再按 `layout/`、`controls/` 等角色建子目录。全局上下文 Provider MUST 放在 `apps/frontend/src/providers/`，该目录只放提供 React context 或包装第三方上下文 Provider 的模块；不提供上下文的渲染适配器 MUST 放在 `src/components/`。`components/` MAY 依赖 `providers/` 的共享上下文 hook；`providers/` MUST NOT import `components/`、`features/` 或 `app/`。全局目录 MUST NOT 放置页面专属业务组件。
 
-#### Scenario: 新增布局级能力归位
+#### Scenario: 新增全局组件平铺放置
 
-- **WHEN** 新增一个包裹根布局的 Provider 或一个窗口级 chrome 组件
-- **THEN** Provider 放在 `src/providers/`，窗口 chrome 放在 `src/components/layout/`，都不平铺在 `src/components/` 或 `controls/`
+- **WHEN** 新增窗口 chrome、主题/语言切换控件或全站特效包装
+- **THEN** 文件直接放在 `src/components/`，不再新开角色子目录
 
-#### Scenario: 新增切换控件归位
+#### Scenario: 新增上下文 Provider
 
-- **WHEN** 新增一个用户可操作的主题、语言或视图切换控件
-- **THEN** 文件放在 `src/components/controls/`，并可由 `layout/` 组合
+- **WHEN** 新增包裹根布局、提供或包装 React context 的 Provider
+- **THEN** 文件放在 `src/providers/`，不放 `src/components/` 或 `app/`
+
+#### Scenario: 非上下文包装器不进入 providers
+
+- **WHEN** 某个根布局包装器只做参数、颜色或渲染适配，不提供 React context
+- **THEN** 它放在 `src/components/`（如 `click-spark-layer.tsx`），不放在 `src/providers/`
 
 #### Scenario: 依赖方向不被反转
 
-- **WHEN** 检查 `src/components/controls/`、`src/components/layout/` 与 `src/providers/` 的 import
-- **THEN** `controls/` 不 import 布局组合或窗口 chrome，只允许依赖 `providers/` 的共享上下文 hook；`layout/` 可以组合 `controls/`；三者不形成循环
+- **WHEN** 检查 `src/components/` 与 `src/providers/` 的 import
+- **THEN** `components/` 可依赖 `providers/` 的共享上下文 hook，`providers/` 不 import `components/`、`features/` 或 `app/`，两者与 `features/`、`app/` 不形成循环
 
 #### Scenario: 页面专属组件不进入全局目录
 
 - **WHEN** 组件只在某个 feature 或认证流程内使用
 - **THEN** 它留在对应 feature 的组件目录，不提升到 `src/components/`
 
-### Requirement: 认证私有组件按域分组
+### Requirement: 认证组件平铺归域
 
-`apps/frontend/src/features/auth/components` SHALL 分为 `brand/`、`forms/` 与 `fields/`：品牌栏、产品标识与扫描背景 MUST 放在 `brand/`；登录与注册表单 MUST 放在 `forms/`；邮箱、密码、验证码字段 MUST 放在 `fields/`。目录内部 MUST 使用相对 import，MUST NOT 把认证组件移回 `app/(auth)/_components`、全局 `components/` 或 `packages/ui`。
+`apps/frontend/src/features/auth/components` SHALL 平铺存放认证专属组件（品牌栏、产品标识、扫描背景、登录与注册表单、邮箱/密码/验证码字段），文件名 MUST 自描述；在规模或复用需要前 MUST NOT 再按 `brand/`、`forms/`、`fields/` 等角色建子目录。同一 feature 内的文件之间 MUST 使用相对 import（含 `api/`、`hooks/`、`lib/`），相对路径 MUST NOT 越出该 feature 根目录。MUST NOT 把认证组件移回 `app/(auth)/_components`、全局 `components/` 或 `packages/ui`。
 
-#### Scenario: 品牌与装饰归入 brand
+#### Scenario: 新增认证组件平铺放置
 
-- **WHEN** 新增或调整登录品牌栏、产品标记、产品标识或扫描线背景
-- **THEN** 文件在 `features/auth/components/brand/`，并由品牌栏或认证布局引用
+- **WHEN** 新增登录品牌栏、产品标识、扫描背景、表单或输入字段
+- **THEN** 文件直接放在 `features/auth/components/`，不新建角色子目录
 
-#### Scenario: 表单归入 forms
+#### Scenario: feature 内部引用使用相对路径
 
-- **WHEN** 新增登录或注册表单
-- **THEN** 文件在 `features/auth/components/forms/`，字段组件从 `../fields/` 引用
-
-#### Scenario: 字段归入 fields
-
-- **WHEN** 新增邮箱、密码或验证码输入字段
-- **THEN** 文件在 `features/auth/components/fields/`，不放入 `forms/` 或全局 `components/`
+- **WHEN** 表单引用同域字段、hook、校验或认证 API
+- **THEN** 使用 `./字段文件` 或 `../hooks/*`、`../lib/*`、`../api/*` 等相对 import，不混用 `@/features/auth/*` 别名，相对路径不越出 `features/auth/`
 
 #### Scenario: 路由私有边界
 
@@ -106,14 +106,47 @@
 - **WHEN** 检查登录、注册、会话恢复与退出相关文件
 - **THEN** 请求、组件、hook、校验、常量都在 `src/features/auth/` 的对应子目录，`app/(auth)` 只保留页面与布局装配
 
+### Requirement: 组件按引用范围放置
+
+`apps/frontend/src` 的组件 SHALL 按引用范围决定落点：仅单个页面或流程使用的容器与组件 MUST 放在 `features/<domain>/<页面或流程>/`，`app/` 路由页 MUST 只做装配；同域多个页面共用的组件 MUST 留在 `features/<domain>/components/`；跨域或根布局共用的组件 MUST 提升到 `src/components/`；无业务 UI 原语 MUST 留在 `packages/ui/`。
+
+#### Scenario: 页面私有组件就近放置
+
+- **WHEN** 某个页面或流程新增仅该页面使用的容器与组件
+- **THEN** 它们放在 `features/<domain>/<页面或流程>/`，对应的 `app/` 路由页只导入页面容器并做装配
+
+#### Scenario: 共用组件按范围提升
+
+- **WHEN** 组件被同一域多个页面共用，或被跨域与根布局共用
+- **THEN** 前者留在 `features/<domain>/components/`，后者提升到 `src/components/`
+
+### Requirement: 目录细化按页面与流程
+
+`features/<domain>/components/`、`src/components/` 等目录在文件增多时 SHALL 按页面、流程或子域向下细化，MUST NOT 按 `brand/`、`fields/`、`forms/`、`layout/`、`controls/` 等视觉角色建子目录。单个组件目录超过约 7–10 个文件或出现第二个独立页面/流程时 MUST 拆分。
+
+#### Scenario: 规模未到保持平铺
+
+- **WHEN** 组件目录文件数未达到约 7–10 个且没有第二个独立页面/流程
+- **THEN** 组件保持平铺，不预先创建角色子目录
+
+#### Scenario: 规模触发按页面或流程拆分
+
+- **WHEN** 某个组件目录超过约 7–10 个文件或出现第二个独立页面/流程
+- **THEN** 新建的页面容器与私有组件放入以页面或流程命名的子目录（如 `features/cases/case-list/`），不按 `brand`、`fields`、`forms`、`layout`、`controls` 等角色命名
+
 ### Requirement: 共享层与依赖方向
 
-`apps/frontend/src` SHALL 提供共享层：`components/`（跨 feature UI）、`providers/`（全局上下文）、`config/`（构建期配置）、`lib/`（跨 feature 纯逻辑与预配置客户端）、`hooks/`（跨 feature hooks，按需创建）、`types/`（全局类型声明）。依赖方向 MUST 为 `app → features → shared`；`features` MUST NOT import `app`；`shared` MUST NOT import `features` 或 `app`；`features` 之间默认 MUST NOT 互相 import，需要组合时在 `app/` 层完成。
+`apps/frontend/src` SHALL 提供共享层：`components/`（跨 feature UI）、`providers/`（全局上下文）、`config/`（构建期配置）、`lib/`（跨 feature 纯逻辑与预配置客户端）、`hooks/`（跨 feature hooks，按需创建）、`types/`（全局类型声明）。依赖方向 MUST 为 `app → features → shared`；`features` MUST NOT import `app`；`shared` MUST NOT import `features` 或 `app`；`features` 之间默认 MUST NOT 互相 import，需要组合时在 `app/` 层完成。上述依赖方向 MUST 由 `apps/frontend/__tests__/layer-boundaries.test.ts` 自动检查。
 
 #### Scenario: 依赖方向检查
 
 - **WHEN** 检查 `src/features` 对 `src/app`、`src/components`、`src/providers`、`src/config`、`src/lib`、`src/types` 的 import
 - **THEN** 不存在 `features → app`、`shared → features` 或 `shared → app` 的反向边
+
+#### Scenario: 自动边界检查
+
+- **WHEN** 运行 `pnpm --filter frontend test`
+- **THEN** `layer-boundaries.test.ts` 解析 `@/` 别名与相对 import，发现 `features → app`、`shared → features/app`、跨 feature import 或越出 feature 根目录的相对 import 时失败，`@workspace/*` 与第三方包不视为违规
 
 #### Scenario: 跨 feature 组合上移
 
@@ -127,7 +160,7 @@
 
 ### Requirement: 请求与配置集中
 
-`apps/frontend/src/config` SHALL 集中构建期配置，至少包含 BFF 地址与应用版本；`apps/frontend/src/lib` SHALL 提供可复用的 BFF 请求客户端。Feature API MUST 使用该客户端，MUST NOT 在每个调用点新建请求实例或内联 `NEXT_PUBLIC_*` 变量。生产构建 MUST 在 `next.config.ts` 的构建期校验 BFF 地址；缺少或非法时构建失败。
+`apps/frontend/src/config/index.ts` SHALL 作为构建期配置唯一入口，至少导出 BFF 地址与应用版本；`apps/frontend/src/lib` SHALL 提供可复用的 BFF 请求客户端。Feature API MUST 使用该客户端，MUST NOT 在每个调用点新建请求实例或内联 `NEXT_PUBLIC_*` 变量。生产构建 MUST 在 `next.config.ts` 的构建期校验 BFF 地址；缺少或非法时构建失败。
 
 #### Scenario: 新增 BFF 请求
 
@@ -137,7 +170,7 @@
 #### Scenario: 配置只有一处
 
 - **WHEN** 检查 `NEXT_PUBLIC_BFF_URL` 或 BFF 默认地址
-- **THEN** 它只出现在 `src/config/`，其他源码通过导入读取
+- **THEN** 它只出现在 `src/config/index.ts`，其他源码通过导入读取
 
 #### Scenario: 生产构建校验 BFF 地址
 

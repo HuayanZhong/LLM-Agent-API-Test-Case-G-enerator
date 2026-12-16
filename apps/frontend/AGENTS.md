@@ -23,25 +23,26 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 
 - 页面：`src/app/layout.tsx`、`src/app/page.tsx`（客户端跳转 `/login/`）、`src/app/(auth)/login/page.tsx`、`src/app/(auth)/register/page.tsx`、`src/app/workspace/page.tsx`。
 - 认证布局：`src/app/(auth)/layout.tsx`（品牌栏和移动端标识）；路由组目录带括号，不进入 URL。语言与主题入口由全局标题栏提供。根布局的 Toaster 让认证反馈跨路由保留。
-- 认证代码：`src/features/auth/`（`api/` 请求与会话存储、`components/{brand,forms,fields}`、`hooks/`、`lib/` 常量与校验）；`app/(auth)` 只保留 `layout.tsx` 与 `login` / `register` 页面。
-- 全局 app 级组件：`src/providers/`（`theme-provider.tsx`、`locale-provider.tsx`、`click-spark-provider.tsx`）、`src/components/layout/`（`app-titlebar.tsx`）与 `src/components/controls/`（`theme-toggle.tsx`、`locale-toggle.tsx`）；全局纯逻辑 `src/lib/spark-color.ts`；`@/*` 指向 `./src/*`。
-- 配置与请求：`src/config/env.ts` 导出 `BFF_URL`，`src/config/app.ts` 导出 `APP_VERSION`；业务请求统一用 `src/lib/bff-client.ts` 的 `bffClient`，不要在调用点新建 ky 实例或直接读 `NEXT_PUBLIC_*`。生产构建在 `next.config.ts` 用 `@workspace/config` 校验 `NEXT_PUBLIC_BFF_URL`；该校验只在 Node 侧运行，不进入客户端 bundle。`src/hooks/` 是跨 feature hooks 的预留落点，对齐 `components.json` 的 `hooks` alias。
+- 认证代码：`src/features/auth/`（`api/` 请求与会话存储、`components/` 9 个组件平铺、`hooks/`、`lib/` 常量、校验与邮箱存储）；`app/(auth)` 只保留 `layout.tsx` 与 `login` / `register` 页面；feature 内部用相对 import，跨层用 `@/`。
+- 全局 app 级组件：`src/components/` 平铺放 `app-titlebar.tsx`、`click-spark-layer.tsx`、`locale-toggle.tsx`、`theme-toggle.tsx`；`src/providers/` 只放上下文 Provider（`theme-provider.tsx`、`locale-provider.tsx`），不提供 context 的包装器放 `components/`；全局纯逻辑 `src/lib/spark-color.ts`；`@/*` 指向 `./src/*`。
+- 配置与请求：`src/config/index.ts` 导出 `BFF_URL` 与 `APP_VERSION`；业务请求统一用 `src/lib/bff-client.ts` 的 `bffClient`，不要在调用点新建 ky 实例或直接读 `NEXT_PUBLIC_*`。生产构建在 `next.config.ts` 用 `@workspace/config` 校验 `NEXT_PUBLIC_BFF_URL`；该校验只在 Node 侧运行，不进入客户端 bundle。`src/hooks/` 是跨 feature hooks 的预留落点（按需创建，当前无此目录），对齐 `components.json` 的 `hooks` alias。
 - 桌面桥接类型：`src/types/global.d.ts` 声明可选的 `Window.desktop`，契约来自 `@workspace/types`（devDependencies，只用 `import type`）；浏览器预览下没有该对象，调用必须可选链。
 - `@workspace/types` 只发类型，不进入 `next.config.ts` 的 `transpilePackages`；若未来出现运行时值，先另立变更评估构建方案。
-- 国际化：`src/types/i18n.d.ts` 给 next-intl 的 `AppConfig` 扩充 `Locale` 与 `Messages`；文案目录与语言配置在 `@workspace/i18n`；`src/providers/locale-provider.tsx` 负责偏好读取、`<html lang>`、标题与描述同步，`src/components/controls/locale-toggle.tsx` 是标题栏中的下拉切换入口（使用 `@workspace/ui/components/dropdown-menu`，ui 包 coverage 已排除）。
-- 字段文案与错误翻译：`src/features/auth/hooks/use-auth-error-message.ts` 把校验键翻译成当前语言；`src/features/auth/components/brand/product-masthead.tsx` 是左栏与移动端共用的产品标识。
-- 全局标题栏：`src/components/layout/app-titlebar.tsx` 固定在窗口顶部，透明融入页面背景，不显示标题或图标；整条 `-webkit-app-region: drag`，右侧 `pr-36` 为系统窗口按钮留位，切换控件的容器与按钮自身都必须是 `no-drag`；控件高度固定 `--app-titlebar-control-size`（32px），不随根字号缩放，避免大屏时撑满标题栏。
-- 全局点击火花：根 layout 的 `ClickSparkProvider` 包住全部页面；组件本体在 `@workspace/ui/components/click-spark`（CLI 拉入、canvas 渲染、jsdom 不可测，ui 包 coverage 已排除），火花颜色由 `src/lib/spark-color.ts` 解析主题令牌并随 `resolvedTheme` 跟随；默认参数集中在适配层，不要把动效调参散进页面。
-- 左栏扫描线背景：组件本体在 `@workspace/ui/components/scanner`（ReactBits 自定义 registry 拉入、WebGL 渲染、jsdom 不可测，ui 包 coverage 已排除）；灰度配色、扫掠速度与低透明度集中在 `src/features/auth/components/brand/scanner-backdrop.tsx`，不要在品牌栏里重复调参。
-- 测试：`__tests__/**/*.test.{ts,tsx}`（Next 官方 Vitest 指南的 `__tests__` 约定；纯逻辑用 `.test.ts`，组件用 `.test.tsx`），setup 在 `__tests__/setup.ts`。
+- 国际化：`src/types/i18n.d.ts` 给 next-intl 的 `AppConfig` 扩充 `Locale` 与 `Messages`；文案目录与语言配置在 `@workspace/i18n`；`src/providers/locale-provider.tsx` 负责偏好读取、`<html lang>`、标题与描述同步，`src/components/locale-toggle.tsx` 是标题栏中的下拉切换入口（使用 `@workspace/ui/components/dropdown-menu`，ui 包 coverage 已排除）。
+- 字段文案与错误翻译：`src/features/auth/hooks/use-auth-error-message.ts` 把校验键翻译成当前语言；`src/features/auth/components/product-masthead.tsx` 是左栏与移动端共用的产品标识。
+- 全局标题栏：`src/components/app-titlebar.tsx` 固定在窗口顶部，透明融入页面背景，不显示标题或图标；整条 `-webkit-app-region: drag`，右侧 `pr-36` 为系统窗口按钮留位，切换控件的容器与按钮自身都必须是 `no-drag`；控件高度固定 `--app-titlebar-control-size`（32px），不随根字号缩放，避免大屏时撑满标题栏。
+- 全局点击火花：根 layout 的 `ClickSparkLayer`（`src/components/click-spark-layer.tsx`）包住全部页面；组件本体在 `@workspace/ui/components/click-spark`（CLI 拉入、canvas 渲染、jsdom 不可测，ui 包 coverage 已排除），火花颜色由 `src/lib/spark-color.ts` 解析主题令牌并随 `resolvedTheme` 跟随；默认参数集中在适配层，不要把动效调参散进页面。
+- 左栏扫描线背景：组件本体在 `@workspace/ui/components/scanner`（ReactBits 自定义 registry 拉入、WebGL 渲染、jsdom 不可测，ui 包 coverage 已排除）；灰度配色、扫掠速度与低透明度集中在 `src/features/auth/components/scanner-backdrop.tsx`，不要在品牌栏里重复调参。
+- 测试：`__tests__/**/*.test.{ts,tsx}`（Next 官方 Vitest 指南的 `__tests__` 约定；纯逻辑用 `.test.ts`，组件用 `.test.tsx`），setup 在 `__tests__/setup.ts`；`layer-boundaries.test.ts` 解析 `@/` 与相对 import，检查 `app → features → shared`、跨 feature 隔离与 feature 内相对 import，随 `pnpm --filter frontend test` 运行。
 - 共享组件：`@workspace/ui/components/*`；`cn()` 在 `@workspace/ui/lib/utils`；表单级 Toast 用 `sonner`。
 
 ## 本包约束
 
 - 新增 shadcn 组件时在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件会写入 `packages/ui`，不要手动放到本包。
 - 登录通过 BFF 建立会话；`src/app/workspace/page.tsx` 只组合视图，会话确认、失败重试与退出在 `src/features/auth/hooks/use-session.ts`。认证请求与逻辑共用 `src/features/auth/`。注册首次发码校验邮箱与密码，验证只校验邮箱与八位验证码，允许刷新后继续验证。验证码和密码仅保留在表单内存。
-- 认证专属组件、hook、纯函数、请求分别放 `src/features/auth/{components,hooks,lib,api}`；不要把这些塞回全局 `src/components` / `src/lib`。全局组件按职责放 `providers/`、`layout/` 或 `controls/`；`controls/` 不得 import 布局组合或窗口 chrome，只允许依赖 `providers/` 的共享上下文 hook。
-- 认证数值常量（密码长度、验证码长度、验证码冷却、邮箱存储键、编号宽度）集中在 `src/features/auth/lib/auth-constants.ts`；不要在组件里写裸数字或 `text-[10px]` 这类任意值类，尺寸优先用 Tailwind 的比例 / 间距 token。
+- 认证专属组件、hook、纯函数、请求分别放 `src/features/auth/{components,hooks,lib,api}`；不要把这些塞回全局 `src/components` / `src/lib`。全局壳组件平铺放 `src/components/`，不按 `layout/`、`controls/` 等角色建子目录；上下文 Provider 放 `src/providers/`；`components/` 可以依赖 `providers/`，反向禁止。
+- 组件按引用范围放置：单页/单流程私有放 `features/<domain>/<页面或流程>/`（`app/` 路由页只装配）；同域多页共用留 `features/<domain>/components/`；跨域或根布局共用提升 `src/components/`；无业务原语留 `packages/ui/`。单个组件目录超过约 7–10 个文件或出现第二个独立页面/流程时按页面/流程拆，不按 `brand/`、`fields/`、`forms/`、`layout/`、`controls/` 等视觉角色拆；例如用例域列表页放 `features/cases/case-list/`（页面容器与私有组件），域内共用件留在 `features/cases/components/`。
+- 认证规则常量（密码长度、验证码长度、验证码冷却）集中在 `src/features/auth/lib/auth-constants.ts`；记住邮箱的读取、保存、清除与存储键在 `src/features/auth/lib/remembered-email.ts`；品牌栏编号宽度等纯视觉常量留在使用它的组件内。不要在组件里写裸数字或 `text-[10px]` 这类任意值类，尺寸优先用 Tailwind 的比例 / 间距 token。
 - 源码里不写 px：根字号靠 `--app-font-scale` 缩放，只有 rem 尺寸跟着放大。发丝线用 `h-px`；`__tests__/no-arbitrary-px.test.ts` 会扫描 `src/` 并拦截任意 px。窗口标题栏高度是 OS chrome，例外放在 `packages/ui/src/styles/globals.css` 的 `--app-titlebar-height`，不要在组件里写 px。
 - 记住邮箱只允许把邮箱写入 `interface-test-agent:last-email`，密码不得进入任何本地存储。
 - 主题切换只通过标题栏里的可见按钮；不要在 `ThemeProvider` 或全局监听里恢复键盘快捷键，避免与输入框和桌面快捷键冲突。标题栏通过 `window.desktop?.setTitleBarTheme?.()` 同步系统按钮符号色，浏览器没有桌面桥时静默跳过。
@@ -91,7 +92,7 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 ## 入口与索引
 
 - 本包说明：[README.md](README.md)
-- 组件分层：`src/providers`（全局 Provider）、`src/components/layout`（窗口 chrome：标题栏）、`src/components/controls`（切换控件）；认证在 `src/features/auth/{api,components,hooks,lib}`，详见本文「目录与入口」节
+- 组件分层：`src/components`（全局壳组件平铺）、`src/providers`（上下文 Provider）；认证在 `src/features/auth/{api,components,hooks,lib}`（components 平铺），详见本文「目录与入口」节
 - 共享 UI 包：[../../packages/ui/AGENTS.md](../../packages/ui/AGENTS.md)
 - 共享文案包：[../../packages/i18n/AGENTS.md](../../packages/i18n/AGENTS.md)
 - 根规则：[../../AGENTS.md](../../AGENTS.md)

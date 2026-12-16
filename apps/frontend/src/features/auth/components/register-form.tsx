@@ -17,21 +17,17 @@ import {
   resendSignupCode,
   signupErrorCode,
   verifySignupCode,
-} from "@/features/auth/api/auth-api"
-import { saveSessionId } from "@/features/auth/api/session-storage"
+} from "../api/auth-api"
+import { saveSessionId } from "../api/session-storage"
 
-import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../../lib/auth-constants"
-import { saveRememberedEmail } from "../../lib/remembered-email"
-import {
-  serverAuthErrors,
-  validateLogin,
-  validateSignupVerification,
-} from "../../lib/validate-auth"
-import { useAuthErrorMessage } from "../../hooks/use-auth-error-message"
-import { useAuthFieldErrors } from "../../hooks/use-auth-field-errors"
-import { CodeField } from "../fields/code-field"
-import { EmailField } from "../fields/email-field"
-import { PasswordField } from "../fields/password-field"
+import { CODE_RESEND_SECONDS, VERIFICATION_CODE_LENGTH } from "../lib/auth-constants"
+import { saveRememberedEmail } from "../lib/remembered-email"
+import { serverAuthErrors, validateLogin, validateSignupVerification } from "../lib/validate-auth"
+import { useAuthErrorMessage } from "../hooks/use-auth-error-message"
+import { useAuthFieldErrors } from "../hooks/use-auth-field-errors"
+import { CodeField } from "./code-field"
+import { EmailField } from "./email-field"
+import { PasswordField } from "./password-field"
 
 type SubmitStatus = "idle" | "sending" | "submitting"
 

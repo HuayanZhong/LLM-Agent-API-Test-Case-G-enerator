@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { AuthSession } from "@workspace/types"
 
-import { RegisterForm } from "@/features/auth/components/forms/register-form"
-import { CODE_RESEND_SECONDS, REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/auth-constants"
+import { RegisterForm } from "@/features/auth/components/register-form"
+import { CODE_RESEND_SECONDS } from "@/features/auth/lib/auth-constants"
+import { REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/remembered-email"
 
 import { renderWithIntl } from "./test-utils"
 

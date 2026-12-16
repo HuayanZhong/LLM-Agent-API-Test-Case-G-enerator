@@ -2,8 +2,8 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { LoginForm } from "@/features/auth/components/forms/login-form"
-import { REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/auth-constants"
+import { LoginForm } from "@/features/auth/components/login-form"
+import { REMEMBERED_EMAIL_KEY } from "@/features/auth/lib/remembered-email"
 import type { login as loginRequest } from "@/features/auth/api/auth-api"
 
 import { IntlTestProvider, renderWithIntl } from "./test-utils"

@@ -12,7 +12,7 @@
 
 - 宽屏并排展示完整品牌栏和表单。大屏适当放大文字与控件，表单保持便于阅读的宽度。
 - 窗口收窄时先精简品牌说明，保留产品标识和四步流程。窄屏隐藏侧栏，把产品标识移到表单上方。高度不足时允许纵向滚动，避免横向溢出和控件裁切。
-- 语言和主题入口共用[全局标题栏](../apps/frontend/src/components/layout/app-titlebar.tsx)。Windows 桌面端为系统按钮留出空间，拖动窗口与点击控件互不干扰。窗口行为见[桌面壳规格](../openspec/specs/desktop-shell/spec.md)。
+- 语言和主题入口共用[全局标题栏](../apps/frontend/src/components/app-titlebar.tsx)。Windows 桌面端为系统按钮留出空间，拖动窗口与点击控件互不干扰。窗口行为见[桌面壳规格](../openspec/specs/desktop-shell/spec.md)。
 
 ## 交互与可访问性
 

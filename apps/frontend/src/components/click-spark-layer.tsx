@@ -22,13 +22,13 @@ const DEFAULT_SPARK_PROPS = {
   ring: true,
 } satisfies Partial<ClickSparkProps>
 
-type ClickSparkProviderProps = Omit<ClickSparkProps, "layer">
+type ClickSparkLayerProps = Omit<ClickSparkProps, "layer">
 
 /**
  * 全站点击火花适配层:挂根布局、包住全部页面内容。
  * 颜色取主题令牌;特效层只绘制不拦截交互。
  */
-function ClickSparkProvider(props: ClickSparkProviderProps) {
+function ClickSparkLayer(props: ClickSparkLayerProps) {
   // 初始色在首帧解析:next-themes 的内联脚本先行设置 html class,SSR 下回落组件默认色
   const [sparkColor, setSparkColor] = useState<string | undefined>(() => resolveSparkColor())
 
@@ -46,4 +46,4 @@ function ClickSparkProvider(props: ClickSparkProviderProps) {
   return <ClickSpark layer="front" sparkColor={sparkColor} {...DEFAULT_SPARK_PROPS} {...props} />
 }
 
-export { ClickSparkProvider }
+export { ClickSparkLayer }

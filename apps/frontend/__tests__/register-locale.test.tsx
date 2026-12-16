@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { RegisterForm } from "@/features/auth/components/forms/register-form"
+import { RegisterForm } from "@/features/auth/components/register-form"
 import { CODE_RESEND_SECONDS } from "@/features/auth/lib/auth-constants"
 import { LocaleProvider } from "@/providers/locale-provider"
-import { LocaleToggle } from "@/components/controls/locale-toggle"
+import { LocaleToggle } from "@/components/locale-toggle"
 
 import { LOCALE_STORAGE_KEY } from "@workspace/i18n"
 

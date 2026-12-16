@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { ClickSparkProvider } from "@/providers/click-spark-provider"
+import { ClickSparkLayer } from "@/components/click-spark-layer"
 
 const sparkColorMock = vi.hoisted(() => vi.fn<() => string | undefined>(() => undefined))
 
@@ -34,12 +34,12 @@ afterEach(() => {
 
 const latestProps = () => sparkProps[sparkProps.length - 1]!
 
-describe("ClickSparkProvider", () => {
+describe("ClickSparkLayer", () => {
   it("未传 props 时以默认参数集生效,layer 固定 front", () => {
     render(
-      <ClickSparkProvider>
+      <ClickSparkLayer>
         <span>页面内容</span>
-      </ClickSparkProvider>,
+      </ClickSparkLayer>,
     )
 
     expect(screen.getByText("页面内容")).toBeInTheDocument()
@@ -60,9 +60,9 @@ describe("ClickSparkProvider", () => {
 
   it("调用方显式传参覆盖对应默认项,其余保持默认", () => {
     render(
-      <ClickSparkProvider sparkCount={3} duration={120}>
+      <ClickSparkLayer sparkCount={3} duration={120}>
         <span>页面内容</span>
-      </ClickSparkProvider>,
+      </ClickSparkLayer>,
     )
 
     expect(latestProps()).toMatchObject({
@@ -75,9 +75,9 @@ describe("ClickSparkProvider", () => {
 
   it("首帧解析主题色,html class 变更后重新解析", async () => {
     render(
-      <ClickSparkProvider>
+      <ClickSparkLayer>
         <span>页面内容</span>
-      </ClickSparkProvider>,
+      </ClickSparkLayer>,
     )
 
     // 首帧:useState 惰性初始化解析一次

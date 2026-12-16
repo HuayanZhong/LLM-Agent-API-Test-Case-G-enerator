@@ -4,13 +4,15 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-import { APP_VERSION } from "@/config/app"
-import { STEP_INDEX_WIDTH } from "../../lib/auth-constants"
+import { APP_VERSION } from "@/config"
 import { ProductMasthead } from "./product-masthead"
 import { ScannerBackdrop } from "./scanner-backdrop"
 
 // 四步对应产品的真实闭环：生成 → 执行 → 比对 → 报告；顺序是规格的一部分。
 const steps = ["generate", "execute", "compare", "report"] as const
+
+// 轨道编号补零到两位，保持 01–04 的视觉节奏。
+const STEP_INDEX_WIDTH = 2
 
 // 编号由数组索引生成，避免在文案里重复写 01–04。
 function formatStepIndex(index: number) {

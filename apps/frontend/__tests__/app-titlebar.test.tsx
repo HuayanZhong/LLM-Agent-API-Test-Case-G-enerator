@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { DesktopBridge } from "@workspace/types"
 
-import { AppTitlebar } from "@/components/layout/app-titlebar"
+import { AppTitlebar } from "@/components/app-titlebar"
 
 const theme = vi.hoisted(() => ({
   resolvedTheme: "light" as string | undefined,
@@ -13,11 +13,11 @@ vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: theme.resolvedTheme }),
 }))
 
-vi.mock("@/components/controls/locale-toggle", () => ({
+vi.mock("@/components/locale-toggle", () => ({
   LocaleToggle: () => <div data-testid="locale-toggle" />,
 }))
 
-vi.mock("@/components/controls/theme-toggle", () => ({
+vi.mock("@/components/theme-toggle", () => ({
   ThemeToggle: () => <div data-testid="theme-toggle" />,
 }))
 

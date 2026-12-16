@@ -2,8 +2,8 @@ import "@workspace/ui/globals.css"
 
 import { Toaster } from "@workspace/ui/components/sonner"
 
-import { AppTitlebar } from "@/components/layout/app-titlebar"
-import { ClickSparkProvider } from "@/providers/click-spark-provider"
+import { AppTitlebar } from "@/components/app-titlebar"
+import { ClickSparkLayer } from "@/components/click-spark-layer"
 import { LocaleProvider } from "@/providers/locale-provider"
 import { ThemeProvider } from "@/providers/theme-provider"
 
@@ -21,7 +21,7 @@ export default function RootLayout({
           {/* 语言上下文包住全站：Provider 内部同时挂 next-intl 与本地偏好。 */}
           <LocaleProvider>
             {/* 全站点击火花:一次挂载覆盖所有页面,后续新页面无需再接。 */}
-            <ClickSparkProvider>
+            <ClickSparkLayer>
               {/* 窗口标题栏需要主题与语言上下文；它只提供拖拽区与切换入口，不显示标题。 */}
               <AppTitlebar />
               {children}
@@ -30,7 +30,7 @@ export default function RootLayout({
                 position="top-center"
                 offset={{ top: "calc(var(--app-titlebar-height) + 0.5rem)" }}
               />
-            </ClickSparkProvider>
+            </ClickSparkLayer>
           </LocaleProvider>
         </ThemeProvider>
       </body>
