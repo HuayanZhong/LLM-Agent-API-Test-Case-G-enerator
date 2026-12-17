@@ -10,8 +10,8 @@ export default defineConfig({
     coverage: {
       ...base.test.coverage,
       include: ["src/**/*.ts"],
-      // main.ts 顶层 await 会启动服务，不纳入单元覆盖率。
-      exclude: [...coverageConfigDefaults.exclude, "src/main.ts"],
+      // main.ts 顶层 await 会启动服务；测试目录与测试辅助不属于应用源码。
+      exclude: [...coverageConfigDefaults.exclude, "src/main.ts", "src/**/__tests__/**"],
     },
   },
 })

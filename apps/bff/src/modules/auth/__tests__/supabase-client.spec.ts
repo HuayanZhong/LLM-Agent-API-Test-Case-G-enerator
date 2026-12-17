@@ -11,6 +11,7 @@ describe("createSupabaseClient", () => {
     createSupabaseClient({
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      BFF_UPSTREAM_TIMEOUT_MS: 10000,
     })
 
     expect(createClient).toHaveBeenCalledWith(
@@ -22,6 +23,7 @@ describe("createSupabaseClient", () => {
           autoRefreshToken: false,
           detectSessionInUrl: false,
         },
+        global: { fetch: expect.any(Function) },
       },
     )
   })

@@ -11,7 +11,7 @@
 安装、启动、检查和发布命令见[开发与联调](doc/development.md)。
 
 - 工作区命令：`pnpm --filter <workspace-name> <script>`。
-- `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`，同样声明四个 BFF 认证变量）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`；`frontend#check-types` 额外声明 `NEXT_PUBLIC_BFF_URL`、先跑 `next typegen`、暂不缓存）、`test`（`outputs: ["coverage/**"]`，同样声明四个变量）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
+- `turbo.json` 与根 `package.json` 暴露 `dev`（`persistent: true`、`cache: false`、`env: ["BACKEND_PORT", "BFF_PORT", "ELECTRON_RENDERER_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL", "BFF_UPSTREAM_TIMEOUT_MS"]`）、`build`（`dependsOn: ["^build"]`，产物 `.next/**`、`dist/**`、`out/**`，同样声明 BFF 认证与上游超时变量及 `NEXT_PUBLIC_BFF_URL`）、`desktop#build`（`dependsOn: ["frontend#build"]`、产物 `renderer/**`）、`check-types`（`dependsOn: ["^check-types"]`；`frontend#check-types` 额外声明 `NEXT_PUBLIC_BFF_URL`、先跑 `next typegen`、暂不缓存）、`test`（`outputs: ["coverage/**"]`，同样声明 BFF 认证与上游超时变量）、`test:watch`（persistent、不缓存）、`lint` / `format` 与其 fix 任务；fix 任务 `cache: false`。`globalDependencies` 只有 `.nvmrc`、`.env*` 与 `apps/frontend/.env*`；Oxlint / Oxfmt / `.editorconfig` 通过 `$TURBO_ROOT$` 进入 `lint` / `format` 的任务 `inputs`，改它们不会误伤 build / test 缓存。根配置文件由 `//#format:root` 根任务单独检查。
 - 依赖版本统一放 `pnpm-workspace.yaml` 的 `catalogs`：`tooling`（Turbo、TypeScript、OpenSpec、shadcn、Oxlint、Oxfmt）、`frontend`（Next、React、Tailwind 与 UI 依赖）、`desktop`（Electron、Forge、`@electron/fuses`、Node 24 类型）、`backend`（NestJS、`@supabase/supabase-js` 与 `@nestjs/swagger`）、`shared`（ky 等跨端运行时依赖）。包内用 `catalog:<name>` 引用。
 - 传递依赖的安全版本覆盖记录在 `pnpm-workspace.yaml` 的 `overrides`，上游更新后复核并移除。复现 Security 工作流的依赖审计用 `pnpm audit --audit-level=high`。
 - `pnpm-workspace.yaml` 的 `engineStrict: true` 会让 Node/pnpm 版本不符时直接失败，而不是只发警告；`nodeLinker: hoisted` 是 Electron Forge 8 的硬性要求，pnpm 12 只从该文件读取，不能写回 `.npmrc`。
@@ -104,7 +104,7 @@ doc/             运行现状、设计方向、开发指南与历史资料
 
 - `apps/frontend/AGENTS.md`：Next App Router、静态导出约束、shadcn 安装位置、字体与主题，末尾含 Next 托管的 `nextjs-agent-rules` 块。
 - `apps/desktop/AGENTS.md`：Electron 主进程/preload、`app://` 协议、安全边界、Forge 打包与 pnpm hoisted 约束。
-- `apps/bff/AGENTS.md`：BFF 边界、ESM 导入后缀、`BFF_PORT`（默认 4000）、`config/` / `types/` / `modules/` 分层、不连库/不带 ORM、Supabase Auth 端点（`x-session-id`、续期、Zod 校验、两源 CORS）。
+- `apps/bff/AGENTS.md`：BFF 边界、ESM 导入后缀、`BFF_PORT`（默认 4000）、`config/` / `common/` / `modules/` / `scripts/` 分层、不连库/不带 ORM、Supabase Auth 端点（`x-session-id`、续期、Zod 校验、两源 CORS）。
 - `apps/backend/AGENTS.md`：领域服务边界、ESM 导入后缀、`BACKEND_PORT`（默认 5000）、HTTP 边界与 Swagger。
 - `packages/ui/AGENTS.md`：源码包、`exports`、`@source`、Storybook 与 MCP、组件只能从 app 目录添加。
 - `packages/i18n/AGENTS.md`：中英文案、语言配置与词条一致性检查。

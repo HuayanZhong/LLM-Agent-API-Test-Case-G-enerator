@@ -18,11 +18,11 @@ pnpm --filter backend format  # oxfmt --check .，根配置
 pnpm --filter backend start:prod
 ```
 
-端口读 `process.env.BACKEND_PORT ?? 5000`；不要占用 3000 或 4000。根 `.env` / `.env.development` 里的 `BACKEND_PORT` 必须在 `turbo.json` 的 `dev.env` 声明后才会传入。
+端口读 `process.env.BACKEND_PORT ?? 5000`；不要占用 3000 或 4000。根 `.env` / `.env.development` 里的 `BACKEND_PORT` 必须在 `turbo.json` 的 `dev.env` 声明后才会传入。`main.ts` 只监听 `127.0.0.1`，与 BFF 一致，`/docs` 与后续业务路由不对局域网暴露。
 
 ## 目录与入口
 
-- 启动：`src/main.ts`；装配：`src/bootstrap.ts` 的 `configureBackendApplication`，生产入口与 HTTP 测试共用；根模块：`src/app.module.ts`，只做模块装配；现有路由：`src/modules/health/controllers/health.controller.ts`；生成模块占位：`src/modules/generation/generation.module.ts`。
+- 启动：`src/main.ts`；装配：`src/bootstrap.ts` 的 `configureBackendApplication`，生产入口与 HTTP 测试共用；根模块：`src/app.module.ts`，只做模块装配；现有路由：`src/modules/health/controllers/health.controller.ts`；生成模块占位：`src/modules/generation/generation.module.ts`。`main.ts` 用 `ConsoleLogger` 并在 `listen` 前调用 `enableShutdownHooks()`：`json: !process.stdout.isTTY || !process.stderr.isTTY`（终端彩色文本，管道 / 日志采集输出 JSON）、`logLevels`、`redact`；访问日志与错误日志采用“短消息 + 结构化参数”。
 - 环境变量：`src/config/config.ts` 定义 `backendEnvSchema` 与 `loadConfig()`，测试在 `src/config/__tests__/config.spec.ts`；端口只从这里取。
 - `GET /health` 的返回形状来自 `@workspace/types` 的 `HealthResponse`，只做 `import type` 标注；入参 DTO 与校验规则留在本包。
 - 测试：放所属模块或目录的 `__tests__/`，文件名为 `*.spec.ts`；e2e 后续放 `test/**/*.e2e-spec.ts`。
@@ -35,8 +35,8 @@ pnpm --filter backend start:prod
 
 - ESM：`"type": "module"`，所有相对 import 必须带 `.js` 后缀。
 - `tsconfig.json` 使用 `module: nodenext`、`types: ["node"]`；不要把 `vitest/globals` 加回来，`nest build` 会失败。
-- 测试配置继承 `@workspace/vitest-config/base`；`include` 只认 `src/**/*.spec.ts`，不要写 `vitest/globals`。
-- 覆盖率只卡行覆盖率 95%（`coverage.thresholds.lines`）；`src/main.ts` 是 bootstrap 入口，已在 `coverage.exclude` 中排除。
+- 测试配置继承 `@workspace/vitest-config` 的 base 导出；`include` 只认 `src/**/*.spec.ts`，不要写 `vitest/globals`。
+- 覆盖率只卡行覆盖率 95%（`coverage.thresholds.lines`）；`src/main.ts` 是 bootstrap 入口，`src/**/__tests__/**` 是测试与测试辅助，都已在 `coverage.exclude` 中排除。
 - `nest build` 会先删 `dist/`（`deleteOutDir`）；`tsconfig.build.json` 的 `**/*spec.ts` 保证测试不进 dist。
 - 系统红线：只诊断与复验，不改被测代码；测试报告是唯一交付物。业务实现时不要越界。
 - `@workspace/config` 是运行时依赖，放在 `dependencies`；环境变量统一走 `loadConfig()`，不要在 `main.ts` 或业务代码里直接读 `process.env`。非法端口会在启动阶段抛 `EnvError` 并中止，这是预期行为。

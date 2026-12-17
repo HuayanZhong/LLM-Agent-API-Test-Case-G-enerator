@@ -27,15 +27,21 @@ export class BackendHttpError extends HttpException {
 export function invalidInput(issues: Parameters<ValidationErrorFactory>[0]): BackendHttpError {
   const fields: FieldError[] = []
   const messages = issues.slice(0, 20).map((issue) => {
-    const path = issue.path
-      ?.map((segment: unknown) => {
+    const segments =
+      issue.path?.map((segment: unknown) => {
         if (segment === null || segment === undefined) return ""
         const key = typeof segment === "object" ? (segment as { key?: unknown }).key : segment
         return key === null || key === undefined ? "" : String(key)
-      })
-      .join(".")
-    // 公开路径采用字段标识符，避免自定义 schema 把输入原文作为错误路径返回。
-    if (!path || !/^[a-zA-Z0-9_.-]{1,128}$/.test(path)) return "请求参数有误"
+      }) ?? []
+    const path = segments.join(".")
+    // 公开路径采用字段标识符；任一段为空或命中非法字符都回退安全提示。
+    if (
+      !path ||
+      segments.some((segment) => segment === "") ||
+      !/^[a-zA-Z0-9_.-]{1,128}$/.test(path)
+    ) {
+      return "请求参数有误"
+    }
     fields.push({ path, code: "invalid_value" })
     return `${path}: 字段值无效`
   })

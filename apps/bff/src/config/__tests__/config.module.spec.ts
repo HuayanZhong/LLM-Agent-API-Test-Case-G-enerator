@@ -8,6 +8,7 @@ const ENV_VALUES = {
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   BFF_INTERNAL_TOKEN: "t".repeat(32),
+  BFF_UPSTREAM_TIMEOUT_MS: "10000",
 }
 
 describe("ConfigModule", () => {

@@ -90,6 +90,7 @@ describe("backend HTTP 错误边界", () => {
     expect(body.requestId).toBe(response.headers.get("x-request-id"))
     await vi.waitFor(() => {
       expect(accessLog).toHaveBeenCalledWith(
+        "request completed",
         expect.objectContaining({
           requestId: body.requestId,
           method: "GET",
@@ -113,6 +114,7 @@ describe("backend HTTP 错误边界", () => {
     })
     expect(JSON.stringify(body)).not.toContain("fixture-secret")
     expect(errorLog).toHaveBeenCalledWith(
+      "请求处理失败",
       expect.objectContaining({
         requestId,
         statusCode: 500,
@@ -131,6 +133,7 @@ describe("backend HTTP 错误边界", () => {
     expect(await response.text()).toBe("pending")
     await vi.waitFor(() => {
       expect(errorLog).toHaveBeenCalledWith(
+        "请求处理失败",
         expect.objectContaining({
           requestId,
           statusCode: 500,

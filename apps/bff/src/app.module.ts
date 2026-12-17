@@ -9,8 +9,10 @@ import { HealthModule } from "./modules/health/health.module.ts"
 @Module({
   imports: [ConfigModule, HealthModule, AuthModule],
   providers: [
+    // SessionGuard 自己作为 provider 暴露，测试可用 overrideProvider 替换；APP_GUARD 只指向它。
+    SessionGuard,
     // 默认鉴权属于应用策略：放在组合根，避免某个功能模块决定全局行为。
-    { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_GUARD, useExisting: SessionGuard },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: StandardSchemaSerializerInterceptor },
   ],

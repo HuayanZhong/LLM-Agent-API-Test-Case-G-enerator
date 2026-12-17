@@ -21,14 +21,14 @@ pnpm --filter backend lint       # oxlint .，根配置
 pnpm --filter backend format     # oxfmt --check .，根配置
 ```
 
-端口读 `BACKEND_PORT`，未设置时用 5000。根 `pnpm dev` 会通过 Turbo 传入该变量。
+端口读 `BACKEND_PORT`，未设置时用 5000；服务只监听 `127.0.0.1`，不对局域网暴露。根 `pnpm dev` 会通过 Turbo 传入该变量。启动时启用关闭钩子，收到 `SIGTERM` / `SIGINT` 后先排空在途请求再退出；日志在终端保持彩色文本，重定向时输出 JSON 行。
 
 ## 目录
 
 ```text
 apps/backend/
 +-- src/
-|   +-- main.ts          # NestFactory；listen(BACKEND_PORT ?? 5000)
+|   +-- main.ts          # NestFactory（TTY 彩色 / 管道 JSON 日志、enableShutdownHooks）；listen(BACKEND_PORT, 127.0.0.1)
 |   +-- bootstrap.ts     # 生产与测试共用的 HTTP 装配
 |   +-- app.module.ts    # 根模块，只做装配
 |   +-- config/          # env schema、请求头常量与 OpenAPI 文档

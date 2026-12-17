@@ -15,4 +15,26 @@ describe("invalidInput", () => {
       fields: [],
     })
   })
+
+  it("对象段带 key 时拼入路径，缺 key 时归为空段", () => {
+    const issues = [
+      { message: "object keyed", path: [{ key: "items" }, "name"] },
+      { message: "object keyless", path: [{}] },
+    ] as unknown as ValidationIssues
+    const error = invalidInput(issues)
+
+    expect(error.body.fields).toEqual([{ path: "items.name", code: "invalid_value" }])
+    expect(error.body.message).toEqual(["items.name: 字段值无效", "请求参数有误"])
+  })
+
+  it("路径前段为空时整条路径回退通用提示，不输出以点开头的字段", () => {
+    const issues = [
+      { message: "null then email", path: [null, "email"] },
+      { message: "keyless then email", path: [{}, "email"] },
+    ] as unknown as ValidationIssues
+    const error = invalidInput(issues)
+
+    expect(error.body.fields).toEqual([])
+    expect(error.body.message).toEqual(["请求参数有误", "请求参数有误"])
+  })
 })

@@ -40,7 +40,10 @@ describe("backend health 与请求追踪", () => {
     expect(requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f-]{27}$/i)
     await response.text()
     await vi.waitFor(() => {
-      expect(accessLog).toHaveBeenCalledWith(expect.objectContaining({ requestId }))
+      expect(accessLog).toHaveBeenCalledWith(
+        "request completed",
+        expect.objectContaining({ requestId }),
+      )
     })
   })
 
@@ -52,6 +55,7 @@ describe("backend health 与请求追踪", () => {
 
     await vi.waitFor(() => {
       expect(accessLog).toHaveBeenCalledWith(
+        "request completed",
         expect.objectContaining({
           requestId: "log-fixture",
           method: "GET",

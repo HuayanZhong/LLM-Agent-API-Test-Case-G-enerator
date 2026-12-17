@@ -31,7 +31,7 @@ packages/config/
 ├── __tests__/env.test.ts
 ├── package.json         # exports 指向 ./src/env.ts；dependencies: zod
 ├── tsconfig.json        继承 @workspace/typescript-config/base.json
-├── vitest.config.ts     继承 @workspace/vitest-config/base
+├── vitest.config.ts     继承 @workspace/vitest-config 的 base 导出
 ├── README.md
 ├── CLAUDE.md   # 仅 @AGENTS.md 导入
 └── AGENTS.md   # 包级规则正文

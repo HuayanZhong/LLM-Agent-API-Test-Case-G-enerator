@@ -31,11 +31,13 @@ pnpm --filter bff format     # oxfmt --check .，根配置
 pnpm --filter bff openapi:export  # 重新生成 apps/bff/openapi.json（供 Apifox 等从 Git 导入）
 ```
 
-`openapi:export` 装配 `AppModule` 生成快照。它与运行时 `/docs-json` 共用 Swagger 配置及本包 `package.json` 的版本，快照经 Oxfmt 格式化。改动端点或 schema 后重新导出并提交 `openapi.json`。发布流程升级版本时也会导出。
+`openapi:export` 装配 `AppModule` 生成快照。它与运行时 `/docs-json` 共用 Swagger 配置及本包 `package.json` 的版本，快照经 Oxfmt 格式化。改动端点或 schema 后重新导出并提交 `openapi.json`。发布流程升级版本时也会导出。`src/scripts/__tests__/export-openapi.spec.ts` 会在测试时重写快照并与仓库文件对比。
 
 运行 `dist/` 时保留包根的 `package.json`。BFF 在启动时从这里读取 Swagger 版本。
 
-端口由 `src/config/config.ts` 的 `loadConfig()` 解析 `BFF_PORT`，未设置时用 4000；启动时经 `BFF_CONFIG` 注入后**只监听 `127.0.0.1`**，局域网不可达。根 `pnpm dev` 会通过 Turbo 传入该变量。
+端口由 `src/config/config.ts` 的 `loadConfig()` 解析 `BFF_PORT`，未设置时用 4000；上游请求超时由 `BFF_UPSTREAM_TIMEOUT_MS` 配置，默认 10000 毫秒。启动时经 `BFF_CONFIG` 注入后**只监听 `127.0.0.1`**，局域网不可达。根 `pnpm dev` 会通过 Turbo 传入这些变量。
+
+日志在终端保持 Nest 彩色文本，stdout 或 stderr 重定向到管道 / 日志采集时输出 JSON 行（`ConsoleLogger({ json: !process.stdout.isTTY || !process.stderr.isTTY, redact: [...] })`），收到 `SIGTERM` / `SIGINT` 时通过关闭钩子排空在途请求后退出。上游错误（含 SDK 的 `AuthWeakPasswordError`）统一在服务层映射为公开错误；Supabase 请求受超时约束，超时按 503 处理，登出仍返回 204。
 
 CORS 只放行 `http://localhost:3000`（开发态渲染进程）与 `app://bundle`（打包态渲染进程），配置在 `src/config/cors.ts`；认证请求走自定义头，不使用 cookie 与凭据模式。
 
@@ -55,23 +57,25 @@ BFF 路由默认要求有效会话。健康检查、登录、注册发码、重�
 ```text
 apps/bff/
 +-- src/
-|   +-- main.ts                  # 创建 Nest 应用、读取 BFF_CONFIG 和监听
+|   +-- main.ts                  # 创建 Nest 应用（TTY 彩色 / 管道 JSON 日志、关闭钩子）、读取 BFF_CONFIG 和监听
 |   +-- bootstrap.ts             # 生产与 HTTP 测试共用 CORS、校验和 Swagger 装配
-|   +-- app.module.ts            # 挂载功能模块、全局守卫、异常过滤器和响应序列化
+|   +-- app.module.ts            # 挂载功能模块、全局守卫（useExisting SessionGuard）、异常过滤器和响应序列化
 |   +-- common/                  # 横切 HTTP 边界（不依赖 modules）
 |   |   +-- decorators/          # @PublicRoute、@ApiJsonResponse
 |   |   +-- exceptions/          # PublicHttpError 与公开错误契约
 |   |   +-- filters/             # 全局异常过滤器
 |   |   +-- middleware/          # 请求 ID 与访问日志
+|   |   +-- utils/               # fetchWithTimeout 上游超时包装
 |   +-- config/                  # 启动配置与常量
 |   |   +-- config.ts            # schema、loadConfig、BFF_CONFIG token
 |   |   +-- config.module.ts     # @Global()，提供 BFF_CONFIG
 |   |   +-- cors.ts              # 允许的 Origin 与 CORS 选项
 |   |   +-- headers.ts           # x-session-id / x-request-id 常量
 |   |   +-- openapi.ts           # Swagger 文档配置与 session-id security scheme
-|   |   +-- __tests__/           # config 单测
+|   |   +-- __tests__/           # config 单测与共用测试配置（test-config.ts）
 |   +-- scripts/
-|   |   +-- export-openapi.ts    # 生成 openapi.json（openapi:export）
+|   |   +-- export-openapi.ts    # 生成 openapi.json（openapi:export），核心可被单测导入
+|   |   +-- __tests__/           # 快照与仓库 openapi.json 对比
 |   +-- modules/                 # 功能模块：一个功能一个目录
 |       +-- health/
 |       |   +-- controllers/health.controller.ts  # GET /health
@@ -82,8 +86,8 @@ apps/bff/
 |           +-- auth.module.ts        # 装配控制器、服务与 provider
 |           +-- controllers/auth.controller.ts  # /auth/* HTTP 契约
 |           +-- services/
-|           |   +-- auth.service.ts    # Supabase 上游操作
-|           |   +-- session.service.ts # 会话建立、续期与退出编排
+|           |   +-- auth.service.ts    # Supabase 上游操作与错误映射
+|           |   +-- session.service.ts # 会话建立、续期与退出编排（注入 SESSION_CLOCK）
 |           +-- dtos/
 |           |   +-- credentials.schema.ts   # 邮箱 + 密码基座
 |           |   +-- login.schema.ts         # 登录请求体
@@ -92,8 +96,9 @@ apps/bff/
 |           +-- guards/session.guard.ts     # x-session-id 校验与 @Session()
 |           +-- mappers/auth-error.mapper.ts # Supabase 错误 → 公开错误
 |           +-- providers/
+|           |   +-- session-clock.ts          # SESSION_CLOCK token 与时钟类型
 |           |   +-- session.store.ts          # 进程内会话表
-|           |   +-- supabase-client.factory.ts # 无状态 Supabase 客户端工厂
+|           |   +-- supabase-client.factory.ts # 无状态 Supabase 客户端工厂（带超时 fetch）
 |           +-- types/auth.types.ts    # AuthTokens、StoredSession、RequestSession 与请求 DTO 类型
 |           +-- __tests__/             # 模块单测（spec 与源码分离）
 +-- nest-cli.json        # sourceRoot: src，deleteOutDir

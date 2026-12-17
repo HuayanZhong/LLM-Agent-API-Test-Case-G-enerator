@@ -19,10 +19,11 @@ function captureError(action: () => unknown): unknown {
 }
 
 describe("loadConfig", () => {
-  it("合法必填项下端口与 BACKEND_URL 使用默认值", () => {
+  it("合法必填项下端口、BACKEND_URL 与上游超时使用默认值", () => {
     expect(loadConfig(VALID_ENV)).toEqual({
       BFF_PORT: 4000,
       BACKEND_URL: "http://127.0.0.1:5000",
+      BFF_UPSTREAM_TIMEOUT_MS: 10000,
       ...VALID_ENV,
     })
   })
@@ -57,5 +58,12 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...VALID_ENV, BACKEND_URL: "http://127.0.0.1:5100" }).BACKEND_URL).toBe(
       "http://127.0.0.1:5100",
     )
+  })
+
+  it("上游超时可覆盖默认值，非法值被拒绝", () => {
+    expect(
+      loadConfig({ ...VALID_ENV, BFF_UPSTREAM_TIMEOUT_MS: "2500" }).BFF_UPSTREAM_TIMEOUT_MS,
+    ).toBe(2500)
+    expect(() => loadConfig({ ...VALID_ENV, BFF_UPSTREAM_TIMEOUT_MS: "abc" })).toThrow(EnvError)
   })
 })

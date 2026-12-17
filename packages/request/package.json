@@ -6,7 +6,7 @@
   "description": "跨端共享的 HTTP 请求基础设施（ky 实例工厂与浏览器 preset，无构建）",
   "license": "MIT",
   "engines": {
-    "node": ">=26.12.1"
+    "node": ">=26.13.1"
   },
   "exports": {
     ".": "./src/request-client.ts"

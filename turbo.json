@@ -14,7 +14,8 @@
         "SUPABASE_URL",
         "SUPABASE_PUBLISHABLE_KEY",
         "BFF_INTERNAL_TOKEN",
-        "BACKEND_URL"
+        "BACKEND_URL",
+        "BFF_UPSTREAM_TIMEOUT_MS"
       ]
     },
     "build": {
@@ -25,6 +26,7 @@
         "SUPABASE_PUBLISHABLE_KEY",
         "BFF_INTERNAL_TOKEN",
         "BACKEND_URL",
+        "BFF_UPSTREAM_TIMEOUT_MS",
         "NEXT_PUBLIC_BFF_URL"
       ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**", "out/**"]
@@ -47,7 +49,13 @@
     "test": {
       "description": "各工作区并行运行 Vitest 测试并产出覆盖率；行覆盖率低于 95% 即失败",
       "dependsOn": ["^test"],
-      "env": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BFF_INTERNAL_TOKEN", "BACKEND_URL"],
+      "env": [
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "BFF_INTERNAL_TOKEN",
+        "BACKEND_URL",
+        "BFF_UPSTREAM_TIMEOUT_MS"
+      ],
       "outputs": ["coverage/**"]
     },
     "test:watch": {

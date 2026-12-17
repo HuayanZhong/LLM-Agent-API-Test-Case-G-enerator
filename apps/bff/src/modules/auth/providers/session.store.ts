@@ -1,6 +1,7 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Inject, Injectable } from "@nestjs/common"
 import { randomBytes } from "node:crypto"
 import type { AuthTokens, CreateSessionInput, StoredSession } from "../types/auth.types.ts"
+import { SESSION_CLOCK, type SessionClock } from "./session-clock.ts"
 
 /** 空闲超时：超过该时长未访问的会话直接淘汰，避免内存里堆积废弃会话。 */
 export const SESSION_IDLE_TTL_MS = 24 * 60 * 60 * 1000
@@ -15,10 +16,9 @@ export const REFRESH_SKEW_MS = 60 * 1000
 @Injectable()
 export class SessionStore {
   private readonly sessions = new Map<string, StoredSession>()
-  private readonly now: () => number
+  private readonly now: SessionClock
 
-  // 时钟只在测试里注入；Nest 没有对应的 provider，必须标 Optional 才会用默认值。
-  constructor(@Optional() now: () => number = Date.now) {
+  constructor(@Inject(SESSION_CLOCK) now: SessionClock) {
     this.now = now
   }
 

@@ -51,7 +51,7 @@ export class BackendHttpExceptionFilter implements ExceptionFilter {
     code: string,
     exception: unknown,
   ): void {
-    this.logger.error({
+    this.logger.error("请求处理失败", {
       requestId,
       statusCode,
       code,

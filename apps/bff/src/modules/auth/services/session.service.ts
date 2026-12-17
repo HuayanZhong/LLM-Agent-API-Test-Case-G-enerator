@@ -1,7 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Inject, Injectable, Logger } from "@nestjs/common"
 import type { AuthSession } from "@workspace/types"
 import { invalidSession } from "../mappers/auth-error.mapper.ts"
 import { authUserSchema } from "../dtos/auth-session.schema.ts"
+import { SESSION_CLOCK, type SessionClock } from "../providers/session-clock.ts"
 import { REFRESH_SKEW_MS, SessionStore } from "../providers/session.store.ts"
 import { AuthService } from "./auth.service.ts"
 import type { AuthTokens, RequestSession, StoredSession } from "../types/auth.types.ts"
@@ -15,6 +16,7 @@ export class SessionService {
   constructor(
     private readonly auth: AuthService,
     private readonly sessions: SessionStore,
+    @Inject(SESSION_CLOCK) private readonly now: SessionClock,
   ) {}
 
   createSession(tokens: AuthTokens): AuthSession {
@@ -25,7 +27,8 @@ export class SessionService {
   }
 
   async getSession({ sessionId, session }: RequestSession): Promise<AuthSession> {
-    if (session.expiresAt - Date.now() <= REFRESH_SKEW_MS) {
+    // 续期判断与 SessionStore 共用时钟，测试可精确卡到 skew 边界。
+    if (session.expiresAt - this.now() <= REFRESH_SKEW_MS) {
       await this.refreshOnce(sessionId, session)
       // 续期等待期间可能已退出，迟到的查询不得继续报告有效会话。
       if (!this.sessions.get(sessionId)) throw invalidSession()

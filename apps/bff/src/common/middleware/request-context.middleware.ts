@@ -27,7 +27,7 @@ export function requestContext(
 
   // Node 16+ 在响应完成或连接提前断开时都只触发一次 close，无需再监听 finish。
   response.once("close", () => {
-    accessLogger.log({
+    accessLogger.log("request completed", {
       requestId,
       method: request.method,
       // 未匹配到路由的请求（预检、404、文档静态资源）用固定分类，便于过滤。

@@ -27,17 +27,7 @@ import type { AuthSession } from "@workspace/types"
 import { SESSION_HEADER } from "../../../config/headers.ts"
 import { ApiJsonResponse } from "../../../common/decorators/api-json-response.decorator.ts"
 import { PublicRoute } from "../../../common/decorators/public-route.decorator.ts"
-import {
-  httpErrorSchema,
-  PublicHttpError,
-} from "../../../common/exceptions/public-http-error.exception.ts"
-import {
-  duplicateSignup,
-  isOtpRejection,
-  toHttpException,
-  toRegisterException,
-  toSignupSendException,
-} from "../mappers/auth-error.mapper.ts"
+import { httpErrorSchema } from "../../../common/exceptions/public-http-error.exception.ts"
 import { authSessionSchema } from "../dtos/auth-session.schema.ts"
 import { loginBodySchema } from "../dtos/login.schema.ts"
 import { signupCodeSchema, signupEmailSchema } from "../dtos/registration.schema.ts"
@@ -45,7 +35,6 @@ import { AuthService } from "../services/auth.service.ts"
 import { SessionService } from "../services/session.service.ts"
 import { Session } from "../guards/session.guard.ts"
 import type {
-  AuthTokens,
   LoginBody,
   RequestSession,
   SignupEmailBody,
@@ -116,12 +105,7 @@ export class AuthController {
     standardSchema: httpErrorSchema,
   })
   async login(@Body({ schema: loginBodySchema }) body: LoginBody): Promise<AuthSession> {
-    let tokens: AuthTokens
-    try {
-      tokens = await this.auth.signIn(body.email, body.password)
-    } catch (error) {
-      throw toHttpException(error)
-    }
+    const tokens = await this.auth.signIn(body.email, body.password)
     return this.sessionService.createSession(tokens)
   }
 
@@ -134,11 +118,7 @@ export class AuthController {
   @ApiConflictResponse({ description: "邮箱已注册", standardSchema: httpErrorSchema })
   @ApiSignupErrors("请求体不合法，或邮箱与密码不满足注册要求")
   async register(@Body({ schema: loginBodySchema }) body: LoginBody): Promise<void> {
-    try {
-      if (await this.auth.register(body.email, body.password)) throw duplicateSignup()
-    } catch (error) {
-      throw toRegisterException(error)
-    }
+    await this.auth.register(body.email, body.password)
   }
 
   /** 仅重发注册验证码，上游负责频率限制。 */
@@ -151,11 +131,7 @@ export class AuthController {
   async resendSignupCode(
     @Body({ schema: signupEmailSchema }) body: SignupEmailBody,
   ): Promise<void> {
-    try {
-      await this.auth.resendSignupCode(body.email)
-    } catch (error) {
-      throw toSignupSendException(error)
-    }
+    await this.auth.resendSignupCode(body.email)
   }
 
   /** 确认注册邮箱并建立 BFF 会话，只返回不透明 ID 和用户公开信息。 */
@@ -168,15 +144,7 @@ export class AuthController {
   async verifySignupCode(
     @Body({ schema: signupCodeSchema }) body: VerifySignupCodeBody,
   ): Promise<AuthSession> {
-    let tokens: AuthTokens
-    try {
-      tokens = await this.auth.verifySignupCode(body.email, body.code)
-    } catch (error) {
-      if (isOtpRejection(error)) {
-        throw new PublicHttpError(HttpStatus.BAD_REQUEST, "invalid_code", "验证码无效或已过期")
-      }
-      throw toHttpException(error)
-    }
+    const tokens = await this.auth.verifySignupCode(body.email, body.code)
     return this.sessionService.createSession(tokens)
   }
 

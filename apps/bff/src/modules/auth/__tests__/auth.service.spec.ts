@@ -1,15 +1,15 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
-import { afterEach, describe, expect, it, vi, type Mock } from "vitest"
-import type { BffEnv } from "../../../config/config.ts"
+import { AuthApiError, AuthWeakPasswordError, type SupabaseClient } from "@supabase/supabase-js"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { TEST_CONFIG } from "../../../config/__tests__/test-config.ts"
+import { PublicHttpError } from "../../../common/exceptions/public-http-error.exception.ts"
 import { AuthService } from "../services/auth.service.ts"
+import {
+  createSupabaseAuthStub,
+  type AuthStubFn,
+  type SupabaseAuthStub,
+} from "./supabase-auth-stub.ts"
 
-const CONFIG: BffEnv = {
-  BFF_PORT: 4000,
-  SUPABASE_URL: "https://example.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
-  BFF_INTERNAL_TOKEN: "t".repeat(32),
-  BACKEND_URL: "http://127.0.0.1:5000",
-}
+const NOW = 1_700_000_000_000
 
 const SESSION = {
   access_token: "access",
@@ -18,23 +18,9 @@ const SESSION = {
   expires_in: 3600,
 }
 
-type AuthStubFn = (input: unknown) => Promise<unknown>
-
-type AuthStub = {
-  signInWithPassword: Mock<AuthStubFn>
-  refreshSession: Mock<AuthStubFn>
-  signUp?: Mock<AuthStubFn>
-  resend?: Mock<AuthStubFn>
-  verifyOtp?: Mock<AuthStubFn>
-}
-
-function createService(overrides: Partial<AuthStub> = {}) {
-  const auth: AuthStub = {
-    signInWithPassword: vi.fn<AuthStubFn>(),
-    refreshSession: vi.fn<AuthStubFn>(),
-    ...overrides,
-  }
-  return new AuthService(() => ({ auth }) as unknown as SupabaseClient, CONFIG)
+function createService(overrides: Partial<SupabaseAuthStub> = {}, now = () => NOW) {
+  const auth = { ...createSupabaseAuthStub(), ...overrides }
+  return new AuthService(() => ({ auth }) as unknown as SupabaseClient, TEST_CONFIG, now)
 }
 
 describe("AuthService", () => {
@@ -73,7 +59,7 @@ describe("AuthService", () => {
     })
   })
 
-  it("登录失败时原样抛出 Supabase 错误", async () => {
+  it("登录失败时抛出映射后的公开错误", async () => {
     const error = new Error("invalid credentials")
     const signInWithPassword = vi.fn<AuthStubFn>().mockResolvedValue({
       data: { user: null, session: null },
@@ -81,19 +67,64 @@ describe("AuthService", () => {
     })
     const service = createService({ signInWithPassword })
 
-    await expect(service.signIn("user@example.com", "wrong")).rejects.toBe(error)
+    await expect(service.signIn("user@example.com", "wrong")).rejects.toMatchObject({
+      status: 502,
+      body: { code: "auth_bad_gateway" },
+    })
   })
 
-  it("登录响应缺少会话时抛错", async () => {
+  it("登录返回可重试网络错误时映射为 503 auth_unavailable", async () => {
+    const error = new TypeError("fetch failed")
+    const signInWithPassword = vi.fn<AuthStubFn>().mockResolvedValue({
+      data: { user: null, session: null },
+      error,
+    })
+    const service = createService({ signInWithPassword })
+
+    await expect(service.signIn("user@example.com", "secret")).rejects.toBeInstanceOf(
+      PublicHttpError,
+    )
+    await expect(service.signIn("user@example.com", "secret")).rejects.toMatchObject({
+      status: 503,
+      body: { code: "auth_unavailable" },
+    })
+  })
+
+  it("登录响应缺少会话时按未映射上游错误返回 502", async () => {
     const signInWithPassword = vi.fn<AuthStubFn>().mockResolvedValue({
       data: { user: null, session: null },
       error: null,
     })
     const service = createService({ signInWithPassword })
 
-    await expect(service.signIn("user@example.com", "secret")).rejects.toThrow(
-      "Supabase did not return a session",
-    )
+    await expect(service.signIn("user@example.com", "secret")).rejects.toMatchObject({
+      status: 502,
+      body: { code: "auth_bad_gateway" },
+    })
+  })
+
+  it("SDK 方法直接抛出的普通异常也映射为 502，不落成 500", async () => {
+    const signInWithPassword = vi
+      .fn<AuthStubFn>()
+      .mockRejectedValue(new Error("Supabase did not return a session"))
+    const verifyOtp = vi
+      .fn<AuthStubFn>()
+      .mockRejectedValue(new Error("An error occurred on token verification."))
+    const refreshSession = vi.fn<AuthStubFn>().mockRejectedValue(new Error("socket hangup"))
+    const service = createService({ signInWithPassword, verifyOtp, refreshSession })
+
+    await expect(service.signIn("user@example.com", "secret")).rejects.toMatchObject({
+      status: 502,
+      body: { code: "auth_bad_gateway" },
+    })
+    await expect(service.verifySignupCode("new@example.com", "00012345")).rejects.toMatchObject({
+      status: 502,
+      body: { code: "auth_bad_gateway" },
+    })
+    await expect(service.refresh("refresh")).rejects.toMatchObject({
+      status: 502,
+      body: { code: "auth_bad_gateway" },
+    })
   })
 
   it("刷新成功时返回新的 token 组", async () => {
@@ -110,7 +141,7 @@ describe("AuthService", () => {
     expect(refreshSession).toHaveBeenCalledWith({ refresh_token: "refresh" })
   })
 
-  it("刷新失败时抛出 Supabase 错误", async () => {
+  it("刷新失败时抛出映射后的公开错误", async () => {
     const error = new Error("refresh revoked")
     const refreshSession = vi.fn<AuthStubFn>().mockResolvedValue({
       data: { user: null, session: null },
@@ -118,7 +149,9 @@ describe("AuthService", () => {
     })
     const service = createService({ refreshSession })
 
-    await expect(service.refresh("old")).rejects.toBe(error)
+    await expect(service.refresh("old")).rejects.toMatchObject({
+      body: { code: "auth_bad_gateway" },
+    })
   })
 
   it("登出调用 Auth REST 并带上 access token", async () => {
@@ -136,6 +169,7 @@ describe("AuthService", () => {
           apikey: "sb_publishable_test",
           Authorization: "Bearer access",
         },
+        signal: expect.any(AbortSignal),
       },
     )
   })
@@ -177,27 +211,63 @@ it("使用 Supabase 的注册、重发和验证码校验契约", async () => {
   signUp.mockResolvedValue({ error })
   resend.mockResolvedValue({ error })
   verifyOtp.mockResolvedValue({ error })
-  await expect(service.register(email, "Secret-123")).rejects.toBe(error)
-  await expect(service.resendSignupCode(email)).rejects.toBe(error)
-  await expect(service.verifySignupCode(email, "00012345")).rejects.toBe(error)
+  await expect(service.register(email, "Secret-123")).rejects.toMatchObject({
+    body: { code: "auth_bad_gateway" },
+  })
+  await expect(service.resendSignupCode(email)).rejects.toMatchObject({
+    body: { code: "auth_bad_gateway" },
+  })
+  await expect(service.verifySignupCode(email, "00012345")).rejects.toMatchObject({
+    body: { code: "auth_bad_gateway" },
+  })
 })
 
-it("signUp 返回空 identities 时识别为已确认账号的重复注册", async () => {
+it("signUp 返回空 identities 时抛重复注册公开错误", async () => {
   const signUp = vi.fn<AuthStubFn>().mockResolvedValue({
     data: { user: { identities: [] }, session: null },
     error: null,
   })
   const service = createService({ signUp })
 
-  await expect(service.register("dup@example.com", "Secret-123")).resolves.toBe(true)
+  await expect(service.register("dup@example.com", "Secret-123")).rejects.toMatchObject({
+    status: 409,
+    body: { code: "email_already_registered" },
+  })
 })
 
-it("缺少 identities 时不误判为重复注册", async () => {
+it("缺少 identities 时正常完成注册", async () => {
   const signUp = vi.fn<AuthStubFn>().mockResolvedValue({
     data: { user: { id: "new" }, session: null },
     error: null,
   })
   const service = createService({ signUp })
 
-  await expect(service.register("new@example.com", "Secret-123")).resolves.toBe(false)
+  await expect(service.register("new@example.com", "Secret-123")).resolves.toBeUndefined()
+})
+
+it("注册返回弱密码错误类型时映射为 400 weak_password", async () => {
+  const weak = new AuthWeakPasswordError("weak", 422, ["length"])
+  const signUp = vi.fn<AuthStubFn>().mockResolvedValue({
+    data: { user: null, session: null },
+    error: weak,
+  })
+  const service = createService({ signUp })
+
+  await expect(service.register("new@example.com", "123")).rejects.toMatchObject({
+    status: 400,
+    body: { code: "weak_password" },
+  })
+})
+
+it("验证码被拒绝时映射为 400 invalid_code", async () => {
+  const verifyOtp = vi.fn<AuthStubFn>().mockResolvedValue({
+    data: { user: null, session: null },
+    error: new AuthApiError("expired", 403, "otp_expired"),
+  })
+  const service = createService({ verifyOtp })
+
+  await expect(service.verifySignupCode("new@example.com", "00012345")).rejects.toMatchObject({
+    status: 400,
+    body: { code: "invalid_code" },
+  })
 })

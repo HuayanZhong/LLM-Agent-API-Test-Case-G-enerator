@@ -37,6 +37,8 @@ pnpm install --frozen-lockfile
 
 根脚本后加载的文件覆盖先前文件中的同名值。若某个任务读不到变量，对照 [turbo.json](../turbo.json) 检查任务转发和框架推断。当前 `test:watch` 未显式转发 BFF 变量。真实配置留在本机，只有公开信息才能使用 `NEXT_PUBLIC_` 前缀。
 
+BFF 的 `BFF_UPSTREAM_TIMEOUT_MS`（默认 10000 毫秒）控制访问 Supabase 的单次请求超时，已列入 [.env.example](../.env.example) 与 `turbo.json` 的 `dev` / `build` / `test` 转发列表。
+
 ## 排查认证
 
 | 现象 | 优先检查 |
