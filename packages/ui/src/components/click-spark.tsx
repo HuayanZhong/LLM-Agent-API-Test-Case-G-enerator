@@ -4,6 +4,7 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -198,7 +199,10 @@ const ClickSpark = forwardRef<ClickSparkHandle, ClickSparkProps>(
       disabled,
     }
     const settingsRef = useRef(settings)
-    settingsRef.current = settings
+    // 提交后同步参数，避免并发渲染把未提交的配置泄漏给粒子引擎
+    useLayoutEffect(() => {
+      settingsRef.current = settings
+    })
 
     useEffect(() => {
       const root = rootRef.current
