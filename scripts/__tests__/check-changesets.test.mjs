@@ -76,7 +76,7 @@ describe("check-changesets CLI", () => {
       const result = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" })
       assert.equal(result.status, 1)
       assert.match(result.stderr, /\.changeset\/meta\.md/)
-      assert.match(result.stderr, /Release Action v2\.1\.2/)
+      assert.match(result.stderr, /仓库约定不启用/)
       assert.match(result.stderr, /标准 frontmatter/)
     })
   })
