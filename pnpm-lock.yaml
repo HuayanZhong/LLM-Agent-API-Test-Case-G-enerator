@@ -277,7 +277,7 @@ catalogs:
   shared:
     ky:
       specifier: ^2.2.0
-      version: 2.2.0
+      version: 2.3.0
   storybook:
     '@storybook/addon-a11y':
       specifier: ^11.0.0
@@ -731,7 +731,7 @@ importers:
     dependencies:
       ky:
         specifier: catalog:shared
-        version: 2.2.0
+        version: 2.3.0
     devDependencies:
       '@vitest/coverage-v8':
         specifier: catalog:testing
@@ -5102,6 +5102,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.6:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
@@ -5429,8 +5430,8 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  ky@2.2.0:
-    resolution: {integrity: sha512-4+B63kyZt+Y8snQiUGydK1vgY9xYQJZEh9K/nIAIEts+gYJzy1EiAw3BbK8xpWRuWUpN70SNCMjqRGTm75xxIA==}
+  ky@2.3.0:
+    resolution: {integrity: sha512-xHHet508jUmMN2J7v50YZLirF6+exNSm9EfBWZ3mDyO3bEhV6c77AWKws51SX7VIElm8UHU5TvDZCQ3mTnScIw==}
     engines: {node: '>=22'}
 
   launch-editor@2.14.2:
@@ -11179,7 +11180,7 @@ snapshots:
     transitivePeerDependencies:
       - '@clack/prompts'
 
-  ky@2.2.0: {}
+  ky@2.3.0: {}
 
   launch-editor@2.14.2:
     dependencies:
