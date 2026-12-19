@@ -36,7 +36,7 @@
 - MCP 端点 `http://127.0.0.1:6006/mcp`，只在 Storybook dev 运行时可用；工具集含 `docs-list`、`docs-show`、`stories-preview`、`review-create` 与 `run-story-tests`（注册 addon-vitest 后由 addon-mcp 暴露）。`review-create` 只更新当前预览的审查状态，不写项目文件；CLI 操作示例用 `storybook tools` / `storybook skills`，不要用旧版 `storybook ai`。
 - jsdom 单元测试：`pnpm --filter @workspace/ui test`（`vitest run --project unit --coverage --coverage.thresholds.lines=95`）、`pnpm --filter @workspace/ui test:watch`；测试放 `__tests__/`，`src/` 只留发布源码。
 - Storybook 浏览器测试：`pnpm --filter @workspace/ui test:storybook`（`vitest run --project storybook`，Playwright Chromium）；首次运行前执行 `pnpm exec playwright install chromium`，官方 CDN 不可达时用 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright`。
-- 两个 project 共用 `vitest.config.ts`，覆盖率门槛只在 `test` 脚本；Storybook 测试由 `@storybook/addon-vitest` 提供，它与 `storybook` 精确锁步（catalog 固定 11.0.2），升级时同组更新。
+- 两个 project 共用 `vitest.config.ts`，覆盖率门槛只在 `test` 脚本；Storybook 测试由 `@storybook/addon-vitest` 提供，它与 `storybook` 精确锁步（catalog 固定 11.0.7），升级时同组更新。
 - `src/components` 下每个组件都必须有同名 `stories/<name>.stories.tsx`；`__tests__/story-coverage.test.ts` 负责校验，新增组件时同时补同名 story。
 - 浅色 `--destructive` 比 shadcn 默认深一档（`oklch(0.547 0.224 28.5)`），保证 10% tint 上的文字 ≥ 4.5:1；不要直接改回默认值。
 - dropdown 示例用 `modal={false}`，避免 Radix modal 在打开时给 `storybook-root` 加 `aria-hidden` 而触发 axe 的 `aria-hidden-focus`。
