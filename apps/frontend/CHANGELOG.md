@@ -1,5 +1,15 @@
 # frontend
 
+## 0.6.1
+
+### 🩹 Patch Changes
+
+- Updated dependencies [[`22d0ff7`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/22d0ff792e4d12e674261c2b8a5a42346e2d5ded)]:
+  - @workspace/ui@0.6.1
+  - @workspace/config@0.6.1
+  - @workspace/i18n@0.6.1
+  - @workspace/request@0.6.1
+
 ## 0.6.0
 
 ### 🩹 Patch Changes

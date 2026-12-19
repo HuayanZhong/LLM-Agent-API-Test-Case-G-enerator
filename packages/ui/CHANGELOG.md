@@ -1,5 +1,11 @@
 # @workspace/ui
 
+## 0.6.1
+
+### 🩹 Patch Changes
+
+- 提交后同步点击火花参数，避免并发渲染把未提交的配置传入动画引擎，并兼容新版 React Hooks 检查。 ([#54](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/pull/54))
+
 ## 0.6.0
 
 ### ✨ Minor Changes
