@@ -221,7 +221,7 @@ catalogs:
       version: 24.19.5
     electron:
       specifier: ^45.3.2
-      version: 45.8.1
+      version: 45.8.2
   frontend:
     '@tailwindcss/postcss':
       specifier: ^4.3.5
@@ -591,7 +591,7 @@ importers:
         version: link:../../packages/vitest-config
       electron:
         specifier: catalog:desktop
-        version: 45.8.1
+        version: 45.8.2
       typescript:
         specifier: catalog:tooling
         version: 6.0.3
@@ -4828,8 +4828,8 @@ packages:
   electron-to-chromium@1.5.491:
     resolution: {integrity: sha512-zMOQrvaTekJMwENqx1Rnyl3qieqGxIui5CRu9g6ktKzQ/T54fq0Qfr3V/SEhGrkStWI3eYMSzMN4rbyFwfQSzA==}
 
-  electron@45.8.1:
-    resolution: {integrity: sha512-3d2izUW6e6NBlGMToQLQ6PUj4/MJx2xNmxpLjIC21cLIa012dkSgjbtmBnrmASXxmxhtDdXKh2TBLUe1YX3nyA==}
+  electron@45.8.2:
+    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -10590,7 +10590,7 @@ snapshots:
 
   electron-to-chromium@1.5.491: {}
 
-  electron@45.8.1:
+  electron@45.8.2:
     dependencies:
       '@electron-internal/extract-zip': 1.0.8
       '@electron/get': 5.1.0
