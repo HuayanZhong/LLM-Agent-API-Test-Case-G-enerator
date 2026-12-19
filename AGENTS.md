@@ -36,7 +36,7 @@
 - 不要让开发者手改各包 `version` 或手写 CHANGELOG。CHANGELOG 由 `.changeset/changelog.mjs` 生成：链接解析走 `@changesets/changelog-github`，行格式收敛成「摘要 + 一个 PR/提交引用」；分节标题的图标（💥 / ✨ / 🩹）由 `scripts/format-changelog.mjs` 在 `changeset version` 之后补齐，因为 Changesets 把标题写死在 `apply-release-plan` 里，生成器改不了。
 - `changesets/action` 用 `## x.y.z` 精确匹配版本标题来抓 Version Packages PR 正文，不要给版本标题加日期或前缀；分节标题带图标不影响匹配（它只按 `major|minor|patch` 关键字判断级别）。
 - 该生成器在 `changeset version` 时调用 GitHub API，必须提供 `GITHUB_TOKEN`：CI 由 `release.yml` 注入；本地执行 `pnpm changeset:version` 前先导出，或写进已被忽略的 `.env`（生成器会读）。缺 token 时版本命令直接失败，不是退化成短哈希。不要关闭 changelog，否则 `changesets/action` 会因找不到文件而失败。
-- Changeset 只用标准 frontmatter 和 Markdown 摘要；`pnpm check:changesets` 在 Quality 与 Release 运行 Action 之前拦截当前 Action 不支持的 `_` 元数据，原因与启用条件见[提交和发布](doc/development.md#提交和发布)。
+- Changeset 只用标准 frontmatter 和 Markdown 摘要；`pnpm check:changesets` 在 Quality 与 Release 运行 Action 之前校验这一仓库约定，拒绝 `_` 元数据，见[提交和发布](doc/development.md#提交和发布)。
 
 **环境变量**见 [.env.example](.env.example) 和[开发与联调](doc/development.md#环境变量)。新增变量时，核对消费应用的启动校验和 `turbo.json` 对应任务的转发。Next 的 `NEXT_PUBLIC_*` 可由 Turbo 的框架推断识别。
 
@@ -69,7 +69,7 @@
 
 - `.github/workflows/` 按职责拆成 `quality`、`test`、`build`、`security`、`labeler`、`release`、`renovate`；安装逻辑统一走 `.github/actions/setup/action.yml`（不传 `version`：pnpm/action-setup 先读 `devEngines.packageManager`、再读 `packageManager`，两者都在根 `package.json`；Node 取自 `.nvmrc`；安装用 `--frozen-lockfile`）。
 - 所有 action 按 SHA 固定，`permissions` 默认 `contents: read`，checkout 统一 `persist-credentials: false`。仓库内的复合 action 用 `$/` 自仓库语法引用（`uses: $/.github/actions/setup`），不要改回 `./`；zizmor 的 `self-repository` 规则会告警。
-- `release.yml` 只响应 `main` 上限定路径的 push，用 `changesets/action@v2.1.2` 开/更新 Version Packages PR；v2 通过 GitHub API 推送提交，因此 checkout 不需要保留凭据，workflow 单独声明 `contents: write` / `pull-requests: write`。没有 `publish` 步骤，`create-github-releases` 与 `push-git-tags` 都关闭。
+- `release.yml` 只响应 `main` 上限定路径的 push，用 `changesets/action@v2.2.0` 开/更新 Version Packages PR；v2 通过 GitHub API 推送提交，因此 checkout 不需要保留凭据，workflow 单独声明 `contents: write` / `pull-requests: write`。没有 `publish` 步骤，`create-github-releases` 与 `push-git-tags` 都关闭。
 - 不接 AI PR 审查。`anthropics/claude-code-action` 只认官方 `ANTHROPIC_API_KEY` 或 Bedrock / Vertex，第三方中转在 CI 里不可用；而这类审查只评论、不阻断合并，单人仓库的维护成本高于收益。需要时用仓库 Rulesets 的 Copilot code review（零 secret、零 workflow），`.github/copilot-instructions.md` 供它和手动审查参考。`labeler.yml` 用 `pull_request` 触发、只跑 `actions/labeler`，不 checkout、不执行 PR 代码；`pull_request_target` 在本仓库会 startup_failure。
 - `renovate.json` 按 react / nestjs / testing / storybook / electron / tailwindcss / commitlint / vite / changesets / github-actions 分组；major 不直接开 PR，先在 Dependency Dashboard 里等人工审批，patch/minor 照常开 PR；Node 与 pnpm 的升级同样走 Dashboard 审批。GitHub Actions digest 由 `helpers:pinGitHubActionDigests` 固定。Renovate 由 `renovate.yml` 自托管：北京时间每周六 03:00 跑一次，也支持手动触发，使用仓库 secret `RENOVATE_TOKEN`（用 PAT 而非 `GITHUB_TOKEN`，否则它开的 PR 不会触发 CI）。发布等待期与锁文件维护窗口见[提交和发布](doc/development.md#提交和发布)。
 - 合并门槛以 GitHub Rulesets 与分支保护设置为准。仓库里的 workflow 定义运行内容与触发方式。

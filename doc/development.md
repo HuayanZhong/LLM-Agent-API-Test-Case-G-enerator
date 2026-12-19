@@ -70,7 +70,7 @@ BFF 的 `BFF_UPSTREAM_TIMEOUT_MS`（默认 10000 毫秒）控制访问 Supabase 
 
 提交时 Husky 触发 lint-staged 与 Commitlint。全量检查见 [Quality](../.github/workflows/quality.yml)、[Test](../.github/workflows/test.yml)、[Build](../.github/workflows/build.yml) 和 [Security](../.github/workflows/security.yml)。升级工具链时对照 [CI 安装步骤](../.github/actions/setup/action.yml)核对 `.nvmrc` 和根 `package.json` 中的两处 pnpm 版本声明。
 
-功能 PR 用 `pnpm changeset` 记录包名、版本级别和摘要。当前 [Release 工作流](../.github/workflows/release.yml)使用的解析器会把顶层 `_` 元数据误读为包名，Quality 和 Release 都会先运行 `pnpm check:changesets`。升级并验证解析器前只用标准 frontmatter。
+功能 PR 用 `pnpm changeset` 记录包名、版本级别和摘要。[Release 工作流](../.github/workflows/release.yml)已使用支持元数据解析的 Action 2.2；仓库继续统一使用标准 frontmatter，不启用顶层 `_` 元数据。Quality 和 Release 都会先运行 `pnpm check:changesets` 校验这一约定。
 
 合并功能 PR 后，发布流程创建或更新版本 PR，同步版本、CHANGELOG 和 BFF OpenAPI 快照。合并版本 PR 后新版本生效。私有包不发布到 npm，也不打 tag。
 
