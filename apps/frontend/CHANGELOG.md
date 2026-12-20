@@ -1,5 +1,20 @@
 # frontend
 
+## 0.7.0
+
+### ✨ Minor Changes
+
+- 工作台支持搜索和切换示例空间、临时新建空间、按节点浏览测试与复验流程。临时空间刷新或退出后清空。接入 LeiBox 官方源码的液态玻璃语言选择、WebGL 像素日夜开关与页面光带，保留原版材质与交互。新增共享弹层和多行文本框。 ([`98d8b93`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/98d8b93fe0f01839ca2c7656491616e229187b32))
+
+### 🩹 Patch Changes
+
+- 修复窄屏测试路径节点挤压、移动端提示遮挡标题栏、新建空间输入法回车误提交，并兼容 Windows 静态预取段文件名。 ([`98d8b93`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/98d8b93fe0f01839ca2c7656491616e229187b32))
+- Updated dependencies [[`98d8b93`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/98d8b93fe0f01839ca2c7656491616e229187b32), [`98d8b93`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/98d8b93fe0f01839ca2c7656491616e229187b32)]:
+  - @workspace/ui@0.7.0
+  - @workspace/i18n@0.7.0
+  - @workspace/config@0.7.0
+  - @workspace/request@0.7.0
+
 ## 0.6.1
 
 ### 🩹 Patch Changes

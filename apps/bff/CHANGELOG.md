@@ -1,5 +1,12 @@
 # bff
 
+## 0.7.0
+
+### 🩹 Patch Changes
+
+- Updated dependencies []:
+  - @workspace/config@0.7.0
+
 ## 0.6.1
 
 ### 🩹 Patch Changes
