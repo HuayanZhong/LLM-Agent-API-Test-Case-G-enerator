@@ -1,5 +1,12 @@
 # backend
 
+## 0.7.1
+
+### 🩹 Patch Changes
+
+- Updated dependencies []:
+  - @workspace/config@0.7.1
+
 ## 0.7.0
 
 ### 🩹 Patch Changes

@@ -1,5 +1,16 @@
 # frontend
 
+## 0.7.1
+
+### 🩹 Patch Changes
+
+- 修复未知地址与根跳转页缺少标题栏拖拽区、404 页缺少语言与主题入口的问题，新增中英文 404 页面文案；把像素主题开关的标题栏缩放改为 `mountPixelToggle` 选项，使 CSS、着色器与拖拽换算使用同一比例；修复光带懒加载期间连续切换被旧提交覆盖的问题。玻璃选择器移除 `ts-nocheck` 并同步来源与许可说明。 ([`0351d17`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/0351d1701708ead50c47e9e3bf4de52ab69a0183))
+- Updated dependencies [[`0351d17`](https://github.com/HuayanZhong/LLM-Agent-API-Test-Case-G-enerator/commit/0351d1701708ead50c47e9e3bf4de52ab69a0183)]:
+  - @workspace/ui@0.7.1
+  - @workspace/i18n@0.7.1
+  - @workspace/config@0.7.1
+  - @workspace/request@0.7.1
+
 ## 0.7.0
 
 ### ✨ Minor Changes
