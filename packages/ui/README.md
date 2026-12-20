@@ -104,4 +104,4 @@ Test 工作流通过独立的 `storybook` job 安装 Chromium（含 Linux 系统
 - `src/components/liquid-glass/` 保存 CLI 从官方注册表安装的 GlassSelect、弹层与快照、光带、折射渲染内核。UI SDK 两个依赖通过 frontend catalog 锁定版本。MIT 许可证和来源说明在同目录。
 - `src/lib/liquid-glass/theme-turn.ts` 向应用暴露受控主题提交，保留上游参数。
 - `src/lib/pixel-toggle/` 保存页面下载的原版像素开关及原生生命周期，来源与标题栏适配见 SOURCE.md。
-- `stories/leibox-originals.stories.tsx` 提供原版组件的浏览器预览。上游 WebGL 与快照源码不走 jsdom 覆盖率，应用适配器不在豁免范围。
+- `stories/leibox-originals.stories.tsx` 提供原版组件的浏览器预览。三个第三方目录整体豁免 jsdom 覆盖率，豁免与类型检查约定见 [AGENTS.md](AGENTS.md)。

@@ -326,6 +326,11 @@
       }
     }
   },
+  "notFound": {
+    "title": "Page not found",
+    "description": "There is no page at this address. Check the link or return to sign in.",
+    "back": "Back to sign in"
+  },
   "brand": {
     "eyebrow": "VERIFY LOOP",
     "range": "{from}—{to}",

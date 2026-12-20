@@ -1,4 +1,3 @@
-// @ts-nocheck -- 上游渲染器未检查 uniform 和像素数组索引，应用适配层保留严格类型检查。
 'use client'
 
 // GlassSelect — a select whose list is one body of liquid glass with its trigger: it swells out

@@ -27,7 +27,7 @@ BFF 的成功 JSON 响应 SHALL 符合对应端点的公开 schema。认证成�
 
 ### Requirement: HTTP 错误支持稳定处理
 
-BFF 的 HTTP API 错误 SHALL 返回 `statusCode`、`code`、`message` 和 `requestId`。请求字段校验错误 MUST 额外返回 `fields`，列表条目提供可公开的 `path` 和字段错误 `code`。现有错误状态、注册公开错误码和 `message` 的兼容形状 MUST 继续可用。
+BFF 的 HTTP API 错误 SHALL 返回 `statusCode`、`code`、`message` 和 `requestId`。请求字段校验错误 MUST 额外返回 `fields`，列表条目提供可公开的 `path` 和字段错误 `code`。校验错误中的字段路径 MUST 经过清洗：空值、缺少键的对象段或不符合标识符格式的路径 MUST 回退为安全提示，不得导致 500。响应头已发出后发生的异常 MUST NOT 改写已发送内容；未预期的 5xx 仍 MUST 记录错误日志。现有错误状态、注册公开错误码和 `message` 的兼容形状 MUST 继续可用。
 
 #### Scenario: 输入未通过字段校验
 
@@ -57,6 +57,16 @@ BFF 的 HTTP API 错误 SHALL 返回 `statusCode`、`code`、`message` 和 `requ
 - **WHEN** 应用处理 HTTP 路由时抛出未知异常
 - **THEN** BFF 返回 500 和 `internal_error`，响应包含可定位的请求 ID，且不返回异常堆栈、上游原始正文或凭证
 
+#### Scenario: 校验路径包含空值段
+
+- **WHEN** 自定义校验 schema 返回的字段路径包含 null、缺少键的对象段或不符合标识符格式的路径
+- **THEN** BFF 返回 400 和 `validation_failed`，对无法安全展示的路径使用通用提示，不返回 500
+
+#### Scenario: 响应头已发送后抛错
+
+- **WHEN** 路由在响应头发出后抛出未预期异常
+- **THEN** 已发送的状态和响应体保持不变，BFF 记录 5xx 错误日志，不改写响应
+
 ### Requirement: HTTP 请求可通过请求 ID 追踪
 
 BFF SHALL 为请求生成请求 ID，以 `X-Request-Id` 响应头返回，并在访问日志中记录同一 ID、方法、状态和耗时。允许的渲染来源 MUST 能读取该头。日志 MUST 排除认证请求体、会话 ID 和上游凭证。
@@ -84,3 +94,12 @@ BFF 应用路由 SHALL 默认要求有效会话。健康检查、登录、三条
 
 - **WHEN** 客户端未携带会话访问健康检查、提交合法的登录或注册请求，或请求幂等退出
 - **THEN** 公开路由按自己的契约处理请求，幂等退出仍返回 204
+
+### Requirement: 收到终止信号时优雅关闭
+
+BFF 进程 SHALL 在启动时启用关闭钩子。收到 `SIGTERM` 或 `SIGINT` 时 MUST 停止接收新连接、等待在途请求完成并执行已注册的关闭生命周期，再退出进程。MUST NOT 直接中断在途的会话续期或登出请求。
+
+#### Scenario: 收到 SIGTERM
+
+- **WHEN** 运行中的 BFF 进程收到 `SIGTERM`
+- **THEN** 进程运行关闭钩子并在在途请求完成后退出

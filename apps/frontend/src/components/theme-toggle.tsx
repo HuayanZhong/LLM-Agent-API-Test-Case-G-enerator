@@ -6,6 +6,9 @@ import { useTheme } from "next-themes"
 import { mountPixelToggle } from "@workspace/ui/lib/pixel-toggle/PixelToggleEngine.js"
 import { turnGlassTheme, warmThemeSweep } from "@workspace/ui/lib/liquid-glass/theme-turn"
 
+// 标题栏只有 32px 高，轨道放大到 0.94；内核默认 0.83 留给原版预览。
+const TITLEBAR_SWITCH_SCALE = 0.94
+
 function ThemeToggle() {
   const t = useTranslations("common")
   const { resolvedTheme, setTheme } = useTheme()
@@ -22,6 +25,7 @@ function ThemeToggle() {
     const control = mountPixelToggle(host.current, {
       checked: !document.documentElement.classList.contains("dark"),
       sound: false,
+      scale: TITLEBAR_SWITCH_SCALE,
       onCheckedChange: (day) => {
         const button =
           instance.current?.root.querySelector<HTMLButtonElement>("button") ?? undefined
@@ -29,10 +33,10 @@ function ThemeToggle() {
       },
     })
     instance.current = control
-    // 仅调整预览场景的留白。原版像素、折射、弹簧和光带常量保持不变。
+    // 只移除演示场景底色并降低回退路径的轨道对比；缩放由 scale 选项同时驱动 CSS 与 WebGL。
     const style = document.createElement("style")
     style.textContent =
-      ".pixel-switch{transform:scale(.94)}.pixel-scene{background:transparent}.pixel-scene:not([data-glass-renderer]) .pixel-switch{background:color-mix(in srgb,var(--track-bottom) 12%,transparent);box-shadow:inset 0 0 0 .35rem color-mix(in srgb,var(--track-edge) 16%,transparent)}"
+      ".pixel-scene{background:transparent}.pixel-scene:not([data-glass-renderer]) .pixel-switch{background:color-mix(in srgb,var(--track-bottom) 12%,transparent);box-shadow:inset 0 0 0 .35rem color-mix(in srgb,var(--track-edge) 16%,transparent)}"
     control.root.appendChild(style)
     return () => {
       control.destroy()

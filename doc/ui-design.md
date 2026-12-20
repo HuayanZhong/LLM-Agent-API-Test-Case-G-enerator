@@ -1,6 +1,6 @@
 # 界面设计
 
-登录和注册页共用一套布局，工作台沿用同一套视觉语法。调整界面时，先看用户能否找到当前操作、看懂反馈并继续填写。以下说明当前设计的取舍，具体行为和验收场景见[登录页规格](../openspec/specs/login-page/spec.md)、[注册页规格](../openspec/specs/register-page/spec.md)与[工作台外壳规格](../openspec/changes/add-workspace-shell/specs/workspace-shell/spec.md)。
+登录和注册页共用一套布局，工作台沿用同一套视觉语法。调整界面时，先看用户能否找到当前操作、看懂反馈并继续填写。以下说明当前设计的取舍，具体行为和验收场景见[登录页规格](../openspec/specs/login-page/spec.md)、[注册页规格](../openspec/specs/register-page/spec.md)与[工作台外壳规格](../openspec/specs/workspace-shell/spec.md)。
 
 ## 视觉与信息层次
 
@@ -22,7 +22,7 @@
 - 宽屏并排展示完整品牌栏和表单。大屏适当放大文字与控件，表单保持便于阅读的宽度。
 - 窗口收窄时先精简品牌说明，保留产品标识和四步流程。窄屏隐藏侧栏，把产品标识移到表单上方。高度不足时允许纵向滚动，避免横向溢出和控件裁切。
 - 工作台面向桌面窗口（最小 800×600）。低高度窗口收紧行距与分组间距，空间不足时导航独立滚动。深链进入、历史回退和可用高度变化时，选中项保持可见，底部账号区固定。
-- 认证页的语言和主题入口由 `(auth)` 布局挂载的[全局标题栏](../apps/frontend/src/components/app-titlebar.tsx)提供，工作台由[工作台顶栏](../apps/frontend/src/features/workspace/shell/workspace-topbar.tsx)接管同一区域。Windows 桌面端为系统按钮留出空间，拖动窗口与点击控件互不干扰。窗口行为见[桌面壳规格](../openspec/specs/desktop-shell/spec.md)。
+- 认证页的语言和主题入口由 `(auth)` 布局挂载的[全局标题栏](../apps/frontend/src/components/app-titlebar.tsx)提供，工作台由[工作台顶栏](../apps/frontend/src/features/workspace/shell/workspace-topbar.tsx)接管同一区域，其余路由的标题栏归属见[前端包说明](../apps/frontend/README.md)。Windows 桌面端为系统按钮留出空间，拖动窗口与点击控件互不干扰。窗口行为见[桌面壳规格](../openspec/specs/desktop-shell/spec.md)。
 
 ## 交互与可访问性
 
@@ -44,8 +44,8 @@
 
 主题入口挂载原版 PixelToggleEngine，使用 WebGL2 磨砂、像素纹理、粒子与环形光带，支持点击、拖拽和键盘。checked 表示日间，应用 dark 状态与之反向映射。声音通过原版选项关闭。切换由原版 theme-turn 与页面快照、光带着色器提交给 next-themes。
 
-为了放入标题栏，像素组件场景留白调整为 560×300，按父容器等比缩放；原轨道、滑块、像素和物理常量保留。语言按钮高度保持 32，窄屏宽度收紧。Windows 桌面仍为系统按钮留位。关闭页面时销毁像素控制器，减少动态效果偏好由原版内核处理。
+为了放入标题栏，像素组件场景留白调整为 560×300，按父容器等比缩放；标题栏通过 `mountPixelToggle` 的 `scale` 选项把场景缩放设为 0.94（内核默认 0.83），由 CSS、着色器与指针换算共用；其余轨道、滑块、像素和物理常量保留。语言按钮高度保持 32，窄屏宽度收紧。Windows 桌面仍为系统按钮留位。关闭页面时销毁像素控制器，减少动态效果偏好由原版内核处理。
 
-来源和本地适配分别见 [Liquid Glass 说明](../packages/ui/src/components/liquid-glass/SOURCE.md)与[PixelToggle 说明](../packages/ui/src/lib/pixel-toggle/SOURCE.md)。上游玻璃 MIT 许可与原下载包声明保留。渲染源码按原格式维护，应用适配器做严格类型检查，浏览器验收真实 WebGL、拖拽、选择和响应式。
+来源、许可状态与本地适配见 [Liquid Glass 说明](../packages/ui/src/components/liquid-glass/SOURCE.md)与[PixelToggle 说明](../packages/ui/src/lib/pixel-toggle/SOURCE.md)；渲染源码豁免与类型约定见 [packages/ui/AGENTS.md](../packages/ui/AGENTS.md)。浏览器验收真实 WebGL、拖拽、选择和响应式。
 
 背景融合时，像素开关只合成轨道、阴影和光晕，演示场景的渐变背景不进入标题栏。语言选择器去除重复白底，标题栏模式降低静止反射；主题切换后重新采样表面。原版运动、拖拽与液态弹层仍保留。

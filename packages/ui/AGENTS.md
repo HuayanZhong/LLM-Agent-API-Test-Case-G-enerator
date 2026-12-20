@@ -29,7 +29,7 @@
 
 ## 第三方渲染源码
 
-LeiBox 官方注册表安装的源码在 `src/components/liquid-glass/`，像素开关下载包在 `src/lib/pixel-toggle/`。来源、MIT 许可及改动清单见目录内 SOURCE.md。它们使用原始像素坐标与色板，不按应用侧 rem / 文案规则批量改写。为了保留可升级的原版文件，上游渲染器在 Oxc、Knip 和 jsdom 覆盖率中显式豁免。文件级 ts-nocheck 仅兼容上游的数组索引规则，应用适配器仍严格检查。改动这些内核后必须在浏览器验证 WebGL 和回退、拖拽、键盘、主题与减少动态效果。
+LeiBox 官方注册表安装的源码在 `src/components/liquid-glass/`，像素开关下载包在 `src/lib/pixel-toggle/`。来源、许可状态与改动清单见目录内 SOURCE.md。它们使用原始像素坐标与色板，不按应用侧 rem / 文案规则批量改写。为了保留可升级的原版文件，这三个第三方目录（含同目录的 `glass-select.tsx` 与 `theme-turn.ts`）在 Oxc、Knip 和 jsdom 覆盖率中按目录整体豁免；`tsc --noEmit` 覆盖全部文件，两个适配文件保持严格类型检查，文件级 ts-nocheck 仅用于渲染器。改动这些内核后必须在浏览器验证 WebGL 和回退、拖拽、键盘、主题与减少动态效果。
 
 ## Storybook
 

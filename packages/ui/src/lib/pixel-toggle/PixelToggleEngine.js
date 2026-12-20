@@ -440,17 +440,17 @@ function paintRibbon(ctx, samples, { width, exponent, offset = 0, color, opacity
   ctx.fill(shape);
   ctx.restore();
 }
-function createPixelPainter(scene, knob, canvas, dpr, scope) {
+function createPixelPainter(scene, knob, canvas, dpr, scope, switchScale) {
   const ctx = canvas.getContext("2d");
   canvas.width = Math.round((TRACK_WIDTH + 2 * MARGIN) * dpr);
   canvas.height = Math.round((TRACK_HEIGHT + 2 * MARGIN) * dpr);
   let previousTheme;
   const glassCanvas = scene.ownerDocument.createElement("canvas");
-  scene.style.setProperty("--pixel-switch-scale", SWITCH_SCALE);
+  scene.style.setProperty("--pixel-switch-scale", switchScale);
   const glass = createGlassRenderer(glassCanvas, {
     width: TRACK_WIDTH,
     height: TRACK_HEIGHT,
-    scale: SWITCH_SCALE,
+    scale: switchScale,
     dpr,
     gallery: scene.hasAttribute("data-preview")
   });
@@ -578,7 +578,9 @@ function createPixelToggle(host, initial, css2, preview = false) {
   const browser = owner.defaultView;
   if (preview) scene.dataset.preview = "";
   const pixelRatio = Math.min(preview ? 1 : 1.5, browser.devicePixelRatio || 1);
-  const paint = createPixelPainter(scene, root.querySelector(".pixel-knob"), root.querySelector("canvas"), pixelRatio, scope);
+  // Host adaptation: the titlebar passes its own scale; CSS, shader and pointer mapping share it.
+  const switchScale = typeof initial?.scale === "number" ? initial.scale : SWITCH_SCALE;
+  const paint = createPixelPainter(scene, root.querySelector(".pixel-knob"), root.querySelector("canvas"), pixelRatio, scope, switchScale);
   const particles = createPixelParticles();
   let options = { sound: true, ...initial };
   let checked = Boolean(options.checked);
@@ -830,7 +832,7 @@ function createPixelToggle(host, initial, css2, preview = false) {
 }
 
 // src/lib/motion-core/pixel-toggle-entry.js
-var css = ".pixel-scene {\r\n  position: relative;\r\n  display: grid;\r\n  min-height: var(--motion-height, 540px);\r\n  place-items: center;\r\n  isolation: isolate;\r\n  overflow: hidden;\r\n  background: radial-gradient(ellipse 140% 155% at 92% -8%, var(--halo), var(--background) 84%);\r\n}\r\n\r\n.pixel-scene[data-preview] { background: #f4f4f4; }\r\n\r\n.pixel-switch {\r\n  position: relative;\r\n  width: 520px;\r\n  height: 272px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 86px;\r\n  background: linear-gradient(180deg, var(--track-top), var(--track-bottom));\r\n  box-shadow: inset 0 12px 24px var(--track-inset), inset 0 -2px 4px var(--track-light),\r\n    0 1.5px 0 var(--track-edge), 0 26px 46px -20px var(--track-shadow);\r\n  transform: scale(var(--pixel-switch-scale, .83));\r\n  outline-offset: 8px;\r\n  cursor: grab;\r\n  touch-action: pan-y;\r\n  user-select: none;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.pixel-switch[data-dragging] { cursor: grabbing; }\r\n.pixel-switch:focus-visible { outline: 2px solid var(--focus); }\r\n.pixel-switch > * { pointer-events: none; }\r\n\r\n.pixel-knob {\r\n  position: absolute;\r\n  display: block;\r\n  border-radius: 69px;\r\n  background: linear-gradient(180deg, var(--knob-top), var(--knob-bottom));\r\n  box-shadow: inset 0 0 0 1px var(--knob-rim), inset 0 0 5px #ffffff2e,\r\n    0 16px 22px -9px var(--knob-shadow), 0 4px 9px var(--knob-shadow);\r\n}\r\n\r\n.pixel-effects {\r\n  position: absolute;\r\n  display: block;\r\n  width: 800px;\r\n  height: 552px;\r\n  left: -140px;\r\n  top: -140px;\r\n}\r\n\r\n.pixel-glass {\r\n  position: absolute;\r\n  inset: 0;\r\n  display: block;\r\n  width: 100%;\r\n  height: 100%;\r\n  pointer-events: none;\r\n}\r\n\r\n.pixel-scene[data-glass-renderer] .pixel-switch {\r\n  background: transparent;\r\n  box-shadow: none;\r\n}\r\n\r\n.pixel-scene[data-glass-renderer] .pixel-knob { visibility: hidden; }\r\n";
+var css = ".pixel-scene {\r\n  position: relative;\r\n  display: grid;\r\n  min-height: var(--motion-height, 540px);\r\n  place-items: center;\r\n  isolation: isolate;\r\n  overflow: hidden;\r\n  background: radial-gradient(ellipse 140% 155% at 92% -8%, var(--halo), var(--background) 84%);\r\n}\r\n\r\n.pixel-scene[data-preview] { background: #f4f4f4; }\r\n\r\n.pixel-switch {\r\n  position: relative;\r\n  width: 520px;\r\n  height: 272px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 86px;\r\n  background: linear-gradient(180deg, var(--track-top), var(--track-bottom));\r\n  box-shadow: inset 0 12px 24px var(--track-inset), inset 0 -2px 4px var(--track-light),\r\n    0 1.5px 0 var(--track-edge), 0 26px 46px -20px var(--track-shadow);\r\n  transform: scale(var(--pixel-switch-scale));\r\n  outline-offset: 8px;\r\n  cursor: grab;\r\n  touch-action: pan-y;\r\n  user-select: none;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.pixel-switch[data-dragging] { cursor: grabbing; }\r\n.pixel-switch:focus-visible { outline: 2px solid var(--focus); }\r\n.pixel-switch > * { pointer-events: none; }\r\n\r\n.pixel-knob {\r\n  position: absolute;\r\n  display: block;\r\n  border-radius: 69px;\r\n  background: linear-gradient(180deg, var(--knob-top), var(--knob-bottom));\r\n  box-shadow: inset 0 0 0 1px var(--knob-rim), inset 0 0 5px #ffffff2e,\r\n    0 16px 22px -9px var(--knob-shadow), 0 4px 9px var(--knob-shadow);\r\n}\r\n\r\n.pixel-effects {\r\n  position: absolute;\r\n  display: block;\r\n  width: 800px;\r\n  height: 552px;\r\n  left: -140px;\r\n  top: -140px;\r\n}\r\n\r\n.pixel-glass {\r\n  position: absolute;\r\n  inset: 0;\r\n  display: block;\r\n  width: 100%;\r\n  height: 100%;\r\n  pointer-events: none;\r\n}\r\n\r\n.pixel-scene[data-glass-renderer] .pixel-switch {\r\n  background: transparent;\r\n  box-shadow: none;\r\n}\r\n\r\n.pixel-scene[data-glass-renderer] .pixel-knob { visibility: hidden; }\r\n";
 function mountPixelToggle(host, options = {}) {
   return createPixelToggle(host, options, css);
 }

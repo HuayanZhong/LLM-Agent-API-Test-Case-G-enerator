@@ -11,5 +11,12 @@ export default function Page() {
     router.replace("/login/")
   }, [router])
 
-  return null
+  // 跳转瞬间只保留窗口拖拽区；不挂完整标题栏，避免提前加载玻璃与像素内核。
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="route-titlebar-placeholder"
+      className="fixed inset-x-0 top-0 z-50 h-(--app-titlebar-height) [-webkit-app-region:drag]"
+    />
+  )
 }

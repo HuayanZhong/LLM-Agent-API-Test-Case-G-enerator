@@ -1,10 +1,10 @@
-# Spec Delta
+# workspace-shell Specification
 
 ## Purpose
 
 规范 `/workspace/` 会话确认后的工作台外壳：顶栏与左侧导航的分区、空间切换、占位页、查询参数状态，以及顶栏与桌面窗口控制、语言与主题入口的整合方式。
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: 工作台外壳布局
 
@@ -48,6 +48,11 @@
 
 - **WHEN** 桌面端窗口宽度为 800 或 1280
 - **THEN** 语言与主题入口位于右侧预留区内侧，不被系统窗口按钮遮挡
+
+#### Scenario: 未知地址保留标题栏
+
+- **WHEN** 用户在桌面壳中打开不存在的路径
+- **THEN** 404 页仍显示全局标题栏，标题栏空白处可拖动窗口，语言与主题入口可用，并提供返回登录页的入口
 
 ### Requirement: 空间切换与示例空间
 

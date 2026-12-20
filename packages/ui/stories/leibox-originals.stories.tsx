@@ -76,6 +76,8 @@ export const KeyboardTheme: Story = {
         ?.firstElementChild?.shadowRoot?.querySelector<HTMLButtonElement>("button")
     await waitFor(() => expect(button()).toBeTruthy())
     const control = button()!
+    // 内核默认缩放保持原版 0.83；CSS、着色器与指针换算共用同一个值。
+    await expect(getComputedStyle(control).transform).toBe("matrix(0.83, 0, 0, 0.83, 0, 0)")
     await expect(
       (control.getRootNode() as ShadowRoot).querySelector("[data-glass-renderer]"),
     ).toBeTruthy()

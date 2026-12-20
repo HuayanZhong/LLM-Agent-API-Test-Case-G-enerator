@@ -326,6 +326,11 @@
       }
     }
   },
+  "notFound": {
+    "title": "页面不存在",
+    "description": "当前地址没有对应的页面，请检查链接或返回登录页。",
+    "back": "返回登录页"
+  },
   "brand": {
     "eyebrow": "VERIFY LOOP",
     "range": "{from}—{to}",

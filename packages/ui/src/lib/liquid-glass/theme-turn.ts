@@ -14,14 +14,19 @@ export const warmThemeSweep = () => { void loadThemeSweep().catch(() => {}); };
 
 export type GlassTheme = 'light' | 'dark';
 
+// 光带内核按需加载，第二次点击可能早于 sweepPage 就绪。只让最新一次请求提交，旧光带结束时不能覆盖后一次选择。
+let latestTurn = 0;
+
 /** The callback commits the host's theme inside the engine's view transition. */
 export function turnGlassTheme(next: GlassTheme, control: HTMLElement | undefined, change: () => void) {
+  const turn = ++latestTurn;
+  const commit = () => { if (turn === latestTurn) change(); };
   if (!control || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    change();
+    commit();
     return;
   }
   void loadThemeSweep().then(({sweepFrom, sweepPage}) => {
     const {at,keep,above}=sweepFrom(control,'center');
-    if (!sweepPage({at,keep,above,from:'top',colors:null,tune:{...THEME_TURN,palette:THEME_PALETTE[next]},work:Promise.resolve(),change})) change();
-  },change);
+    if (!sweepPage({at,keep,above,from:'top',colors:null,tune:{...THEME_TURN,palette:THEME_PALETTE[next]},work:Promise.resolve(),change:commit})) commit();
+  }, commit);
 }
