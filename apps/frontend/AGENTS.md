@@ -10,7 +10,7 @@ Next.js 16 App Router 前端骨架：页面、布局、app 级 block 与中英�
 
 ```bash
 pnpm --filter frontend dev     # 3000
-pnpm --filter frontend build   # next build，产出 out/
+pnpm --filter frontend build   # next build + 静态段文件名兼容，产出 out/
 pnpm --filter frontend test    # vitest run --coverage，行覆盖率 ≥ 95%
 pnpm --filter frontend test:watch
 pnpm --filter frontend lint    # oxlint .，根配置
@@ -19,18 +19,23 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 
 `next start` 已移除：`output: "export"` 下没有 Next 运行时服务，生产桌面端由 `apps/desktop` 通过 `app://` 托管 `out/`。
 
+`build` 在 Next 导出后运行 `scripts/normalize-static-segments.mjs`，兼容 Next 16.5.3 在 Windows 上错误嵌套的 RSC 段文件名；保留原文件，目标冲突则失败，已正确导出的平面文件不变。上游修复导出分隔符后移除兼容步骤。
+
 ## 目录与入口
 
-- 页面：`src/app/layout.tsx`、`src/app/page.tsx`（客户端跳转 `/login/`）、`src/app/(auth)/login/page.tsx`、`src/app/(auth)/register/page.tsx`、`src/app/workspace/page.tsx`。
-- 认证布局：`src/app/(auth)/layout.tsx`（品牌栏和移动端标识）；路由组目录带括号，不进入 URL。语言与主题入口由全局标题栏提供。根布局的 Toaster 让认证反馈跨路由保留。
+- 页面：`src/app/layout.tsx`、`src/app/page.tsx`（客户端跳转 `/login/`）、`src/app/(auth)/login/page.tsx`、`src/app/(auth)/register/page.tsx`、`src/app/workspace/page.tsx`（会话门禁 + `Suspense` 装配）。
+- 认证布局：`src/app/(auth)/layout.tsx`（品牌栏、移动端标识与全局标题栏 `AppTitlebar`）；路由组目录带括号，不进入 URL。根布局保留 Provider、`ClickSparkLayer` 与 `Toaster`，不挂标题栏。根布局的 Toaster 让认证反馈跨路由保留。
 - 认证代码：`src/features/auth/`（`api/` 请求与会话存储、`components/` 9 个组件平铺、`hooks/`、`lib/` 常量、校验与邮箱存储）；`app/(auth)` 只保留 `layout.tsx` 与 `login` / `register` 页面；feature 内部用相对 import，跨层用 `@/`。
+- 工作台代码：`src/features/workspace/lib/`（`navigation.ts` 页面清单、分组、查询参数解析与 `buildWorkspaceHref`；`sample-spaces.ts` 三个示例空间、临时空间类型与默认值）与 `src/features/workspace/shell/`（`workspace-page.tsx` 容器、`workspace-topbar.tsx`、`space-switcher.tsx`、`create-space-form.tsx`、`test-path.tsx`、`workspace-sidebar.tsx`、`placeholder-view.tsx` 含加载/失败视图）。`features/workspace` 不 import `features/auth`：`useSession` 留在 `app/workspace/page.tsx`，以 props 传入外壳。临时空间仅保存在当前外壳状态中，刷新或退出后清空，失效 ID 显示回落提示。空间 ID 与页面只从 `/workspace/?space=<id>&page=<page>` 读取，未知值渲染时回落首个示例空间与 `overview`，不主动改写地址；静态导出下读取 `useSearchParams` 的容器必须位于 `<Suspense>` 内。
 - 全局 app 级组件：`src/components/` 平铺放 `app-titlebar.tsx`、`click-spark-layer.tsx`、`locale-toggle.tsx`、`theme-toggle.tsx`；`src/providers/` 只放上下文 Provider（`theme-provider.tsx`、`locale-provider.tsx`），不提供 context 的包装器放 `components/`；全局纯逻辑 `src/lib/spark-color.ts`；`@/*` 指向 `./src/*`。
 - 配置与请求：`src/config/index.ts` 导出 `BFF_URL` 与 `APP_VERSION`；业务请求统一用 `src/lib/bff-client.ts` 的 `bffClient`，不要在调用点新建 ky 实例或直接读 `NEXT_PUBLIC_*`。生产构建在 `next.config.ts` 用 `@workspace/config` 校验 `NEXT_PUBLIC_BFF_URL`；该校验只在 Node 侧运行，不进入客户端 bundle。`src/hooks/` 是跨 feature hooks 的预留落点（按需创建，当前无此目录），对齐 `components.json` 的 `hooks` alias。
 - 桌面桥接类型：`src/types/global.d.ts` 声明可选的 `Window.desktop`，契约来自 `@workspace/types`（devDependencies，只用 `import type`）；浏览器预览下没有该对象，调用必须可选链。
 - `@workspace/types` 只发类型，不进入 `next.config.ts` 的 `transpilePackages`；若未来出现运行时值，先另立变更评估构建方案。
-- 国际化：`src/types/i18n.d.ts` 给 next-intl 的 `AppConfig` 扩充 `Locale` 与 `Messages`；文案目录与语言配置在 `@workspace/i18n`；`src/providers/locale-provider.tsx` 负责偏好读取、`<html lang>`、标题与描述同步，`src/components/locale-toggle.tsx` 是标题栏中的下拉切换入口（使用 `@workspace/ui/components/dropdown-menu`，ui 包 coverage 已排除）。
+- 国际化：`src/types/i18n.d.ts` 给 next-intl 的 `AppConfig` 扩充 `Locale` 与 `Messages`；文案目录与语言配置在 `@workspace/i18n`；`src/providers/locale-provider.tsx` 负责偏好读取、`<html lang>`、标题与描述同步，`src/components/locale-toggle.tsx` 是标题栏中的语言选择入口（使用上游 GlassSelect，行为由 UI SDK 提供）。
 - 字段文案与错误翻译：`src/features/auth/hooks/use-auth-error-message.ts` 把校验键翻译成当前语言；`src/features/auth/components/product-masthead.tsx` 是左栏与移动端共用的产品标识。
-- 全局标题栏：`src/components/app-titlebar.tsx` 固定在窗口顶部，透明融入页面背景，不显示标题或图标；整条 `-webkit-app-region: drag`，右侧 `pr-36` 为系统窗口按钮留位，切换控件的容器与按钮自身都必须是 `no-drag`；控件高度固定 `--app-titlebar-control-size`（32px），不随根字号缩放，避免大屏时撑满标题栏。
+- 全局标题栏（认证页）：`src/components/app-titlebar.tsx` 由 `(auth)` 布局挂载，固定在窗口顶部，透明融入页面背景，不显示标题或图标；整条 `-webkit-app-region: drag`，共享 `TitlebarControls` 在 Windows 桌面壳右侧以 `mr-36` 为系统窗口按钮留位，浏览器以 `mr-3` 靠右排列，切换控件的容器与按钮自身都必须是 `no-drag`；玻璃与像素控件的上游源码放在共享 UI 的 liquid-glass 和 pixel-toggle 目录，globals.css 只适配布局，来源说明见对应 SOURCE.md。像素日夜切换保留减少动效和卸载清理。控件高度固定 `--app-titlebar-control-size`（32px），不随根字号缩放，避免大屏时撑满标题栏。
+- 工作台顶栏：`features/workspace/shell/workspace-topbar.tsx` 在正常文档流里占据同一标题栏区域（`h-(--app-titlebar-height)`、整条 `drag`、右侧复用 `TitlebarControls`），左段宽 `w-58` 与侧栏同底色放空间切换和新建入口，右段放 `LocaleToggle` / `ThemeToggle` 并同样调用 `window.desktop?.setTitleBarTheme?.()`；加载/失败态也渲染顶栏，但不显示导航。工作台不显示产品名、产品图标或自绘窗口按钮。
+- 工作台视觉沿用认证页“复验台账”语法：页面标题 `font-title`、分组标题与眉标 `font-label tracking-widest`、状态与编号 `font-mono`、发丝线 `h-px`、选中项 `sidebar-accent`。概览把登录页四步展开为六个可选择的阶段，复核与重放单独展开，节点仅提供说明与关联页面导航，其他占位页通过 `workspace.placeholder` 解释用途并标注未接入，不放虚构记录或业务按钮。页面切换保留外壳，只复位内容滚动位置，首次进入动效遵循 `motion-safe`。
 - 全局点击火花：根 layout 的 `ClickSparkLayer`（`src/components/click-spark-layer.tsx`）包住全部页面；组件本体在 `@workspace/ui/components/click-spark`（CLI 拉入、canvas 渲染、jsdom 不可测，ui 包 coverage 已排除），火花颜色由 `src/lib/spark-color.ts` 解析主题令牌并随 `resolvedTheme` 跟随；默认参数集中在适配层，不要把动效调参散进页面。
 - 左栏扫描线背景：组件本体在 `@workspace/ui/components/scanner`（ReactBits 自定义 registry 拉入、WebGL 渲染、jsdom 不可测，ui 包 coverage 已排除）；灰度配色、扫掠速度与低透明度集中在 `src/features/auth/components/scanner-backdrop.tsx`，不要在品牌栏里重复调参。
 - 测试：`__tests__/**/*.test.{ts,tsx}`（Next 官方 Vitest 指南的 `__tests__` 约定；纯逻辑用 `.test.ts`，组件用 `.test.tsx`），setup 在 `__tests__/setup.ts`；`layer-boundaries.test.ts` 解析 `@/` 与相对 import，检查 `app → features → shared`、跨 feature 隔离与 feature 内相对 import，随 `pnpm --filter frontend test` 运行。
@@ -39,7 +44,7 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 ## 本包约束
 
 - 新增 shadcn 组件时在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件会写入 `packages/ui`，不要手动放到本包。
-- 登录通过 BFF 建立会话；`src/app/workspace/page.tsx` 只组合视图，会话确认、失败重试与退出在 `src/features/auth/hooks/use-session.ts`。认证请求与逻辑共用 `src/features/auth/`。注册首次发码校验邮箱与密码，验证只校验邮箱与八位验证码，允许刷新后继续验证。验证码和密码仅保留在表单内存。
+- 登录通过 BFF 建立会话；`src/app/workspace/page.tsx` 只组合会话门禁与外壳，会话确认、失败重试与退出在 `src/features/auth/hooks/use-session.ts`。认证请求与逻辑共用 `src/features/auth/`。注册首次发码校验邮箱与密码，验证只校验邮箱与八位验证码，允许刷新后继续验证。验证码和密码仅保留在表单内存。
 - 认证专属组件、hook、纯函数、请求分别放 `src/features/auth/{components,hooks,lib,api}`；不要把这些塞回全局 `src/components` / `src/lib`。全局壳组件平铺放 `src/components/`，不按 `layout/`、`controls/` 等角色建子目录；上下文 Provider 放 `src/providers/`；`components/` 可以依赖 `providers/`，反向禁止。
 - 组件按引用范围放置：单页/单流程私有放 `features/<domain>/<页面或流程>/`（`app/` 路由页只装配）；同域多页共用留 `features/<domain>/components/`；跨域或根布局共用提升 `src/components/`；无业务原语留 `packages/ui/`。单个组件目录超过约 7–10 个文件或出现第二个独立页面/流程时按页面/流程拆，不按 `brand/`、`fields/`、`forms/`、`layout/`、`controls/` 等视觉角色拆；例如用例域列表页放 `features/cases/case-list/`（页面容器与私有组件），域内共用件留在 `features/cases/components/`。
 - 认证规则常量（密码长度、验证码长度、验证码冷却）集中在 `src/features/auth/lib/auth-constants.ts`；记住邮箱的读取、保存、清除与存储键在 `src/features/auth/lib/remembered-email.ts`；品牌栏编号宽度等纯视觉常量留在使用它的组件内。不要在组件里写裸数字或 `text-[10px]` 这类任意值类，尺寸优先用 Tailwind 的比例 / 间距 token。
@@ -86,8 +91,8 @@ pnpm --filter frontend format  # oxfmt --check .，根配置
 - 改样式后确认 `.next` 产出的 CSS 同时包含 app 侧与 ui 侧类名。
 - `pnpm --filter frontend test` 用例通过，行覆盖率 ≥ 95%；新增语言用例需覆盖切换、持久化、`<html lang>` 与标题同步。
 - 语言切换后在浏览器中确认：中英文文案同时变化，表单已填值、记住邮箱与验证码冷却不被重置，URL 不变。
-- 桌面壳中确认标题栏：窗口顶部无标题文字与图标，左栏与右栏背景都透出且无接缝；语言/主题钮可点击、不被系统按钮遮挡；切换深浅色后系统按钮符号色同步；拖拽区可移动窗口，双击可最大化。
-- `pnpm --filter frontend check-types` 与 `pnpm --filter frontend build` 退出码 0。检查本包 `out/` 中的根页、登录页、注册页、工作台、`404.html` 与 `_next/`。
+- 桌面壳中确认标题栏：窗口顶部无标题文字与图标，认证页左栏与右栏背景都透出且无接缝，工作台左段与侧栏同底色、右段与内容区背景一致；语言/主题钮可点击、不被系统按钮遮挡；切换深浅色后系统按钮符号色同步；拖拽区可移动窗口，双击可最大化。工作台在 1280×800 与 800×600 下：空间与页面切换更新查询参数、刷新与深链恢复、非法参数回落、导航溢出时可滚动且底部账号区可见。
+- `pnpm --filter frontend check-types` 与 `pnpm --filter frontend build` 退出码 0。检查本包 `out/` 中的根页、登录页、注册页、工作台、`404.html` 与 `_next/`；工作台仍只有 `out/workspace/index.html` 一个静态路由。
 
 ## 入口与索引
 

@@ -362,7 +362,8 @@ const ClickSpark = forwardRef<ClickSparkHandle, ClickSparkProps>(
         raf = 0
         // remove() 会在迭代中 splice,先拷贝一份避免迭代器跳元素;slice 与展开语义相同
         for (const burst of bursts.slice()) {
-          const elapsed = now - burst.start
+          // RAF 时间戳属于帧起点，重转场期间可能早于本帧新建的火花。
+          const elapsed = Math.max(0, now - burst.start)
           const ctx = burst.ctx
           ctx.setTransform(1, 0, 0, 1, 0, 0)
           ctx.clearRect(0, 0, burst.canvas.width, burst.canvas.height)

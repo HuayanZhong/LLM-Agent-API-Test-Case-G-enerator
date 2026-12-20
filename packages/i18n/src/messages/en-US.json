@@ -79,7 +79,252 @@
     "retry": "Retry",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
-    "logoutFailed": "Sign-out did not complete. Try again."
+    "logoutFailed": "Sign-out did not complete. Try again.",
+    "navLabel": "Workspace navigation",
+    "groups": {
+      "testing": "Testing",
+      "knowledge": "Knowledge & evidence",
+      "capability": "Capabilities"
+    },
+    "pages": {
+      "overview": "Overview",
+      "interfaces": "Interfaces & scenarios",
+      "flows": "Test flows",
+      "tasks": "Test tasks",
+      "reports": "Test reports",
+      "rules": "Business rules",
+      "scenes": "Normal state",
+      "knowledge": "Knowledge base",
+      "agents": "Agents",
+      "toolkit": "Toolkit",
+      "inbox": "Inbox",
+      "settings": "Settings"
+    },
+    "spaceSwitcher": {
+      "label": "Switch space: {space}",
+      "listLabel": "Sample spaces",
+      "search": "Search spaces",
+      "searchPlaceholder": "Search spaces…",
+      "empty": "No matching spaces",
+      "sampleNote": "Temporary spaces disappear on refresh or sign-out.",
+      "all": "Project spaces",
+      "sample": "Sample",
+      "temporary": "Temporary"
+    },
+    "spaces": {
+      "items": {
+        "orders": "Order system",
+        "users": "User center",
+        "payments": "Payment gateway"
+      }
+    },
+    "placeholder": {
+      "eyebrow": "{space} · Sample space",
+      "badge": "Preview only",
+      "path": "Testing and verification",
+      "purpose": {
+        "overview": "Agents draft cases and test data from API contracts and scenarios. You confirm scope, verify differences and review the report.",
+        "interfaces": "Combine API definitions, sample requests and business context to specify what to verify.",
+        "flows": "A flow defines reusable steps. Each run and its evidence belong to a separate test task.",
+        "tasks": "A task records one run, including its flow, environment, cases and results.",
+        "reports": "A report brings together findings, differences and retest results for delivery after review.",
+        "rules": "Business rules define the requests an API should accept and the results it should return under specific conditions.",
+        "scenes": "A baseline captures a verified API interaction, its test data and the resulting state for comparison and replay.",
+        "knowledge": "The knowledge graph connects APIs, business rules, scenarios and confirmed baselines.",
+        "agents": "Agents use API details and business rules to derive scenarios and coordinate tools that generate cases and data.",
+        "toolkit": "Tools collect context, execute approved tests and record results for comparison.",
+        "inbox": "Review items that need your decision before a run or after a difference is found.",
+        "settings": "Space settings define the target service, test environment and account permissions."
+      },
+      "details": {
+        "overview": {
+          "first": {
+            "title": "Report delivery",
+            "body": "The reviewed report records findings and retest results for developers and testers."
+          },
+          "second": {
+            "title": "Reusable baselines",
+            "body": "Once reviewed, the API request, test data and expected state can be saved together for replay."
+          }
+        },
+        "interfaces": {
+          "first": {
+            "title": "API contract",
+            "body": "Check fields, constraints and expected responses. Flag any assumptions that need confirmation."
+          },
+          "second": {
+            "title": "Page context",
+            "body": "When API details are incomplete, capture requests and page state before and after an action."
+          }
+        },
+        "flows": {
+          "first": {
+            "title": "Steps and dependencies",
+            "body": "Connect scenarios, case generation, execution and comparison. Identify the inputs each step needs."
+          },
+          "second": {
+            "title": "Review points",
+            "body": "Confirm scope and test data before execution. Flag differences that lack evidence for review."
+          }
+        },
+        "tasks": {
+          "first": {
+            "title": "Cases and evidence",
+            "body": "Keep the flow, case and data versions for this run. Compare expectations with requests, responses and state changes."
+          },
+          "second": {
+            "title": "Retesting",
+            "body": "Leave uncertain findings open. Confirm the scope and replay a relevant baseline to verify a difference."
+          }
+        },
+        "reports": {
+          "first": {
+            "title": "Evidence",
+            "body": "Trace each finding to a test case, the applicable criteria and the recorded run."
+          },
+          "second": {
+            "title": "Review and delivery",
+            "body": "Separate confirmed issues from open questions. State which scenarios were tested and which remain unverified."
+          }
+        },
+        "rules": {
+          "first": {
+            "title": "Scope",
+            "body": "Check roles, data state and business constraints before applying an expectation to a case."
+          },
+          "second": {
+            "title": "Decision criteria",
+            "body": "Assess execution evidence against the contract and confirmed rules. Retrieved knowledge provides context only."
+          }
+        },
+        "scenes": {
+          "first": {
+            "title": "Confirmation",
+            "body": "Review preconditions, the request and the resulting state before accepting a baseline."
+          },
+          "second": {
+            "title": "Replay",
+            "body": "Check that the original scenario still applies, then replay the request with saved data and compare results."
+          }
+        },
+        "knowledge": {
+          "first": {
+            "title": "Relationships",
+            "body": "Follow links from a scenario to relevant APIs and rules. Check each source and its scope."
+          },
+          "second": {
+            "title": "Verification",
+            "body": "Check retrieved information against confirmed rules and execution evidence before drawing conclusions."
+          }
+        },
+        "agents": {
+          "first": {
+            "title": "Coverage",
+            "body": "Include normal, boundary and error cases. Identify expected behavior and missing information for each."
+          },
+          "second": {
+            "title": "Human review",
+            "body": "People confirm scope and key findings. Agents assist with diagnosis and retesting. External teams handle code changes."
+          }
+        },
+        "toolkit": {
+          "first": {
+            "title": "Page capture",
+            "body": "Capture actions, requests and page state when the API documentation lacks context."
+          },
+          "second": {
+            "title": "API execution",
+            "body": "The executor sends requests within the approved scope and records responses and state changes."
+          }
+        },
+        "inbox": {
+          "first": {
+            "title": "Before a run",
+            "body": "Check scope, proposed cases and test data before approving requests in the target environment."
+          },
+          "second": {
+            "title": "After a run",
+            "body": "Review the evidence. Confirm reusable baselines separately from reports ready for delivery."
+          }
+        },
+        "settings": {
+          "first": {
+            "title": "Environment and permissions",
+            "body": "Check the service address, account role and allowed operations to avoid sending writes to the wrong environment."
+          },
+          "second": {
+            "title": "Appearance",
+            "body": "Switch language or theme in the upper right without leaving the current space or page."
+          }
+        }
+      }
+    },
+    "create": {
+      "title": "New space",
+      "name": "Space name",
+      "namePlaceholder": "For example, Library lending",
+      "description": "Project description (optional)",
+      "descriptionPlaceholder": "Feature or test scope",
+      "note": "This temporary space disappears when you refresh or sign out.",
+      "cancel": "Cancel",
+      "submit": "Create and open",
+      "required": "Enter a space name.",
+      "duplicate": "That name is already in use. Choose another.",
+      "nameLimit": "Use up to {max} characters for the name.",
+      "descriptionLimit": "Use up to {max} characters for the description.",
+      "expired": "This temporary space has expired. The default sample is shown instead.",
+      "eyebrow": "{space} · Temporary space"
+    },
+    "guide": {
+      "hint": "Select a step to explore related pages",
+      "open": "Open {page}",
+      "prepare": {
+        "label": "Prepare",
+        "title": "Define the target and environment",
+        "body": "Identify the feature, environment and account permissions. Gather API contracts, request examples and business rules. If details are missing, capture page actions, requests and state."
+      },
+      "generate": {
+        "label": "Generate",
+        "title": "Derive cases and test data",
+        "body": "The agent uses constraints, rules and related knowledge to propose normal, boundary and error cases. Record preconditions, test data, expected results and open assumptions."
+      },
+      "confirm": {
+        "label": "Confirm",
+        "title": "Approve scope and data changes",
+        "body": "Check the target, allowed APIs, write effects and cleanup plan. Send unclear cases back for clarification. Pin the approved flow and case versions before execution."
+      },
+      "execute": {
+        "label": "Run",
+        "title": "Run the approved version and collect evidence",
+        "body": "Record the environment, requests, responses and state changes for each run. Distinguish API failures from environment issues. Save interruption points to avoid repeating writes."
+      },
+      "compare": {
+        "label": "Compare",
+        "title": "Separate differences from missing evidence",
+        "body": "Compare results against contracts, expectations and relevant baselines. Treat search results as leads. Refer uncertain cases for human review and confirm baselines separately."
+      },
+      "review": {
+        "label": "Review",
+        "title": "Verify findings before delivery",
+        "body": "Check the evidence behind each difference. Document gaps and unresolved items before approving the report. Keep confirmed baselines for internal reuse and replay."
+      },
+      "replay": {
+        "title": "Review and replay",
+        "hint": "Missing evidence or a reported fix",
+        "evidence": {
+          "title": "Missing evidence",
+          "body": "Keep the case open. Add requests, page state or preconditions under Interfaces & scenarios. If expectations change, regenerate and approve the cases again."
+        },
+        "scope": {
+          "title": "Reported fix",
+          "body": "Check the original task, case version, environment and baseline. Reconfirm data availability, write effects and scope before replaying affected cases."
+        },
+        "run": {
+          "title": "After replay",
+          "body": "Keep both runs and compare their evidence. Return open questions to the inbox and update the report after review."
+        }
+      }
+    }
   },
   "brand": {
     "eyebrow": "VERIFY LOOP",

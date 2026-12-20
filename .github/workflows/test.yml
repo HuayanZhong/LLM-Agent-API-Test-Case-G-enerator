@@ -14,6 +14,17 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm --filter @workspace/ui exec playwright install --with-deps chromium
+      - run: pnpm --filter @workspace/ui test:storybook
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15

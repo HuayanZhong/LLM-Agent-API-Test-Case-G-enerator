@@ -56,7 +56,9 @@ function Menu({ children }: { children: React.ReactNode }) {
 async function openMenu(canvasElement: HTMLElement) {
   const canvas = within(canvasElement)
   await userEvent.click(canvas.getByRole("button", { name: "打开菜单" }))
-  await screen.findByRole("menu")
+  const menu = await screen.findByRole("menu")
+  // 完成展开后再测选择/关闭，让断言覆盖真实离场而非首次绘制竞态。
+  await Promise.all(menu.getAnimations().map((animation) => animation.finished))
 }
 
 export const Default: Story = {

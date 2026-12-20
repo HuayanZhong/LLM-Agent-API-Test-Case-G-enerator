@@ -32,13 +32,15 @@ describe("LocaleToggle", () => {
       </LocaleProvider>,
     )
 
-    const trigger = screen.getByRole("button", { name: /切换语言/ })
-    fireEvent.pointerDown(trigger, { button: 0, pointerType: "mouse" })
+    const trigger = screen.getByRole("combobox", { name: /切换语言/ })
+    fireEvent.click(trigger)
 
-    const zhItem = await screen.findByRole("menuitemradio", { name: "中文" })
-    expect(zhItem).toHaveAttribute("aria-checked", "true")
-    expect(screen.getByRole("menuitemradio", { name: "English" })).toHaveAttribute(
-      "aria-checked",
+    const zhItem = (await screen.findAllByText("中文")).find(
+      (element) => element.getAttribute("role") === "option",
+    )!
+    expect(zhItem).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByText("English").closest('[role="option"]')).toHaveAttribute(
+      "aria-selected",
       "false",
     )
   })
@@ -56,7 +58,7 @@ describe("LocaleToggle", () => {
     await waitFor(() => expect(screen.getByText("Sign in to the workspace")).toBeInTheDocument())
     expect(document.documentElement.lang).toBe("en-US")
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("en-US")
-    expect(screen.getByRole("button", { name: /Switch language/ })).toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: /Switch language/ })).toBeInTheDocument()
     // 切换语言不改变 URL。
     expect(window.location.pathname).toBe("/")
   })

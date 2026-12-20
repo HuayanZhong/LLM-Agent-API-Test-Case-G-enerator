@@ -27,6 +27,10 @@
 - 不引入 `dist` / 构建脚本；Next 通过 `transpilePackages: ["@workspace/ui"]` 直接编译源码。
 - `hooks/` 目录按需创建；`exports` 里已预留 `./hooks/*`。
 
+## 第三方渲染源码
+
+LeiBox 官方注册表安装的源码在 `src/components/liquid-glass/`，像素开关下载包在 `src/lib/pixel-toggle/`。来源、MIT 许可及改动清单见目录内 SOURCE.md。它们使用原始像素坐标与色板，不按应用侧 rem / 文案规则批量改写。为了保留可升级的原版文件，上游渲染器在 Oxc、Knip 和 jsdom 覆盖率中显式豁免。文件级 ts-nocheck 仅兼容上游的数组索引规则，应用适配器仍严格检查。改动这些内核后必须在浏览器验证 WebGL 和回退、拖拽、键盘、主题与减少动态效果。
+
 ## Storybook
 
 - 命令：`pnpm --filter @workspace/ui storybook`（6006，启动后手动打开页面）、`pnpm --filter @workspace/ui build-storybook`、`pnpm --filter @workspace/ui test:storybook`（浏览器组件测试，首次运行前执行 `pnpm exec playwright install chromium`）。Storybook 11 默认不自动打开浏览器，也不恢复旧版 `--no-open` 参数。
@@ -37,6 +41,7 @@
 - jsdom 单元测试：`pnpm --filter @workspace/ui test`（`vitest run --project unit --coverage --coverage.thresholds.lines=95`）、`pnpm --filter @workspace/ui test:watch`；测试放 `__tests__/`，`src/` 只留发布源码。
 - Storybook 浏览器测试：`pnpm --filter @workspace/ui test:storybook`（`vitest run --project storybook`，Playwright Chromium）；首次运行前执行 `pnpm exec playwright install chromium`，官方 CDN 不可达时用 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright`。
 - 两个 project 共用 `vitest.config.ts`，覆盖率门槛只在 `test` 脚本；Storybook 测试由 `@storybook/addon-vitest` 提供，它与 `storybook` 精确锁步（catalog 固定 11.0.7），升级时同组更新。
+- Test 工作流的独立 `storybook` job 运行浏览器测试；根 `pnpm test` 的范围不变。涉及转场或 Shadow DOM 的回归使用真实内核，不以应用单测的替身作为交互验收。
 - `src/components` 下每个组件都必须有同名 `stories/<name>.stories.tsx`；`__tests__/story-coverage.test.ts` 负责校验，新增组件时同时补同名 story。
 - 浅色 `--destructive` 比 shadcn 默认深一档（`oklch(0.547 0.224 28.5)`），保证 10% tint 上的文字 ≥ 4.5:1；不要直接改回默认值。
 - dropdown 示例用 `modal={false}`，避免 Radix modal 在打开时给 `storybook-root` 加 `aria-hidden` 而触发 axe 的 `aria-hidden-focus`。

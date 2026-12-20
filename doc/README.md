@@ -12,7 +12,7 @@
 
 - [业务架构图](architecture/diagrams/viewer/business-architecture.html)展示用例生成、执行、判定、复验和知识沉淀。
 - [技术架构图](architecture/diagrams/viewer/technical-architecture.html)展示应用、智能体与外部系统的分工。接入层的职责见 [BFF 与后端的分工](architecture/bff.md)。
-- [界面设计](ui-design.md)说明认证界面的视觉与交互原则。
+- [界面设计](ui-design.md)说明认证页与工作台外壳的视觉与交互原则。
 
 ## 决策与历史
 

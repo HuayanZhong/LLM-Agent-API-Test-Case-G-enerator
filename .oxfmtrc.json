@@ -15,6 +15,9 @@
     "packages/ui/storybook-static/**",
     "**/*.md",
     "**/*.mdx",
-    "apps/frontend/next-env.d.ts"
+    "apps/frontend/next-env.d.ts",
+    "packages/ui/src/components/liquid-glass/**",
+    "packages/ui/src/lib/liquid-glass/**",
+    "packages/ui/src/lib/pixel-toggle/**"
   ]
 }

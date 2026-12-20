@@ -18,12 +18,12 @@
 - 四个 app 都定义了 `dev`；根 `pnpm dev` 通过 Turbo 并行启动 frontend（3000）、bff（`BFF_PORT`，默认 4000）、backend（`BACKEND_PORT`，默认 5000）与 desktop（Electron 加载 3000）。`dev` / `test` / `test:watch` 先用 Node 依次加载 `.env` 与 `.env.development`，`build` 加载 `.env` 与 `.env.production`，再由 Turbo 按 strict 模式把声明的变量传给任务。
 - 前端组件安装：在仓库根执行 `pnpm dlx shadcn@latest add <component> -c apps/frontend`；UI 组件写入 `packages/ui`，不要手动放到 `apps/frontend`。
 - Storybook：`pnpm --filter @workspace/ui storybook`（6006；Storybook 11 默认不自动打开浏览器，启动后手动访问）、`pnpm --filter @workspace/ui test:storybook`（浏览器组件测试，首次前执行 `pnpm exec playwright install chromium`）；MCP 端点 `http://127.0.0.1:6006/mcp` 仅 dev 运行时可用，工具集含 docs / stories / review / test-run（`run-story-tests`）。
-- 测试框架是 Vitest 5。根 `pnpm test` 运行各包的测试任务，行覆盖率门槛 95%；`@workspace/ui` 另有 `test:storybook`，在 Playwright Chromium 中把 stories 当组件测试跑，不并入根任务。文件约定、共享配置及覆盖率产物见 [Vitest 配置包](packages/vitest-config/README.md)。
+- 测试框架是 Vitest 5。根 `pnpm test` 运行各包的测试任务，行覆盖率门槛 95%；`@workspace/ui` 另有 `test:storybook`，在 Playwright Chromium 中把 stories 当组件测试跑，不并入根任务，由 Test 工作流的独立 `storybook` job 执行。文件约定、共享配置及覆盖率产物见 [Vitest 配置包](packages/vitest-config/README.md)。
 - Lint 与格式化是 Oxc：根 `.oxlintrc.json` / `.oxfmtrc.json` 是唯一配置，十一个包各提供 `lint` / `format` 脚本，根 `pnpm lint` / `pnpm format` 经 Turbo 一次跑完；单包用 `pnpm --filter <pkg> lint` / `format`。根配置文件由 `pnpm format:root` 检查：`package.json`、`pnpm-workspace.yaml`、`turbo.json`、两个 Oxc 配置、`.mcp.json`、`skills-lock.json`、`.github/`、`renovate.json`、`knip.jsonc`。
 - 依赖与死代码：`pnpm sherif` 校验依赖版本、依赖类型与 workspace 协议一致性；`pnpm knip` 检查未使用 / 未声明依赖、死文件与死导出，配置在根 `knip.jsonc`。两者都进 `quality` workflow；`knip:fix` / `sherif:fix` 只在本地人工确认后使用，不要自动运行。CLI-only 依赖（`@fission-ai/openspec`）与技能资产（各 agent 目录 `.agents/**` / `.claude/**`，配置写成 `**/.claude/**`）在配置里显式豁免并注明原因。
 - 桌面壳：`apps/desktop`（Forge 8 + Electron 45）。`pnpm --filter desktop dev` 加载 3000；`package` / `make` 先生成 `renderer` 再打包；`make` 产出 `out/make/zip/win32/x64/`。Electron 二进制按需下载，网络不可直连 GitHub 时用 `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。
 
-**版本口径**：最低 Node.js >= 26.13.1、pnpm >= 12.18.0，以 `package.json` 的 `engines` 为准；开发与 CI 的 `.nvmrc` 精确锚定 26.15.1，包管理器由 `packageManager` / `devEngines.packageManager` 固定为 pnpm 12.30.1。
+**版本口径**：启动环境最低 Node.js >= 26.13.1、pnpm >= 12.18.0，以 `package.json` 的 `engines` 为准。项目执行时由根 `devEngines.runtime` 下载并固定使用 Node.js 26.15.1，CI 的 `.nvmrc` 与其保持一致；包管理器由 `packageManager` / `devEngines.packageManager` 固定为 pnpm 12.30.1。运行项目脚本或 Node 工具使用 `pnpm` / `pnpm exec`，不要依赖系统 `node` 的版本，也不要为本项目切换全局默认环境。升级 Node 时同时修改 `.nvmrc` 和 `devEngines.runtime.version`。
 
 **提交前 hook**：`pnpm install` 经 `prepare` 安装 husky（`core.hooksPath` = `.husky/_`）。`pre-commit` 跑 `lint-staged`，只对暂存文件执行 `oxlint --fix` 与 `oxfmt`，并覆盖根配置、`.github/`、`renovate.json`，不处理 Markdown；`commit-msg` 跑 `commitlint`，校验 conventional 的 `type(scope): subject`，scope 不设白名单。hook 只做本地提前检查：全量 `lint` / `format` / `check-types` / `test` 仍由 CI 的 `quality` 与 `test` workflow 判定。临时跳过用 `git commit --no-verify`。
 

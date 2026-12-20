@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "next build",
+    "build": "next build && node scripts/normalize-static-segments.mjs",
     "check-types": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest --watch",

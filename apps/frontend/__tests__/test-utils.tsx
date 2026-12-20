@@ -35,9 +35,9 @@ export { IntlTestProvider, renderWithIntl }
 
 /** 打开语言下拉并选择指定语言；触发按钮的可读名称随当前语言变化。 */
 async function chooseLocale(name: string) {
-  const trigger = screen.getByRole("button", { name: /切换语言|Switch language/ })
-  fireEvent.pointerDown(trigger, { button: 0, pointerType: "mouse" })
-  const item = await screen.findByRole("menuitemradio", { name })
+  const trigger = screen.getByRole("combobox", { name: /切换语言|Switch language/ })
+  fireEvent.click(trigger)
+  const item = (await screen.findByText(name)).closest('[role="option"]')!
   fireEvent.click(item)
 }
 

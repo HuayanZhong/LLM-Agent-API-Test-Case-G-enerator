@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import { Button } from "../src/components/button"
 import ClickSpark, { type ClickSparkProps } from "../src/components/click-spark"
@@ -42,5 +43,31 @@ export const BackLayer: Story = {
   args: { layer: "back" },
   parameters: {
     docs: { description: { story: "火花绘制在内容后方，适合浅色背景。" } },
+  },
+}
+
+export const EarlierFrameTimestamp: Story = {
+  name: "帧时间早于点击时间仍能清理火花",
+  args: { ring: true, sparkRadius: 14, duration: 100, randomness: 0 },
+  play: async ({ canvasElement }) => {
+    const requestFrame = window.requestAnimationFrame
+    let shifted = 0
+    // 页面转场可能把当前帧的回调延后到新点击之后；固定复现这个时间差。
+    window.requestAnimationFrame = (callback) =>
+      requestFrame.call(window, (time) => {
+        shifted++
+        callback(time - 10_000)
+      })
+    try {
+      await userEvent.click(within(canvasElement).getByRole("button", { name: "点击这里" }))
+      await waitFor(() => expect(canvasElement.querySelector("canvas")).toBeInTheDocument())
+      await waitFor(() => expect(shifted).toBeGreaterThan(0))
+      window.requestAnimationFrame = requestFrame
+      await waitFor(() => expect(canvasElement.querySelector("canvas")).not.toBeInTheDocument(), {
+        timeout: 2500,
+      })
+    } finally {
+      window.requestAnimationFrame = requestFrame
+    }
   },
 }

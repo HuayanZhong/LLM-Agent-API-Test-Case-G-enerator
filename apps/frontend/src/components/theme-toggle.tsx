@@ -1,33 +1,60 @@
 "use client"
 
-import { Moon, Sun } from "lucide-react"
+import { useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
+import { mountPixelToggle } from "@workspace/ui/lib/pixel-toggle/PixelToggleEngine.js"
+import { turnGlassTheme, warmThemeSweep } from "@workspace/ui/lib/liquid-glass/theme-turn"
 
-import { Button } from "@workspace/ui/components/button"
-
-/**
- * 主题切换按钮：页面上的唯一入口。
- * 图标由 CSS 的 dark 变体切换，不依赖 mounted 状态，避免 hydration 前后不一致。
- */
 function ThemeToggle() {
   const t = useTranslations("common")
   const { resolvedTheme, setTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
+  const host = useRef<HTMLDivElement>(null)
+  const instance = useRef<ReturnType<typeof mountPixelToggle> | null>(null)
+  // 回调总是使用最新 provider，避免外部主题变化重建 WebGL 上下文。
+  const commit = useRef(setTheme)
+  useEffect(() => {
+    commit.current = setTheme
+  }, [setTheme])
+
+  useEffect(() => {
+    if (!host.current) return
+    const control = mountPixelToggle(host.current, {
+      checked: !document.documentElement.classList.contains("dark"),
+      sound: false,
+      onCheckedChange: (day) => {
+        const button =
+          instance.current?.root.querySelector<HTMLButtonElement>("button") ?? undefined
+        turnGlassTheme(day ? "light" : "dark", button, () => commit.current(day ? "light" : "dark"))
+      },
+    })
+    instance.current = control
+    // 仅调整预览场景的留白。原版像素、折射、弹簧和光带常量保持不变。
+    const style = document.createElement("style")
+    style.textContent =
+      ".pixel-switch{transform:scale(.94)}.pixel-scene{background:transparent}.pixel-scene:not([data-glass-renderer]) .pixel-switch{background:color-mix(in srgb,var(--track-bottom) 12%,transparent);box-shadow:inset 0 0 0 .35rem color-mix(in srgb,var(--track-edge) 16%,transparent)}"
+    control.root.appendChild(style)
+    return () => {
+      control.destroy()
+      instance.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    instance.current?.update({ checked: resolvedTheme !== "dark" })
+  }, [resolvedTheme])
+
+  useEffect(() => {
+    instance.current?.root.querySelector("button")?.setAttribute("aria-label", t("switchTheme"))
+  }, [t])
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      // WCO 标题栏内的按钮必须自己声明 no-drag；尺寸固定为 OS chrome 的 32px，避免根字号放大后贴顶。
-      className="h-(--app-titlebar-control-size) w-(--app-titlebar-control-size) [-webkit-app-region:no-drag]"
-      aria-label={t("switchTheme")}
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-    >
-      <Moon className="size-4 dark:hidden" aria-hidden="true" />
-      <Sun className="hidden size-4 dark:block" aria-hidden="true" />
-    </Button>
+    <div
+      ref={host}
+      className="titlebar-pixel-toggle shrink-0 [-webkit-app-region:no-drag]"
+      onPointerEnter={warmThemeSweep}
+      onFocus={warmThemeSweep}
+    />
   )
 }
 

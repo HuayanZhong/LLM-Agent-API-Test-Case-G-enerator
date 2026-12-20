@@ -23,7 +23,10 @@
     "**/.claude/**",
     "doc/**",
     "openspec/**",
-    "packages/ui/storybook-static/**"
+    "packages/ui/storybook-static/**",
+    "packages/ui/src/components/liquid-glass/**",
+    "packages/ui/src/lib/liquid-glass/**",
+    "packages/ui/src/lib/pixel-toggle/**"
   ],
   "settings": {
     "next": {

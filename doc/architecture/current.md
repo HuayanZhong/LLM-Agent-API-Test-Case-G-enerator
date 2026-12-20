@@ -24,11 +24,11 @@ flowchart LR
 ## 登录与会话恢复
 
 1. 登录页将邮箱和密码提交给 BFF。BFF 调用 Supabase Auth，把上游凭证留在进程内，向前端返回会话 ID 和用户信息。
-2. 前端保存会话 ID 到当前窗口的 `sessionStorage`，转到 `/workspace/`。工作台加载时用 `GET /auth/session` 确认身份，成功后显示用户信息。
+2. 前端保存会话 ID 到当前窗口的 `sessionStorage`，转到 `/workspace/`。工作台加载时用 `GET /auth/session` 确认身份，成功后显示工作台外壳：顶栏（空间切换、语言与主题入口）、左侧分组导航与内容区；当前空间 ID 与页面写入查询参数。工作台支持搜索示例空间、临时新建和浏览测试路径。临时空间刷新或退出后清空，业务模块仍为静态预览。
 3. BFF 查询会话时，若上游凭证临近到期就执行续期。同一会话的并发续期共用一次刷新，写回前核对返回的用户 ID，并确认原会话仍然有效。
 4. 用户退出时，BFF 先删除本地会话，再尝试在 Supabase 吊销当前会话。工作台收到退出成功后清除窗口里的 ID。
 
-关键代码位于 [前端认证请求](../../apps/frontend/src/features/auth/api/auth-api.ts)、[会话门禁](../../apps/frontend/src/features/auth/hooks/use-session.ts)与[工作台](../../apps/frontend/src/app/workspace/page.tsx)，以及 [BFF 认证模块](../../apps/bff/src/modules/auth/)。
+关键代码位于 [前端认证请求](../../apps/frontend/src/features/auth/api/auth-api.ts)、[会话门禁](../../apps/frontend/src/features/auth/hooks/use-session.ts)与[工作台外壳](../../apps/frontend/src/features/workspace/shell/workspace-page.tsx)，以及 [BFF 认证模块](../../apps/bff/src/modules/auth/)。
 
 ## 邮箱验证码注册
 

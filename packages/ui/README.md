@@ -23,11 +23,13 @@ packages/ui/
 |   +-- card.stories.tsx
 |   +-- checkbox.stories.tsx
 |   +-- input.stories.tsx
+|   +-- textarea.stories.tsx
 |   +-- input-otp.stories.tsx
 |   +-- label.stories.tsx
+|   +-- popover.stories.tsx
 |   +-- sonner.stories.tsx
 +-- src/
-|   +-- components/        # button.tsx、card.tsx、input.tsx、input-otp.tsx、label.tsx、checkbox.tsx、alert.tsx、sonner.tsx、dropdown-menu.tsx、scanner.tsx 等
+|   +-- components/        # button.tsx、card.tsx、input.tsx、textarea.tsx、input-otp.tsx、label.tsx、checkbox.tsx、alert.tsx、sonner.tsx、dropdown-menu.tsx、popover.tsx、scanner.tsx 等
 |   +-- lib/utils.ts       # cn()，re-export 自 cn 包
 |   +-- hooks/             # 按需创建；exports 已预留
 |   +-- styles/globals.css # Tailwind v4 入口、主题变量、@source
@@ -77,6 +79,8 @@ pnpm --filter @workspace/ui test:storybook # stories 在 Playwright Chromium 中
 
 首次运行 `test:storybook` 前执行 `pnpm exec playwright install chromium`；官方 CDN 不可达时可加 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright` 走镜像。Vitest 拆成 `unit` 与 `storybook` 两个 project，根 `pnpm test` 只跑 `unit`，不启动浏览器。
 
+Test 工作流通过独立的 `storybook` job 安装 Chromium（含 Linux 系统依赖）并运行浏览器测试，失败会使该 job 失败。玻璃控件 story 使用真实 Shadow DOM 与主题光带验证连续键盘切换、焦点恢复、WebGL 不可用时的 Canvas 回退及卸载后的 GPU 上下文释放与重新挂载；ClickSpark story 固定复现帧时间早于点击时间的情况并检查画布清理。弹层关闭断言在真实展开动画结束后执行，不依赖固定延时或失败重试。
+
 `@storybook/addon-vitest` 同时把可访问性检查与覆盖率接入测试面板。当前全部 stories 的 a11y 检查为 0 条违规：此前 5 条告警通过把浅色 `--destructive` 加深到 `oklch(0.547 0.224 28.5)`（10% tint 上 ≥ 4.5:1）并给 InputOTP story 补 `aria-label` 解决。dropdown 示例使用 `modal={false}`，避免 Radix modal 给 `storybook-root` 加 `aria-hidden` 后被 axe 判为 `aria-hidden-focus`。
 
 `src/components` 下每个组件都必须有同名 `stories/<name>.stories.tsx`；`__tests__/story-coverage.test.ts` 会检查并在缺失时失败。
@@ -94,3 +98,10 @@ pnpm --filter @workspace/ui test:storybook # stories 在 Playwright Chromium 中
 - 跨工具入口：[AGENTS.md](AGENTS.md)
 - 前端：[../../apps/frontend/README.md](../../apps/frontend/README.md)
 - 项目总览：[../../README.md](../../README.md)
+
+## LeiBox 原版组件
+
+- `src/components/liquid-glass/` 保存 CLI 从官方注册表安装的 GlassSelect、弹层与快照、光带、折射渲染内核。UI SDK 两个依赖通过 frontend catalog 锁定版本。MIT 许可证和来源说明在同目录。
+- `src/lib/liquid-glass/theme-turn.ts` 向应用暴露受控主题提交，保留上游参数。
+- `src/lib/pixel-toggle/` 保存页面下载的原版像素开关及原生生命周期，来源与标题栏适配见 SOURCE.md。
+- `stories/leibox-originals.stories.tsx` 提供原版组件的浏览器预览。上游 WebGL 与快照源码不走 jsdom 覆盖率，应用适配器不在豁免范围。

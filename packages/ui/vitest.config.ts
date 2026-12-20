@@ -28,6 +28,10 @@ export default defineConfig({
       exclude: [
         "src/components/click-spark.tsx",
         "src/components/scanner.tsx",
+        // 上游 WebGL、快照和弹簧通过浏览器验收，jsdom 不包含 GPU。
+        "src/components/liquid-glass/**",
+        "src/lib/liquid-glass/**",
+        "src/lib/pixel-toggle/**",
         // dropdown-menu 是 CLI 拉入的 Radix 组合原语,本包只做 re-export;
         // 行覆盖率排除，交互由 dropdown-menu stories 在浏览器 project 中覆盖。
         "src/components/dropdown-menu.tsx",
@@ -50,7 +54,8 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            // CI 没有独立显卡；仅测试浏览器允许 SwiftShader 执行真实 WebGL。
+            provider: playwright({ launchOptions: { args: ["--enable-unsafe-swiftshader"] } }),
             instances: [{ browser: "chromium" }],
           },
         },

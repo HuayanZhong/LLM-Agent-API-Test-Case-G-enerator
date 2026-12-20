@@ -44,6 +44,8 @@ catalogs:
 
   # 前端：Next.js、React、Tailwind、shadcn 组件依赖
   frontend:
+    "@ui-sdk/core": 0.1.0-beta.13
+    "@ui-sdk/react": 0.1.0-beta.13
     next: ^16.4.6
     next-intl: ^4.15.3
     react: ^19.3.1

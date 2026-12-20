@@ -2,7 +2,6 @@ import "@workspace/ui/globals.css"
 
 import { Toaster } from "@workspace/ui/components/sonner"
 
-import { AppTitlebar } from "@/components/app-titlebar"
 import { ClickSparkLayer } from "@/components/click-spark-layer"
 import { LocaleProvider } from "@/providers/locale-provider"
 import { ThemeProvider } from "@/providers/theme-provider"
@@ -12,6 +11,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const toastOffset = { top: "calc(var(--app-titlebar-height) + 0.5rem)" }
   // 静态导出每个路由只有一份 HTML，lang 只能固定为默认语言；
   // 实际语言由 LocaleProvider 在挂载与切换时写回 documentElement。
   return (
@@ -22,14 +22,10 @@ export default function RootLayout({
           <LocaleProvider>
             {/* 全站点击火花:一次挂载覆盖所有页面,后续新页面无需再接。 */}
             <ClickSparkLayer>
-              {/* 窗口标题栏需要主题与语言上下文；它只提供拖拽区与切换入口，不显示标题。 */}
-              <AppTitlebar />
+              {/* 标题栏按路由归属：认证页在 (auth) 布局挂 AppTitlebar，工作台由自己的顶栏接管。 */}
               {children}
               {/* 根布局持续挂载，登录成功的反馈可跨路由显示。 */}
-              <Toaster
-                position="top-center"
-                offset={{ top: "calc(var(--app-titlebar-height) + 0.5rem)" }}
-              />
+              <Toaster position="top-center" offset={toastOffset} mobileOffset={toastOffset} />
             </ClickSparkLayer>
           </LocaleProvider>
         </ThemeProvider>

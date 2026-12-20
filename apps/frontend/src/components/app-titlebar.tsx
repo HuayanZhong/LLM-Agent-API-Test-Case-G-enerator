@@ -1,17 +1,20 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useSyncExternalStore } from "react"
+import { cn } from "@workspace/ui/lib/utils"
 import { useTheme } from "next-themes"
 
 import { LocaleToggle } from "./locale-toggle"
 import { ThemeToggle } from "./theme-toggle"
 
-/**
- * 全局窗口标题栏：不显示产品名或图标，整条透明地融入页面背景。
- * Windows 的系统按钮由 WCO 绘制，所以右侧预留按钮区；只有切换控件取消拖拽。
- * 浏览器预览没有桌面桥时，主题同步静默跳过。
- */
-function AppTitlebar() {
+// preload 在页面加载前完成，平台在当前窗口内不变。预渲染时先为系统按钮留位。
+const subscribePlatform = () => () => {}
+const hasWindowControls = () => window.desktop?.platform === "win32"
+const reserveDuringPrerender = () => true
+
+/** 两种标题栏共用控件和主题同步，只有 Windows 桌面壳占用右侧窗口区域。 */
+function TitlebarControls() {
+  const reserve = useSyncExternalStore(subscribePlatform, hasWindowControls, reserveDuringPrerender)
   const { resolvedTheme } = useTheme()
 
   useEffect(() => {
@@ -23,15 +26,26 @@ function AppTitlebar() {
 
   return (
     <div
-      data-testid="app-titlebar"
-      className="fixed inset-x-0 top-0 z-50 flex h-(--app-titlebar-height) items-center justify-end gap-2 pr-36 [-webkit-app-region:drag]"
+      className={cn(
+        "flex items-center gap-2 [-webkit-app-region:no-drag]",
+        reserve ? "mr-36" : "mr-3",
+      )}
     >
-      <div className="flex items-center gap-2 [-webkit-app-region:no-drag]">
-        <LocaleToggle />
-        <ThemeToggle />
-      </div>
+      <LocaleToggle />
+      <ThemeToggle />
     </div>
   )
 }
 
-export { AppTitlebar }
+function AppTitlebar() {
+  return (
+    <div
+      data-testid="app-titlebar"
+      className="fixed inset-x-0 top-0 z-50 flex h-(--app-titlebar-height) items-center justify-end [-webkit-app-region:drag]"
+    >
+      <TitlebarControls />
+    </div>
+  )
+}
+
+export { AppTitlebar, TitlebarControls }

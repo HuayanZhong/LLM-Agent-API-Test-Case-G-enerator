@@ -4,11 +4,14 @@
 
 ## 准备工作区
 
-按 [.nvmrc](../.nvmrc) 选择 Node.js，按 [package.json](../package.json) 的 `packageManager` 选择 pnpm。Windows 下安装 Git for Windows。用锁文件安装依赖。
+准备满足 [package.json](../package.json) `engines` 最低要求的 Node.js 和 pnpm，Windows 下同时安装 Git for Windows。根 `devEngines.runtime` 锁定 Node.js 26.15.1，`packageManager` / `devEngines.packageManager` 锁定 pnpm 12.30.1；pnpm 自动下载所需版本并使用锁文件安装依赖。
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm exec node --version # 应输出 v26.15.1
 ```
+
+在项目内使用 `pnpm dev`、`pnpm build`、`pnpm test` 和 `pnpm exec` 等命令，子工作区也继承项目 Node。直接运行系统 `node` 仍可能使用全局版本。CI 通过 [.nvmrc](../.nvmrc) 准备启动环境；升级 Node 时同步该文件和根 `devEngines.runtime.version`，不需要更改系统全局默认版本。
 
 如遇路径过长，检查 Git 的长路径设置或缩短仓库路径。Electron 打包依赖 [pnpm 工作区配置](../pnpm-workspace.yaml)中的 hoisted 布局。
 
@@ -64,11 +67,13 @@ BFF 的 `BFF_UPSTREAM_TIMEOUT_MS`（默认 10000 毫秒）控制访问 Supabase 
 | OpenSpec 结构校验 | `pnpm exec openspec validate --all --strict` |
 | 更新 BFF OpenAPI 快照 | `pnpm --filter bff openapi:export` |
 
+Test 工作流分别运行根单元测试与 Storybook 浏览器测试。浏览器 job 先执行 `pnpm --filter @workspace/ui exec playwright install --with-deps chromium`，再运行 `pnpm --filter @workspace/ui test:storybook`；本地已有 Chromium 时直接运行后一个命令。
+
 运行 `pnpm build` 构建应用并准备桌面渲染资源。制作 Windows ZIP 再执行 `pnpm --filter desktop make`。产物位置、离线启动和认证联调见[打包验证](../apps/desktop/README.md#打包验证)。
 
 ## 提交和发布
 
-提交时 Husky 触发 lint-staged 与 Commitlint。全量检查见 [Quality](../.github/workflows/quality.yml)、[Test](../.github/workflows/test.yml)、[Build](../.github/workflows/build.yml) 和 [Security](../.github/workflows/security.yml)。升级工具链时对照 [CI 安装步骤](../.github/actions/setup/action.yml)核对 `.nvmrc` 和根 `package.json` 中的两处 pnpm 版本声明。
+提交时 Husky 触发 lint-staged 与 Commitlint。全量检查见 [Quality](../.github/workflows/quality.yml)、[Test](../.github/workflows/test.yml)、[Build](../.github/workflows/build.yml) 和 [Security](../.github/workflows/security.yml)。升级工具链时对照 [CI 安装步骤](../.github/actions/setup/action.yml)核对 `.nvmrc`、根 `devEngines.runtime.version` 和两处 pnpm 版本声明。
 
 功能 PR 用 `pnpm changeset` 记录包名、版本级别和摘要。[Release 工作流](../.github/workflows/release.yml)已使用支持元数据解析的 Action 2.2；仓库继续统一使用标准 frontmatter，不启用顶层 `_` 元数据。Quality 和 Release 都会先运行 `pnpm check:changesets` 校验这一约定。
 

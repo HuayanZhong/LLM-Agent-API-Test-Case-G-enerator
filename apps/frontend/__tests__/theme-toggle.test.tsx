@@ -21,7 +21,7 @@ describe("ThemeToggle", () => {
   it("亮色下切换到暗色", () => {
     renderWithIntl(<ThemeToggle />)
 
-    fireEvent.click(screen.getByRole("button", { name: "切换主题" }))
+    fireEvent.click(screen.getByRole("switch", { name: "切换主题" }))
 
     expect(theme.setTheme).toHaveBeenCalledWith("dark")
   })
@@ -30,7 +30,7 @@ describe("ThemeToggle", () => {
     theme.resolvedTheme = "dark"
     renderWithIntl(<ThemeToggle />)
 
-    fireEvent.click(screen.getByRole("button", { name: "切换主题" }))
+    fireEvent.click(screen.getByRole("switch", { name: "切换主题" }))
 
     expect(theme.setTheme).toHaveBeenCalledWith("light")
   })
