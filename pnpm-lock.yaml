@@ -374,7 +374,7 @@ catalogs:
       version: 21.3.0
     '@fission-ai/openspec':
       specifier: ^2.3.0
-      version: 2.4.1
+      version: 2.4.2
     '@types/node':
       specifier: ^26.6.6
       version: 26.6.12
@@ -434,7 +434,7 @@ importers:
         version: 21.3.0
       '@fission-ai/openspec':
         specifier: catalog:tooling
-        version: 2.4.1(@types/node@26.6.12)
+        version: 2.4.2(@types/node@26.6.12)
       husky:
         specifier: catalog:tooling
         version: 9.1.7
@@ -1581,8 +1581,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fission-ai/openspec@2.4.1':
-    resolution: {integrity: sha512-sHQEVw9/o4K4CVLONr8kt2zIAUqruOw8snOz7AS4SdaXuecGLLJgkyO0/GXC5pD6ad2SLltXkm57+Cs4gGlI+A==}
+  '@fission-ai/openspec@2.4.2':
+    resolution: {integrity: sha512-Ys5uQAjCtEnMUw7PD3EfFNTd666hKZB3Rowby/a1/O4aZe3ACiO2rlYXH88XFn5QBRDbBebT3p5wfkejXYGRTQ==}
     engines: {node: '>=22.20.0'}
     hasBin: true
 
@@ -6481,8 +6481,8 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
-  skills@1.9.1:
-    resolution: {integrity: sha512-apCGOld13FyVhv3282T/PmDKdtaH/UI5idOGvzAfhOEsFu5lR5ih+oaYk8QbruH8Zyxh2DgBJORnnmOpz5s1Rw==}
+  skills@1.10.1:
+    resolution: {integrity: sha512-1MeCSbmkj2h67upAOckv0Wvo22hjnghhJGp7NeBWkmWe0+1Pmmat5apbNd+RfmzpJZHMyD00Ztk+YojglGS6bQ==}
     engines: {node: '>=22.20.0'}
     hasBin: true
 
@@ -7981,7 +7981,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fission-ai/openspec@2.4.1(@types/node@26.6.12)':
+  '@fission-ai/openspec@2.4.2(@types/node@26.6.12)':
     dependencies:
       '@inquirer/core': 12.1.2(@types/node@26.6.12)
       '@inquirer/prompts': 8.8.2(@types/node@26.6.12)
@@ -7992,7 +7992,7 @@ snapshots:
       diff: 9.0.0
       ora: 9.4.1
       picomatch: 4.0.7
-      skills: 1.9.1
+      skills: 1.10.1
       tinyglobby: 0.2.17
       yaml: 2.9.1
       zod: 4.6.7
@@ -12416,7 +12416,7 @@ snapshots:
 
   sisteransi@2.0.1: {}
 
-  skills@1.9.1:
+  skills@1.10.1:
     dependencies:
       nostics: 1.4.0
       tar: 8.1.10
